@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Foto</string>
+    <string name="receipt_category">Tšekk</string>
+    <string name="manual_category">Kasutusjuhend</string>
+    <string name="insurance_category">Kindlustusdokument</string>
+    <string name="contract_category">Leping</string>
+    <string name="invoice_category">Arve</string>
+    <string name="other_category">Muu</string>
+    <string name="custom_category">Oma kategooria</string>
+    <string name="asset_from_text">Loo ese tuvastatud tekstist</string>
+</resources>

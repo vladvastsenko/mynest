@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Φωτογραφία</string>
+    <string name="receipt_category">Απόδειξη</string>
+    <string name="manual_category">Οδηγίες χρήσης</string>
+    <string name="insurance_category">Ασφαλιστικό έγγραφο</string>
+    <string name="contract_category">Σύμβαση</string>
+    <string name="invoice_category">Τιμολόγιο</string>
+    <string name="other_category">Άλλο</string>
+    <string name="custom_category">Προσαρμοσμένη κατηγορία</string>
+    <string name="asset_from_text">Δημιουργία αντικειμένου από αναγνωρισμένο κείμενο</string>
+</resources>

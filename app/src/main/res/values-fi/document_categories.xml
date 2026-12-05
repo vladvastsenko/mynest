@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Valokuva</string>
+    <string name="receipt_category">Kuitti</string>
+    <string name="manual_category">Käyttöohje</string>
+    <string name="insurance_category">Vakuutusasiakirja</string>
+    <string name="contract_category">Sopimus</string>
+    <string name="invoice_category">Lasku</string>
+    <string name="other_category">Muu</string>
+    <string name="custom_category">Oma luokka</string>
+    <string name="asset_from_text">Luo esine tunnistetusta tekstistä</string>
+</resources>

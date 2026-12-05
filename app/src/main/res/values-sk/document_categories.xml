@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Fotografia</string>
+    <string name="receipt_category">Pokladničný doklad</string>
+    <string name="manual_category">Návod na použitie</string>
+    <string name="insurance_category">Doklad o poistení</string>
+    <string name="contract_category">Zmluva</string>
+    <string name="invoice_category">Faktúra</string>
+    <string name="other_category">Iné</string>
+    <string name="custom_category">Vlastná kategória</string>
+    <string name="asset_from_text">Vytvoriť vec z rozpoznaného textu</string>
+</resources>

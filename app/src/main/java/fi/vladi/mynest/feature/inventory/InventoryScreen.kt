@@ -1,6 +1,8 @@
 package fi.vladi.mynest.feature.inventory
 
 import android.graphics.Bitmap
+import android.content.res.Configuration
+import androidx.room.withTransaction
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,6 +43,9 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var selectedDoc by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var camera by rememberSaveable { mutableStateOf(false) }
+    var sourceDoc by rememberSaveable { mutableStateOf<String?>(null) }
+    var draftModel by rememberSaveable { mutableStateOf("") }
+    var draftSerial by rememberSaveable { mutableStateOf("") }
     var search by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf(false) }
@@ -69,7 +74,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         if (uri != null && document != null) perform { store.export(document, uri) }
     }
     BackHandler(selectedDoc != null || selectedAsset != null || editing) {
-        when { selectedDoc != null -> selectedDoc = null; editing -> editing = false; else -> selectedAsset = null }
+        when { selectedDoc != null -> selectedDoc = null; editing -> { editing = false; sourceDoc=null }; else -> selectedAsset = null }
     }
     Column(modifier.fillMaxSize()) {
         if(camera) {
@@ -92,9 +97,17 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onSave = { updated -> perform { dao.updateDocument(updated); selectedDoc = null } },
                 onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null } },
                 onLink = { id -> perform { dao.link(AssetDocument(id, document.id)) } },
-                onExport = { if (document.mime == "application/pdf") exportPdf.launch(document.title) else exportImage.launch(document.title) })
-            editing -> AssetEditor(asset, currency, busy, onCancel = { editing = false }, onSave = { updated ->
-                perform { dao.saveAsset(updated); selectedAsset = updated.id; editing = false }
+                onExport = { if (document.mime == "application/pdf") exportPdf.launch(document.title) else exportImage.launch(document.title) },
+                onCreateAsset = { updated, hints -> perform {
+                    dao.updateDocument(updated)
+                    sourceDoc=updated.id; draftModel=hints.model; draftSerial=hints.serial
+                    selectedDoc=null; selectedAsset=null; editing=true
+                } })
+            editing -> AssetEditor(asset, currency, busy, draftModel, draftSerial, onCancel = { editing = false; sourceDoc=null;draftModel="";draftSerial="" }, onSave = { updated ->
+                perform {
+                    db.withTransaction { dao.saveAsset(updated); sourceDoc?.let { dao.link(AssetDocument(updated.id,it)) } }
+                    selectedAsset = updated.id; editing = false; sourceDoc=null;draftModel="";draftSerial=""
+                }
             })
             asset != null -> AssetDetail(asset, dao, store, documents, busy,
                 onBack = { selectedAsset = null },
@@ -108,7 +121,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onWarranty = { value -> perform { dao.saveWarranty(value) } },
                 onDeleteWarranty = { id -> perform { dao.deleteWarranty(id) } })
             route == "assets" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Button(onClick = { selectedAsset = null; editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
+                item { Button(onClick = { selectedAsset = null; sourceDoc=null; draftModel="";draftSerial="";editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
                 item { OutlinedButton(onClick = { exportReport.launch("MyNest-inventory.pdf") }, enabled = assets.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_inventory)) } }
                 item { Field(search, { search = it }, R.string.search) }
                 if (assets.isEmpty()) item { Text(stringResource(R.string.empty_assets)) }
@@ -147,13 +160,13 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     OutlinedTextField(value, change, label = { Text(stringResource(label)) }, singleLine = !multiline, modifier = Modifier.fillMaxWidth())
 }
 
-@Composable private fun AssetEditor(asset: Asset?, defaultCurrency: String, busy: Boolean, onCancel: () -> Unit, onSave: (Asset) -> Unit) {
+@Composable private fun AssetEditor(asset: Asset?, defaultCurrency: String, busy: Boolean, suggestedModel:String, suggestedSerial:String, onCancel: () -> Unit, onSave: (Asset) -> Unit) {
     val id = rememberSaveable(asset?.id) { asset?.id ?: UUID.randomUUID().toString() }
     var title by rememberSaveable { mutableStateOf(asset?.title.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(asset?.category.orEmpty()) }
     var manufacturer by rememberSaveable { mutableStateOf(asset?.manufacturer.orEmpty()) }
-    var model by rememberSaveable { mutableStateOf(asset?.model.orEmpty()) }
-    var serial by rememberSaveable { mutableStateOf(asset?.serial.orEmpty()) }
+    var model by rememberSaveable { mutableStateOf(asset?.model ?: suggestedModel) }
+    var serial by rememberSaveable { mutableStateOf(asset?.serial ?: suggestedSerial) }
     var date by rememberSaveable { mutableStateOf(asset?.purchased.orEmpty()) }
     var shop by rememberSaveable { mutableStateOf(asset?.shop.orEmpty()) }
     var currency by rememberSaveable { mutableStateOf(asset?.currency ?: defaultCurrency) }
@@ -168,7 +181,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }.getOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Field(title,{title=it},R.string.item_title) }
-        item { Field(category,{category=it},R.string.item_category) }
+        item { OutlinedButton(onClick={chooseCategory=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.item_category)+": "+categoryLabel)};if(category !in builtinCategories)Field(category,{category=it},R.string.custom_category) }
         item { Field(manufacturer,{manufacturer=it},R.string.manufacturer) }
         item { Field(model,{model=it},R.string.model) }
         item { Field(serial,{serial=it},R.string.serial) }
@@ -252,12 +265,15 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     },confirmButton={TextButton(onClick={value?.let(onSave)},enabled=value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
 }
 
-@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,assets:List<Asset>,busy:Boolean,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit) {
+@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,assets:List<Asset>,busy:Boolean,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints)->Unit) {
     var title by rememberSaveable(document.id){mutableStateOf(document.title)}
     var tags by rememberSaveable(document.id){mutableStateOf(document.tags)}
     var expires by rememberSaveable(document.id){mutableStateOf(document.expiresOn)}
     var text by rememberSaveable(document.id){mutableStateOf(document.recognizedText)}
     var category by rememberSaveable(document.id){mutableStateOf(document.category)}
+    var chooseCategory by rememberSaveable { mutableStateOf(false) }
+    val builtinCategories = documentCategories
+    val categoryLabel = builtinCategories[category]?.let { stringResource(it) } ?: category
     val context = LocalContext.current.applicationContext
     val defaultLanguage = suggestedLanguage(LocalConfiguration.current.locales[0].language)
     var ocrLanguage by rememberSaveable { mutableStateOf(defaultLanguage) }
@@ -270,6 +286,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var page by rememberSaveable(document.id){mutableIntStateOf(0)}
     val valid=title.isNotBlank() && runCatching{parseIsoDate(expires)}.isSuccess
     if(confirm) ConfirmDelete({confirm=false}){confirm=false;onDelete()}
+    if(chooseCategory) AlertDialog(onDismissRequest={chooseCategory=false},title={Text(stringResource(R.string.item_category))},text={LazyColumn{items(builtinCategories.entries.toList()){(id,res)->TextButton(onClick={category=id;chooseCategory=false}){Text(stringResource(res))}};item{TextButton(onClick={category="";chooseCategory=false}){Text(stringResource(R.string.custom_category))}}}},confirmButton={TextButton(onClick={chooseCategory=false}){Text(stringResource(R.string.back))}})
     if(chooseOcr) AlertDialog(onDismissRequest={chooseOcr=false},title={Text(stringResource(R.string.ocr_language))},text={LazyColumn{items(languages){lang->TextButton(onClick={ocrLanguage=lang.tag;chooseOcr=false}){Text(lang.label)}}}},confirmButton={TextButton(onClick={chooseOcr=false}){Text(stringResource(R.string.back))}})
     if(link) AlertDialog(onDismissRequest={link=false},title={Text(stringResource(R.string.link_document))},text={LazyColumn{items(assets){a->TextButton(onClick={onLink(a.id);link=false}){Text(a.title)}}}},confirmButton={TextButton(onClick={link=false}){Text(stringResource(R.string.back))}})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -301,7 +318,18 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             if(ocrFailed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
         }
         item { Field(text,{text=it},R.string.recognized_text,true) }
-        item { Button(enabled=valid&&!busy&&!ocrBusy,onClick={onSave(document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text))}){Text(stringResource(R.string.save))} }
+        item {
+            val updated = if(valid) document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text) else null
+            Button(enabled=updated!=null&&!busy&&!ocrBusy,onClick={updated?.let(onSave)}){Text(stringResource(R.string.save))}
+            OutlinedButton(enabled=updated!=null&&!busy&&!ocrBusy&&text.isNotBlank(),onClick={
+                updated?.let {
+                    val config=Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(ocrLanguage))}
+                    val localized=context.createConfigurationContext(config)
+                    val hints=plateHints(text,localized.getString(R.string.model),localized.getString(R.string.serial))
+                    onCreateAsset(it,hints)
+                }
+            }){Text(stringResource(R.string.asset_from_text))}
+        }
         item { OutlinedButton(onClick={link=true},enabled=!busy){Text(stringResource(R.string.link_document))} }
         item { OutlinedButton(onClick=onExport,enabled=!busy){Text(stringResource(R.string.export_document))} }
         item { OutlinedButton(onClick={confirm=true},enabled=!busy){Text(stringResource(R.string.delete))} }
@@ -322,3 +350,11 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     AlertDialog(onDismissRequest=dismiss,title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},
         confirmButton={TextButton(onClick=confirm){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick=dismiss){Text(stringResource(R.string.back))}})
 }
+
+private val documentCategories = linkedMapOf(
+    "photo" to R.string.photo_category, "receipt" to R.string.receipt_category,
+    "warranty" to R.string.warranty, "manual" to R.string.manual_category,
+    "insurance" to R.string.insurance_category, "transport" to R.string.transport,
+    "contract" to R.string.contract_category, "invoice" to R.string.invoice_category,
+    "asset" to R.string.assets, "other" to R.string.other_category
+)

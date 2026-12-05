@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Fotografie</string>
+    <string name="receipt_category">Bon fiscal</string>
+    <string name="manual_category">Manual de utilizare</string>
+    <string name="insurance_category">Document de asigurare</string>
+    <string name="contract_category">Contract</string>
+    <string name="invoice_category">Factură</string>
+    <string name="other_category">Altele</string>
+    <string name="custom_category">Categorie personalizată</string>
+    <string name="asset_from_text">Creează bun din textul recunoscut</string>
+</resources>

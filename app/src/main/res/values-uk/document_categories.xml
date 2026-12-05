@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Фотографія</string>
+    <string name="receipt_category">Чек</string>
+    <string name="manual_category">Інструкція</string>
+    <string name="insurance_category">Страховий документ</string>
+    <string name="contract_category">Договір</string>
+    <string name="invoice_category">Рахунок</string>
+    <string name="other_category">Інше</string>
+    <string name="custom_category">Власна категорія</string>
+    <string name="asset_from_text">Створити майно з розпізнаного тексту</string>
+</resources>

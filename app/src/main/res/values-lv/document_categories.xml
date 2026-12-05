@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Fotogrāfija</string>
+    <string name="receipt_category">Čeks</string>
+    <string name="manual_category">Lietošanas instrukcija</string>
+    <string name="insurance_category">Apdrošināšanas dokuments</string>
+    <string name="contract_category">Līgums</string>
+    <string name="invoice_category">Rēķins</string>
+    <string name="other_category">Cits</string>
+    <string name="custom_category">Pielāgota kategorija</string>
+    <string name="asset_from_text">Izveidot mantu no atpazīta teksta</string>
+</resources>

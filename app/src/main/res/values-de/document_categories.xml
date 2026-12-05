@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Foto</string>
+    <string name="receipt_category">Kassenbon</string>
+    <string name="manual_category">Bedienungsanleitung</string>
+    <string name="insurance_category">Versicherungsdokument</string>
+    <string name="contract_category">Vertrag</string>
+    <string name="invoice_category">Rechnung</string>
+    <string name="other_category">Sonstiges</string>
+    <string name="custom_category">Eigene Kategorie</string>
+    <string name="asset_from_text">Gegenstand aus erkanntem Text erstellen</string>
+</resources>

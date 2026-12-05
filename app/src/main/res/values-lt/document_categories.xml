@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Nuotrauka</string>
+    <string name="receipt_category">Kvitas</string>
+    <string name="manual_category">Naudojimo instrukcija</string>
+    <string name="insurance_category">Draudimo dokumentas</string>
+    <string name="contract_category">Sutartis</string>
+    <string name="invoice_category">Sąskaita</string>
+    <string name="other_category">Kita</string>
+    <string name="custom_category">Pasirinktinė kategorija</string>
+    <string name="asset_from_text">Sukurti daiktą iš atpažinto teksto</string>
+</resources>

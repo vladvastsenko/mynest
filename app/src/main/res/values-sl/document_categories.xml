@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Fotografija</string>
+    <string name="receipt_category">Račun</string>
+    <string name="manual_category">Navodila za uporabo</string>
+    <string name="insurance_category">Zavarovalni dokument</string>
+    <string name="contract_category">Pogodba</string>
+    <string name="invoice_category">Faktura</string>
+    <string name="other_category">Drugo</string>
+    <string name="custom_category">Lastna kategorija</string>
+    <string name="asset_from_text">Ustvari predmet iz prepoznanega besedila</string>
+</resources>

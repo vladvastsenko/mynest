@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Foto</string>
+    <string name="receipt_category">Kvitto</string>
+    <string name="manual_category">Bruksanvisning</string>
+    <string name="insurance_category">Försäkringsdokument</string>
+    <string name="contract_category">Avtal</string>
+    <string name="invoice_category">Faktura</string>
+    <string name="other_category">Annat</string>
+    <string name="custom_category">Egen kategori</string>
+    <string name="asset_from_text">Skapa föremål från identifierad text</string>
+</resources>

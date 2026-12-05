@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Foto</string>
+    <string name="receipt_category">Bon</string>
+    <string name="manual_category">Gebruiksaanwijzing</string>
+    <string name="insurance_category">Verzekeringsdocument</string>
+    <string name="contract_category">Contract</string>
+    <string name="invoice_category">Factuur</string>
+    <string name="other_category">Overig</string>
+    <string name="custom_category">Eigen categorie</string>
+    <string name="asset_from_text">Voorwerp maken van herkende tekst</string>
+</resources>

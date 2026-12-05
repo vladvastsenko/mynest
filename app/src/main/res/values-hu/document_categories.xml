@@ -1,0 +1,11 @@
+<resources>
+    <string name="photo_category">Fotó</string>
+    <string name="receipt_category">Nyugta</string>
+    <string name="manual_category">Használati útmutató</string>
+    <string name="insurance_category">Biztosítási dokumentum</string>
+    <string name="contract_category">Szerződés</string>
+    <string name="invoice_category">Számla</string>
+    <string name="other_category">Egyéb</string>
+    <string name="custom_category">Egyéni kategória</string>
+    <string name="asset_from_text">Tárgy létrehozása felismert szövegből</string>
+</resources>
