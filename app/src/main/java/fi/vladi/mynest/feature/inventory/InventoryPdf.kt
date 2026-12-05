@@ -19,14 +19,16 @@ import kotlinx.coroutines.withContext
 
 /** User-requested, unencrypted export; nothing is staged in the app cache. */
 internal suspend fun exportInventory(context: Context, dao: InventoryDao, assets: List<Asset>, uri: Uri) = withContext(Dispatchers.IO) {
-    PdfDocument().use { pdf ->
+    val pdf = PdfDocument()
+    var page: PdfDocument.Page? = null
+    try {
         val normal = TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize=12f; color=Color.BLACK; typeface=Typeface.create("sans-serif",Typeface.NORMAL) }
         val heading = TextPaint(normal).apply { textSize=17f; typeface=Typeface.create("sans-serif",Typeface.BOLD) }
         var number=0
-        var page: PdfDocument.Page? = null
         var y=40f
         fun nextPage() {
             page?.let { pdf.finishPage(it) }
+            page = null
             number++
             page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,number).create())
             y=40f
@@ -74,6 +76,9 @@ internal suspend fun exportInventory(context: Context, dao: InventoryDao, assets
             y+=14
         }
         page?.let{pdf.finishPage(it)}
+        page = null
         context.contentResolver.openOutputStream(uri,"wt")?.use{pdf.writeTo(it)} ?: error("No export stream")
+    } finally {
+        try { page?.let { pdf.finishPage(it) } } finally { pdf.close() }
     }
 }

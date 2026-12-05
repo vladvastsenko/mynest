@@ -49,6 +49,11 @@ with zipfile.ZipFile(aars[0]) as z:
                 aligns.append(align)
         assert aligns, name
         print(f"ARM64 ELF {name}: PT_LOAD alignment {min(aligns)} bytes")
+models = app / "build/generated/ocr-assets"
+model_meta = json.loads((models/"ocr-models.json").read_text())
+assert len(model_meta["sha256"]) == 25
+assert len(list((models/"tessdata").glob("*.traineddata"))) == 25
+print("OCR assets: 25 bundled models")
 assert not list((app / "build/outputs").rglob("*.apk"))
 assert not list((app / "build/outputs").rglob("*.aab"))
 print("No APK or AAB produced")

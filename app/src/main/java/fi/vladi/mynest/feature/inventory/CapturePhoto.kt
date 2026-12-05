@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import fi.vladi.mynest.R
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable internal fun CapturePhoto(onCancel:()->Unit,onCaptured:(ByteArray)->Unit) {
     val context=LocalContext.current
@@ -42,7 +43,8 @@ import java.util.concurrent.Executors
     val main=remember(context){ContextCompat.getMainExecutor(context)}
     val latestCapture by rememberUpdatedState(onCaptured)
     val worker=remember { Executors.newSingleThreadExecutor() }
-    DisposableEffect(worker) { onDispose { worker.shutdown() } }
+    val mounted=remember { AtomicBoolean(true) }
+    DisposableEffect(worker) { onDispose { mounted.set(false); worker.shutdown() } }
     DisposableEffect(granted,owner) {
         var active=true
         var provider:ProcessCameraProvider?=null
@@ -86,10 +88,10 @@ import java.util.concurrent.Executors
                                 val out=ByteArrayOutputStream()
                                 check(transformed.compress(Bitmap.CompressFormat.JPEG,92,out))
                                 val bytes=out.toByteArray()
-                                main.execute { busy=false;latestCapture(bytes) }
+                                main.execute { if(mounted.get()) { busy=false;latestCapture(bytes) } else bytes.fill(0) }
                             } finally { if(transformed!==raw) transformed.recycle() }
                         } finally { raw.recycle() }
-                    } catch(_:Exception){main.execute{busy=false;error=true}}
+                    } catch(_:Exception){main.execute{if(mounted.get()){busy=false;error=true}}}
                     finally {image.close()}
                 }
                 override fun onError(exception:ImageCaptureException){main.execute{busy=false;error=true}}
