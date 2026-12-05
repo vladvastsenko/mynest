@@ -7,11 +7,14 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.ProxyFileDescriptorCallback
+import android.os.storage.StorageManager
 import androidx.room.withTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.security.MessageDigest
 
 internal const val CHUNK_BYTES = 128 * 1024
@@ -74,11 +77,19 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
         val bytes = read(document)
         try {
             if (document.mime == "application/pdf") {
-                val file = File.createTempFile("render-", ".tmp", context.cacheDir)
+                val thread = HandlerThread("mynest-pdf").apply { start() }
                 try {
-                    file.writeBytes(bytes)
-                    val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    if (!file.delete()) { fd.close(); error("Could not unlink temporary document") }
+                    val storage = context.getSystemService(StorageManager::class.java)
+                    val fd = storage.openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, object : ProxyFileDescriptorCallback() {
+                        override fun onGetSize(): Long = bytes.size.toLong()
+                        override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
+                            if (offset >= bytes.size || offset < 0) return 0
+                            val count = minOf(size, data.size, bytes.size - offset.toInt())
+                            bytes.copyInto(data, 0, offset.toInt(), offset.toInt() + count)
+                            return count
+                        }
+                        override fun onRelease() = Unit
+                    }, Handler(thread.looper))
                     val renderer = try { PdfRenderer(fd) } catch (e: Exception) { fd.close(); throw e }
                     renderer.use {
                         require(page in 0 until it.pageCount)
@@ -90,7 +101,7 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
                             image
                         }
                     }
-                } finally { file.delete() }
+                } finally { thread.quitSafely() }
             } else {
                 val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)

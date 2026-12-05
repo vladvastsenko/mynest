@@ -29,3 +29,4 @@ jobs:
       - name: Audit resolved SQLite dependency
         run: ./gradlew :app:dependencyInsight --dependency androidx.sqlite:sqlite --configuration debugRuntimeClasspath --no-daemon
       - run: python3 scripts/check_build.py
+      - run: python3 scripts/check_migration.py

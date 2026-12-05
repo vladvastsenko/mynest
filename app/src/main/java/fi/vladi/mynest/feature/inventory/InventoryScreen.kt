@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -233,11 +234,19 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var expires by rememberSaveable(document.id){mutableStateOf(document.expiresOn)}
     var text by rememberSaveable(document.id){mutableStateOf(document.recognizedText)}
     var category by rememberSaveable(document.id){mutableStateOf(document.category)}
+    val context = LocalContext.current.applicationContext
+    val defaultLanguage = suggestedLanguage(LocalConfiguration.current.locales[0].language)
+    var ocrLanguage by rememberSaveable { mutableStateOf(defaultLanguage) }
+    var chooseOcr by rememberSaveable { mutableStateOf(false) }
+    var ocrBusy by remember { mutableStateOf(false) }
+    var ocrFailed by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var confirm by rememberSaveable{mutableStateOf(false)}
     var link by rememberSaveable{mutableStateOf(false)}
     var page by rememberSaveable(document.id){mutableIntStateOf(0)}
     val valid=title.isNotBlank() && runCatching{parseIsoDate(expires)}.isSuccess
     if(confirm) ConfirmDelete({confirm=false}){confirm=false;onDelete()}
+    if(chooseOcr) AlertDialog(onDismissRequest={chooseOcr=false},title={Text(stringResource(R.string.ocr_language))},text={LazyColumn{items(languages){lang->TextButton(onClick={ocrLanguage=lang.tag;chooseOcr=false}){Text(lang.label)}}}},confirmButton={TextButton(onClick={chooseOcr=false}){Text(stringResource(R.string.back))}})
     if(link) AlertDialog(onDismissRequest={link=false},title={Text(stringResource(R.string.link_document))},text={LazyColumn{items(assets){a->TextButton(onClick={onLink(a.id);link=false}){Text(a.title)}}}},confirmButton={TextButton(onClick={link=false}){Text(stringResource(R.string.back))}})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { Thumbnail(document,store,Modifier.fillMaxWidth().heightIn(min=140.dp,max=420.dp),page,1600) }
@@ -246,8 +255,29 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         item { Field(category,{category=it},R.string.item_category) }
         item { Field(tags,{tags=it},R.string.tags) }
         item { Field(expires,{expires=it},R.string.expiry_date);Text("YYYY-MM-DD") }
+        item {
+            OutlinedButton(onClick={chooseOcr=true},enabled=!ocrBusy){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==ocrLanguage}.label)}
+            Button(enabled=!busy&&!ocrBusy,onClick={
+                ocrBusy=true;ocrFailed=false
+                scope.launch {
+                    try {
+                        val image=store.preview(document,page,2400)
+                        try {
+                            val recognized=LocalOcr(context).recognize(image,ocrLanguage)
+                            if(recognized.isBlank()) ocrFailed=true
+                            else text=if(text.isBlank()) recognized else text+"\n\n"+recognized
+                        } finally { image.recycle() }
+                    } catch(e:CancellationException){throw e}
+                    catch(_:Exception){ocrFailed=true}
+                    catch(_:LinkageError){ocrFailed=true}
+                    finally{ocrBusy=false}
+                }
+            }){Text(stringResource(R.string.recognize_text))}
+            if(ocrBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(ocrFailed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        }
         item { Field(text,{text=it},R.string.recognized_text,true) }
-        item { Button(enabled=valid&&!busy,onClick={onSave(document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text))}){Text(stringResource(R.string.save))} }
+        item { Button(enabled=valid&&!busy&&!ocrBusy,onClick={onSave(document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text))}){Text(stringResource(R.string.save))} }
         item { OutlinedButton(onClick={link=true},enabled=!busy){Text(stringResource(R.string.link_document))} }
         item { OutlinedButton(onClick=onExport,enabled=!busy){Text(stringResource(R.string.export_document))} }
         item { OutlinedButton(onClick={confirm=true},enabled=!busy){Text(stringResource(R.string.delete))} }
