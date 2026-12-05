@@ -35,4 +35,8 @@
     <string name="units">Unità</string>
     <string name="metric">Metriche</string>
     <string name="imperial">Imperiali</string>
+    <string name="dashboard_settings">Schermata iniziale</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
+    <string name="reset_layout">Ripristina disposizione</string>
 </resources>

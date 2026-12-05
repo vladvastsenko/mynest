@@ -35,4 +35,8 @@
     <string name="units">Enote</string>
     <string name="metric">Metrične</string>
     <string name="imperial">Imperialne</string>
+    <string name="dashboard_settings">Začetni zaslon</string>
+    <string name="move_up">Premakni navzgor</string>
+    <string name="move_down">Premakni navzdol</string>
+    <string name="reset_layout">Ponastavi postavitev</string>
 </resources>

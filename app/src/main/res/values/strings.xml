@@ -35,4 +35,8 @@
     <string name="units">Units</string>
     <string name="metric">Metric</string>
     <string name="imperial">Imperial</string>
+    <string name="dashboard_settings">Home screen</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="reset_layout">Reset layout</string>
 </resources>

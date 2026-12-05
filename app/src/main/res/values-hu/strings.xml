@@ -35,4 +35,8 @@
     <string name="units">Mértékegységek</string>
     <string name="metric">Metrikus</string>
     <string name="imperial">Angolszász</string>
+    <string name="dashboard_settings">Kezdőképernyő</string>
+    <string name="move_up">Mozgatás felfelé</string>
+    <string name="move_down">Mozgatás lefelé</string>
+    <string name="reset_layout">Elrendezés visszaállítása</string>
 </resources>

@@ -35,4 +35,8 @@
     <string name="units">Единици</string>
     <string name="metric">Метрични</string>
     <string name="imperial">Имперски</string>
+    <string name="dashboard_settings">Начален екран</string>
+    <string name="move_up">Премести нагоре</string>
+    <string name="move_down">Премести надолу</string>
+    <string name="reset_layout">Възстанови подредбата</string>
 </resources>

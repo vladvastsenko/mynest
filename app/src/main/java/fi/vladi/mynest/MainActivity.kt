@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalConfiguration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
@@ -93,15 +97,33 @@ private val sections = listOf(
     val household by produceState<Household?>(null, dao) { dao?.observe()?.collect { value = it } }
     val scope = rememberCoroutineScope()
     androidx.activity.compose.BackHandler(route != "home") { route = "home" }
-    if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { changeLanguage(it); route = "settings" }; return }
+    if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
+    val openRoute: (String) -> Unit = { route = it; query = "" }
+    Row(Modifier.fillMaxSize().safeDrawingPadding()) {
+        if (wide) NavigationRail {
+            NavigationRailItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
+            navSections.forEach { section ->
+                NavigationRailItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) })
+            }
+        }
     Scaffold(
+        modifier = Modifier.weight(1f),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = { if (!wide) NavigationBar {
+            NavigationBarItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home), maxLines = 2) })
+            navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
+        } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: R.string.scan)) }, navigationIcon = { IconButton({ route = "home" }) { Icon(Icons.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else R.string.scan)) }, navigationIcon = { IconButton({ route = "home" }) { Icon(Icons.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
-            val hello = stringResource(when(greeting(LocalTime.now().hour)) { Greeting.MORNING -> R.string.morning; Greeting.AFTERNOON -> R.string.afternoon; Greeting.EVENING -> R.string.evening })
-            val sectionLabels = sections.map { it to stringResource(it.title) }
-            LazyVerticalGrid(columns = GridCells.Adaptive(105.dp), modifier = Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
+            LaunchedEffect(Unit) { while (true) { hour = LocalTime.now().hour; delay(30_000) } }
+            val hello = stringResource(when(greeting(hour)) { Greeting.MORNING -> R.string.morning; Greeting.AFTERNOON -> R.string.afternoon; Greeting.EVENING -> R.string.evening })
+            val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
+            LazyVerticalGrid(columns = GridCells.Adaptive(if (wide) 155.dp else 112.dp), modifier = Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if(household?.displayName.isNullOrBlank()) hello else "$hello, ${household?.displayName}!", style = MaterialTheme.typography.headlineMedium)
@@ -118,27 +140,30 @@ private val sections = listOf(
                     }
                 }
                 items(sectionLabels.filter { it.second.contains(query, ignoreCase = true) }, key = { it.first.id }) { (section,label) ->
-                    val tile = if(isSystemInDarkTheme() || settings.theme == "dark") MaterialTheme.colorScheme.surfaceVariant else Color(section.color.toInt())
+                    val tile = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.surfaceVariant else Color(section.color.toInt())
                     Card(onClick = { route = section.id }, colors = CardDefaults.cardColors(containerColor = tile), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 106.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
                             Icon(section.icon, null, Modifier.size(32.dp), tint = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
-                            Text(label, style = MaterialTheme.typography.labelLarge, color = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
+                            Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, color = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
                         }
                     }
                 }
             }
         } else if(route == "settings") {
-            var name by rememberSaveable(household?.displayName) { mutableStateOf(household?.displayName.orEmpty()) }
+            var name by rememberSaveable { mutableStateOf("") }
+            var nameEdited by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(household?.displayName) { if (!nameEdited) name = household?.displayName.orEmpty() }
             var country by rememberSaveable(settings.country) { mutableStateOf(settings.country.ifBlank { Locale.getDefault().country }) }
             var currency by rememberSaveable(settings.currency) { mutableStateOf(settings.currency.ifBlank { runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrDefault("EUR") }) }
             var units by rememberSaveable(settings.units) { mutableStateOf(settings.units) }
             val validRegion = country.uppercase(Locale.ROOT) in Locale.getISOCountries() && runCatching { Currency.getInstance(currency.uppercase(Locale.ROOT)) }.isSuccess
             LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
+                item { OutlinedTextField(name, { name = it; nameEdited = true }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
                 item { OutlinedTextField(country, { country = it }, label = { Text(stringResource(R.string.country) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(currency, { currency = it }, label = { Text(stringResource(R.string.currency) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { Text(stringResource(R.string.units)); Row { FilterChip(units == "metric", { units = "metric" }, { Text(stringResource(R.string.metric)) }); Spacer(Modifier.width(8.dp)); FilterChip(units == "imperial", { units = "imperial" }, { Text(stringResource(R.string.imperial)) }) } }
                 item { Button(enabled = dao != null && validRegion, onClick = { scope.launch { dao?.save(Household(displayName = name.trim())); prefs.saveRegional(country.uppercase(Locale.ROOT), currency.uppercase(Locale.ROOT), units) } }) { Text(stringResource(R.string.save)) } }
+                item { OutlinedButton({ route = "dashboard" }) { Text(stringResource(R.string.dashboard_settings)) } }
                 item { OutlinedButton({ route = "language" }) { Text(stringResource(R.string.language)) } }
                 item { Text(stringResource(R.string.theme)) }
                 items(listOf("system" to R.string.system, "light" to R.string.light, "dark" to R.string.dark)) { (value,label) ->
@@ -146,6 +171,38 @@ private val sections = listOf(
                 }
                 item { Text(stringResource(R.string.local_only), style = MaterialTheme.typography.bodyMedium) }
             }
+        } else if (route == "dashboard") {
+            DashboardSettings(settings.dashboard, Modifier.padding(padding)) { layout -> scope.launch { prefs.saveDashboard(layout); route = "settings" } }
         } else Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.later)) }
+    }
+}
+}
+
+@Composable private fun DashboardSettings(saved: DashboardLayout, modifier: Modifier, onSave: (DashboardLayout) -> Unit) {
+    var order by rememberSaveable { mutableStateOf(ArrayList(saved.order)) }
+    var hidden by rememberSaveable { mutableStateOf(ArrayList(saved.hidden)) }
+    val layout = DashboardLayout(order, hidden.toSet()).normalized()
+    fun change(value: DashboardLayout) { order = ArrayList(value.order); hidden = ArrayList(value.hidden) }
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(layout.order, key = { it }) { id ->
+            val section = sections.first { it.id == id }
+            val index = layout.order.indexOf(id)
+            Card {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(section.icon, null)
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(section.title), modifier = Modifier.weight(1f))
+                        Switch(checked = id !in layout.hidden, onCheckedChange = { change(layout.visible(id, it)) }, enabled = id != "settings")
+                    }
+                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                        IconButton(onClick = { change(layout.moved(id, -1)) }, enabled = index > 0) { Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up)) }
+                        IconButton(onClick = { change(layout.moved(id, 1)) }, enabled = index < layout.order.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down)) }
+                    }
+                }
+            }
+        }
+        item { OutlinedButton(onClick = { change(DashboardLayout()) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.reset_layout)) } }
+        item { Button(onClick = { onSave(layout) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) } }
     }
 }

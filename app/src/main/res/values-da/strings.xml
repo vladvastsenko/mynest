@@ -35,4 +35,8 @@
     <string name="units">Enheder</string>
     <string name="metric">Metriske</string>
     <string name="imperial">Britiske</string>
+    <string name="dashboard_settings">Startskærm</string>
+    <string name="move_up">Flyt op</string>
+    <string name="move_down">Flyt ned</string>
+    <string name="reset_layout">Nulstil layout</string>
 </resources>

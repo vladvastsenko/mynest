@@ -35,4 +35,8 @@
     <string name="units">Einheiten</string>
     <string name="metric">Metrisch</string>
     <string name="imperial">Britisch</string>
+    <string name="dashboard_settings">Startbildschirm</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="reset_layout">Layout zurücksetzen</string>
 </resources>

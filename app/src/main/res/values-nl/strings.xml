@@ -35,4 +35,8 @@
     <string name="units">Eenheden</string>
     <string name="metric">Metrisch</string>
     <string name="imperial">Imperiaal</string>
+    <string name="dashboard_settings">Startscherm</string>
+    <string name="move_up">Omhoog verplaatsen</string>
+    <string name="move_down">Omlaag verplaatsen</string>
+    <string name="reset_layout">Indeling herstellen</string>
 </resources>

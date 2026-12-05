@@ -35,4 +35,8 @@
     <string name="units">Yksiköt</string>
     <string name="metric">Metrinen</string>
     <string name="imperial">Brittiläinen</string>
+    <string name="dashboard_settings">Aloitusnäyttö</string>
+    <string name="move_up">Siirrä ylös</string>
+    <string name="move_down">Siirrä alas</string>
+    <string name="reset_layout">Palauta asettelu</string>
 </resources>

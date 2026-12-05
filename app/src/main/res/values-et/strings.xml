@@ -35,4 +35,8 @@
     <string name="units">Ühikud</string>
     <string name="metric">Meetermõõdustik</string>
     <string name="imperial">Inglise mõõdustik</string>
+    <string name="dashboard_settings">Avakuva</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
+    <string name="reset_layout">Taasta paigutus</string>
 </resources>

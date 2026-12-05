@@ -35,4 +35,8 @@
     <string name="units">Jednostki</string>
     <string name="metric">Metryczne</string>
     <string name="imperial">Imperialne</string>
+    <string name="dashboard_settings">Ekran główny</string>
+    <string name="move_up">Przenieś w górę</string>
+    <string name="move_down">Przenieś w dół</string>
+    <string name="reset_layout">Przywróć układ</string>
 </resources>

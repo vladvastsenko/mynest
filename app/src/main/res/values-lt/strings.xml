@@ -35,4 +35,8 @@
     <string name="units">Vienetai</string>
     <string name="metric">Metriniai</string>
     <string name="imperial">Imperiniai</string>
+    <string name="dashboard_settings">Pradžios ekranas</string>
+    <string name="move_up">Perkelti aukštyn</string>
+    <string name="move_down">Perkelti žemyn</string>
+    <string name="reset_layout">Atkurti išdėstymą</string>
 </resources>

@@ -35,4 +35,8 @@
     <string name="units">Unități</string>
     <string name="metric">Metrice</string>
     <string name="imperial">Imperiale</string>
+    <string name="dashboard_settings">Ecran principal</string>
+    <string name="move_up">Mută în sus</string>
+    <string name="move_down">Mută în jos</string>
+    <string name="reset_layout">Resetează aspectul</string>
 </resources>

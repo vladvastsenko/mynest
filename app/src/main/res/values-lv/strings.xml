@@ -35,4 +35,8 @@
     <string name="units">Mērvienības</string>
     <string name="metric">Metriskās</string>
     <string name="imperial">Imperiālās</string>
+    <string name="dashboard_settings">Sākuma ekrāns</string>
+    <string name="move_up">Pārvietot uz augšu</string>
+    <string name="move_down">Pārvietot uz leju</string>
+    <string name="reset_layout">Atiestatīt izkārtojumu</string>
 </resources>

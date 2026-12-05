@@ -35,4 +35,8 @@
     <string name="units">Jednotky</string>
     <string name="metric">Metrické</string>
     <string name="imperial">Imperiální</string>
+    <string name="dashboard_settings">Domovská obrazovka</string>
+    <string name="move_up">Posunout nahoru</string>
+    <string name="move_down">Posunout dolů</string>
+    <string name="reset_layout">Obnovit rozložení</string>
 </resources>

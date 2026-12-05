@@ -35,4 +35,8 @@
     <string name="units">Jedinice</string>
     <string name="metric">Metričke</string>
     <string name="imperial">Imperijalne</string>
+    <string name="dashboard_settings">Početni zaslon</string>
+    <string name="move_up">Pomakni gore</string>
+    <string name="move_down">Pomakni dolje</string>
+    <string name="reset_layout">Vrati raspored</string>
 </resources>
