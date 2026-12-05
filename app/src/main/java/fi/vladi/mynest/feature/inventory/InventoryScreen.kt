@@ -74,7 +74,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         if (uri != null && document != null) perform { store.export(document, uri) }
     }
     BackHandler(selectedDoc != null || selectedAsset != null || editing) {
-        when { selectedDoc != null -> selectedDoc = null; editing -> { editing = false; sourceDoc=null }; else -> selectedAsset = null }
+        when { selectedDoc != null -> selectedDoc = null; editing -> { editing = false; sourceDoc=null; draftModel=""; draftSerial="" }; else -> selectedAsset = null }
     }
     Column(modifier.fillMaxSize()) {
         if(camera) {
@@ -181,7 +181,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }.getOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Field(title,{title=it},R.string.item_title) }
-        item { OutlinedButton(onClick={chooseCategory=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.item_category)+": "+categoryLabel)};if(category !in builtinCategories)Field(category,{category=it},R.string.custom_category) }
+        item { Field(category,{category=it},R.string.item_category) }
         item { Field(manufacturer,{manufacturer=it},R.string.manufacturer) }
         item { Field(model,{model=it},R.string.model) }
         item { Field(serial,{serial=it},R.string.serial) }
@@ -293,7 +293,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         item { Thumbnail(document,store,Modifier.fillMaxWidth().heightIn(min=140.dp,max=420.dp),page,1600) }
         if(document.mime=="application/pdf") item { Row { TextButton(onClick={if(page>0)page--},enabled=page>0){Text("‹")};Text((page+1).toString());TextButton(onClick={if(page<999)page++}){Text("›")} } }
         item { Field(title,{title=it},R.string.item_title) }
-        item { Field(category,{category=it},R.string.item_category) }
+        item { OutlinedButton(onClick={chooseCategory=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.item_category)+": "+categoryLabel)};if(category !in builtinCategories)Field(category,{category=it},R.string.custom_category) }
         item { Field(tags,{tags=it},R.string.tags) }
         item { Field(expires,{expires=it},R.string.expiry_date);Text("YYYY-MM-DD") }
         item {
