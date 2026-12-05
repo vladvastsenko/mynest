@@ -1,6 +1,13 @@
 package fi.vladi.mynest
 
 import android.os.Bundle
+import android.os.Build
+import android.Manifest
+import android.content.Intent
+import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+import android.provider.Settings.EXTRA_APP_PACKAGE
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.res.Resources
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.InventoryScreen
+import fi.vladi.mynest.reminders.WarrantyNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,7 +139,15 @@ private sealed interface DatabaseUi {
     val inventory = remember(ready.db){ready.db.inventory()}
     val allAssets by remember(inventory){inventory.assets()}.collectAsStateWithLifecycle(emptyList())
     val warranties by remember(inventory){inventory.allWarranties()}.collectAsStateWithLifecycle(emptyList())
-    val due = warranties.filter { w -> runCatching { !LocalDate.now().isBefore(LocalDate.parse(w.endsOn).minusDays(w.reminderDays.toLong())) && !LocalDate.now().isAfter(LocalDate.parse(w.endsOn)) }.getOrDefault(false) }
+    val due = warranties.filter { w -> warrantyDue(LocalDate.now(),w.endsOn,w.reminderDays) }
+    LaunchedEffect(warranties) {
+        runCatching { WarrantyNotifications.schedule(context) }
+        try { WarrantyNotifications.check(context) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+    }
+    val activityContext = androidx.compose.ui.platform.LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) WarrantyNotifications.schedule(context)
+    }
     val scope = rememberCoroutineScope()
     val goBack = { route = if (route == "dashboard" || route == "language") "settings" else "home" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
@@ -233,6 +249,10 @@ private sealed interface DatabaseUi {
                 items(listOf("system" to R.string.system, "light" to R.string.light, "dark" to R.string.dark)) { (value,label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(settings.theme == value, { scope.launch { prefs.setTheme(value) } }); Text(stringResource(label)) }
                 }
+                item { OutlinedButton(onClick = {
+                    if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
+                }) { Text(stringResource(R.string.notification_settings)) } }
                 item { Text(stringResource(R.string.local_only), style = MaterialTheme.typography.bodyMedium) }
             }
         } else if (route == "dashboard") {
