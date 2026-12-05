@@ -5,6 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
+import java.io.ByteArrayInputStream
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.os.Handler
@@ -37,7 +40,11 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
             }
         } ?: error("No document stream")
         val bytes = output.toByteArray()
-        try {
+        try { importBytes(bytes, title, assetId) } finally { bytes.fill(0) }
+    }
+    suspend fun importBytes(bytes: ByteArray, title: String, assetId: String? = null): String = withContext(Dispatchers.IO) {
+        require(bytes.size in 1..MAX_DOCUMENT_BYTES)
+        run {
             require(bytes.isNotEmpty())
             val mime = if (bytes.size >= 5 && bytes.copyOfRange(0,5).contentEquals("%PDF-".toByteArray())) "application/pdf"
             else {
@@ -59,7 +66,7 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
                 if (assetId != null) dao.link(AssetDocument(assetId, document.id))
                 document.id
             }
-        } finally { bytes.fill(0) }
+        }
     }
     suspend fun read(document: NestDocument): ByteArray = db.withTransaction {
         require(document.byteCount in 1..MAX_DOCUMENT_BYTES.toLong())
@@ -108,7 +115,14 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
                 require(options.outWidth > 0 && options.outHeight > 0)
                 var sample = 1
                 while (maxOf(options.outWidth, options.outHeight) / sample > maxSide) sample *= 2
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: error("Invalid image")
+                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: error("Invalid image")
+                val exif = runCatching { ExifInterface(ByteArrayInputStream(bytes)) }.getOrNull()
+                val matrix = Matrix().apply {
+                    if (exif?.isFlipped == true) postScale(-1f, 1f)
+                    if (exif != null) postRotate(exif.rotationDegrees.toFloat())
+                }
+                if (matrix.isIdentity) decoded
+                else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also { if(it !== decoded) decoded.recycle() }
             }
         } finally { bytes.fill(0) }
     }
