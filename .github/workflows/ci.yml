@@ -22,7 +22,7 @@ jobs:
           if [ ! -x "$sdkmanager" ]; then sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"; fi
           test -x "$sdkmanager"
           "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.13'
-      - run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+      - run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
