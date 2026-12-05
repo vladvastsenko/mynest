@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Dodaj predmet</string>
+    <string name="empty_assets">Predmetov še ni</string>
+    <string name="empty_documents">Dokumentov še ni</string>
+    <string name="item_title">Naziv</string>
+    <string name="item_category">Kategorija</string>
+    <string name="manufacturer">Proizvajalec</string>
+    <string name="model">Model</string>
+    <string name="serial">Serijska številka</string>
+    <string name="purchase_date">Datum nakupa</string>
+    <string name="shop">Trgovina</string>
+    <string name="price">Cena</string>
+    <string name="storage_place">Mesto shranjevanja</string>
+    <string name="notes">Opombe</string>
+    <string name="invalid_fields">Preverite polja</string>
+    <string name="edit">Uredi</string>
+    <string name="delete">Izbriši</string>
+    <string name="warranty">Komercialna garancija</string>
+    <string name="warranty_notice">Komercialna garancija je ločena od zakonskih pravic potrošnika.</string>
+    <string name="add_warranty">Dodaj garancijo</string>
+    <string name="warranty_months">Meseci garancije</string>
+    <string name="warranty_end">Iztek garancije</string>
+    <string name="reminder_days">Dnevi opomnika pred iztekom</string>
+    <string name="import_document">Uvozi fotografijo ali PDF</string>
+    <string name="link_document">Poveži obstoječi dokument</string>
+    <string name="unlink_document">Odstrani povezavo</string>
+    <string name="open_document">Odpri</string>
+    <string name="tags">Oznake</string>
+    <string name="expiry_date">Datum poteka</string>
+    <string name="recognized_text">Prepoznano besedilo</string>
+    <string name="export_document">Izvozi datoteko</string>
+    <string name="preview_unavailable">Predogled ni na voljo</string>
+    <string name="confirm_delete">Izbrisati ta zapis?</string>
+    <string name="operation_failed">Dejanje ni uspelo</string>
+    <string name="recognize_text">Prepoznaj besedilo</string>
+    <string name="ocr_language">Jezik OCR</string>
+</resources>

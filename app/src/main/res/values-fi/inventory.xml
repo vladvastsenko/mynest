@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Lisää esine</string>
+    <string name="empty_assets">Ei vielä esineitä</string>
+    <string name="empty_documents">Ei vielä asiakirjoja</string>
+    <string name="item_title">Nimi</string>
+    <string name="item_category">Luokka</string>
+    <string name="manufacturer">Valmistaja</string>
+    <string name="model">Malli</string>
+    <string name="serial">Sarjanumero</string>
+    <string name="purchase_date">Ostopäivä</string>
+    <string name="shop">Myymälä</string>
+    <string name="price">Hinta</string>
+    <string name="storage_place">Säilytyspaikka</string>
+    <string name="notes">Muistiinpanot</string>
+    <string name="invalid_fields">Virheelliset kentät</string>
+    <string name="edit">Muokkaa</string>
+    <string name="delete">Poista</string>
+    <string name="warranty">Kaupallinen takuu</string>
+    <string name="warranty_notice">Kaupallinen takuu on erillinen lakisääteisistä kuluttajan oikeuksista.</string>
+    <string name="add_warranty">Lisää takuu</string>
+    <string name="warranty_months">Takuun kuukaudet</string>
+    <string name="warranty_end">Takuun päättymispäivä</string>
+    <string name="reminder_days">Muistutuspäivät ennen päättymistä</string>
+    <string name="import_document">Tuo kuva tai PDF</string>
+    <string name="link_document">Liitä olemassa oleva asiakirja</string>
+    <string name="unlink_document">Poista linkitys</string>
+    <string name="open_document">Avaa</string>
+    <string name="tags">Tunnisteet</string>
+    <string name="expiry_date">Voimassaolon päättyminen</string>
+    <string name="recognized_text">Tunnistettu teksti</string>
+    <string name="export_document">Vie tiedosto</string>
+    <string name="preview_unavailable">Esikatselu ei käytettävissä</string>
+    <string name="confirm_delete">Poistetaanko tämä tieto?</string>
+    <string name="operation_failed">Toiminto epäonnistui</string>
+    <string name="recognize_text">Tunnista teksti</string>
+    <string name="ocr_language">OCR-kieli</string>
+</resources>

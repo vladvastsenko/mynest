@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Tilføj genstand</string>
+    <string name="empty_assets">Ingen genstande endnu</string>
+    <string name="empty_documents">Ingen dokumenter endnu</string>
+    <string name="item_title">Navn</string>
+    <string name="item_category">Kategori</string>
+    <string name="manufacturer">Producent</string>
+    <string name="model">Model</string>
+    <string name="serial">Serienummer</string>
+    <string name="purchase_date">Købsdato</string>
+    <string name="shop">Butik</string>
+    <string name="price">Pris</string>
+    <string name="storage_place">Opbevaringssted</string>
+    <string name="notes">Noter</string>
+    <string name="invalid_fields">Kontrollér felterne</string>
+    <string name="edit">Rediger</string>
+    <string name="delete">Slet</string>
+    <string name="warranty">Kommerciel garanti</string>
+    <string name="warranty_notice">Kommerciel garanti er adskilt fra lovbestemte forbrugerrettigheder.</string>
+    <string name="add_warranty">Tilføj garanti</string>
+    <string name="warranty_months">Garantimåneder</string>
+    <string name="warranty_end">Garantiens slutdato</string>
+    <string name="reminder_days">Påmindelsesdage før udløb</string>
+    <string name="import_document">Importér foto eller PDF</string>
+    <string name="link_document">Tilknyt eksisterende dokument</string>
+    <string name="unlink_document">Fjern tilknytning</string>
+    <string name="open_document">Åbn</string>
+    <string name="tags">Mærker</string>
+    <string name="expiry_date">Udløbsdato</string>
+    <string name="recognized_text">Genkendt tekst</string>
+    <string name="export_document">Eksportér fil</string>
+    <string name="preview_unavailable">Forhåndsvisning ikke tilgængelig</string>
+    <string name="confirm_delete">Slet denne post?</string>
+    <string name="operation_failed">Handlingen mislykkedes</string>
+    <string name="recognize_text">Genkend tekst</string>
+    <string name="ocr_language">OCR-sprog</string>
+</resources>

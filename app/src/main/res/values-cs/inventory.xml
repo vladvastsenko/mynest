@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Přidat věc</string>
+    <string name="empty_assets">Zatím žádné věci</string>
+    <string name="empty_documents">Zatím žádné dokumenty</string>
+    <string name="item_title">Název</string>
+    <string name="item_category">Kategorie</string>
+    <string name="manufacturer">Výrobce</string>
+    <string name="model">Model</string>
+    <string name="serial">Sériové číslo</string>
+    <string name="purchase_date">Datum nákupu</string>
+    <string name="shop">Obchod</string>
+    <string name="price">Cena</string>
+    <string name="storage_place">Místo uložení</string>
+    <string name="notes">Poznámky</string>
+    <string name="invalid_fields">Zkontrolujte pole</string>
+    <string name="edit">Upravit</string>
+    <string name="delete">Smazat</string>
+    <string name="warranty">Obchodní záruka</string>
+    <string name="warranty_notice">Obchodní záruka je oddělena od zákonných práv spotřebitele.</string>
+    <string name="add_warranty">Přidat záruku</string>
+    <string name="warranty_months">Měsíce záruky</string>
+    <string name="warranty_end">Konec záruky</string>
+    <string name="reminder_days">Dny připomenutí před koncem</string>
+    <string name="import_document">Importovat fotografii nebo PDF</string>
+    <string name="link_document">Propojit existující dokument</string>
+    <string name="unlink_document">Odpojit</string>
+    <string name="open_document">Otevřít</string>
+    <string name="tags">Štítky</string>
+    <string name="expiry_date">Datum platnosti</string>
+    <string name="recognized_text">Rozpoznaný text</string>
+    <string name="export_document">Exportovat soubor</string>
+    <string name="preview_unavailable">Náhled není dostupný</string>
+    <string name="confirm_delete">Smazat tento záznam?</string>
+    <string name="operation_failed">Operace se nezdařila</string>
+    <string name="recognize_text">Rozpoznat text</string>
+    <string name="ocr_language">Jazyk OCR</string>
+</resources>

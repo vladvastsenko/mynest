@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Додати майно</string>
+    <string name="empty_assets">Майна ще немає</string>
+    <string name="empty_documents">Документів ще немає</string>
+    <string name="item_title">Назва</string>
+    <string name="item_category">Категорія</string>
+    <string name="manufacturer">Виробник</string>
+    <string name="model">Модель</string>
+    <string name="serial">Серійний номер</string>
+    <string name="purchase_date">Дата покупки</string>
+    <string name="shop">Магазин</string>
+    <string name="price">Ціна</string>
+    <string name="storage_place">Місце зберігання</string>
+    <string name="notes">Нотатки</string>
+    <string name="invalid_fields">Перевірте поля</string>
+    <string name="edit">Редагувати</string>
+    <string name="delete">Видалити</string>
+    <string name="warranty">Комерційна гарантія</string>
+    <string name="warranty_notice">Комерційна гарантія відрізняється від законних прав споживача.</string>
+    <string name="add_warranty">Додати гарантію</string>
+    <string name="warranty_months">Місяці гарантії</string>
+    <string name="warranty_end">Дата закінчення гарантії</string>
+    <string name="reminder_days">Дні нагадування до завершення</string>
+    <string name="import_document">Імпорт фото або PDF</string>
+    <string name="link_document">Пов’язати наявний документ</string>
+    <string name="unlink_document">Від’єднати</string>
+    <string name="open_document">Відкрити</string>
+    <string name="tags">Теги</string>
+    <string name="expiry_date">Дата закінчення</string>
+    <string name="recognized_text">Розпізнаний текст</string>
+    <string name="export_document">Експорт файлу</string>
+    <string name="preview_unavailable">Попередній перегляд недоступний</string>
+    <string name="confirm_delete">Видалити цей запис?</string>
+    <string name="operation_failed">Не вдалося виконати дію</string>
+    <string name="recognize_text">Розпізнати текст</string>
+    <string name="ocr_language">Мова OCR</string>
+</resources>

@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Tárgy hozzáadása</string>
+    <string name="empty_assets">Még nincs tárgy</string>
+    <string name="empty_documents">Még nincs dokumentum</string>
+    <string name="item_title">Név</string>
+    <string name="item_category">Kategória</string>
+    <string name="manufacturer">Gyártó</string>
+    <string name="model">Modell</string>
+    <string name="serial">Sorozatszám</string>
+    <string name="purchase_date">Vásárlás dátuma</string>
+    <string name="shop">Üzlet</string>
+    <string name="price">Ár</string>
+    <string name="storage_place">Tárolási hely</string>
+    <string name="notes">Megjegyzések</string>
+    <string name="invalid_fields">Ellenőrizze a mezőket</string>
+    <string name="edit">Szerkesztés</string>
+    <string name="delete">Törlés</string>
+    <string name="warranty">Kereskedelmi jótállás</string>
+    <string name="warranty_notice">A kereskedelmi jótállás különbözik a törvényes fogyasztói jogoktól.</string>
+    <string name="add_warranty">Jótállás hozzáadása</string>
+    <string name="warranty_months">Jótállási hónapok</string>
+    <string name="warranty_end">Jótállás vége</string>
+    <string name="reminder_days">Emlékeztető napok lejárat előtt</string>
+    <string name="import_document">Fotó vagy PDF importálása</string>
+    <string name="link_document">Meglévő dokumentum összekapcsolása</string>
+    <string name="unlink_document">Kapcsolat törlése</string>
+    <string name="open_document">Megnyitás</string>
+    <string name="tags">Címkék</string>
+    <string name="expiry_date">Lejárat dátuma</string>
+    <string name="recognized_text">Felismert szöveg</string>
+    <string name="export_document">Fájl exportálása</string>
+    <string name="preview_unavailable">Előnézet nem elérhető</string>
+    <string name="confirm_delete">Törli ezt a bejegyzést?</string>
+    <string name="operation_failed">A művelet sikertelen</string>
+    <string name="recognize_text">Szöveg felismerése</string>
+    <string name="ocr_language">OCR nyelve</string>
+</resources>

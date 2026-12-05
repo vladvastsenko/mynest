@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Legg til eiendel</string>
+    <string name="empty_assets">Ingen eiendeler ennå</string>
+    <string name="empty_documents">Ingen dokumenter ennå</string>
+    <string name="item_title">Navn</string>
+    <string name="item_category">Kategori</string>
+    <string name="manufacturer">Produsent</string>
+    <string name="model">Modell</string>
+    <string name="serial">Serienummer</string>
+    <string name="purchase_date">Kjøpsdato</string>
+    <string name="shop">Butikk</string>
+    <string name="price">Pris</string>
+    <string name="storage_place">Oppbevaringssted</string>
+    <string name="notes">Notater</string>
+    <string name="invalid_fields">Kontroller feltene</string>
+    <string name="edit">Rediger</string>
+    <string name="delete">Slett</string>
+    <string name="warranty">Kommersiell garanti</string>
+    <string name="warranty_notice">Kommersiell garanti er adskilt fra lovfestede forbrukerrettigheter.</string>
+    <string name="add_warranty">Legg til garanti</string>
+    <string name="warranty_months">Garantimåneder</string>
+    <string name="warranty_end">Garantiens sluttdato</string>
+    <string name="reminder_days">Påminnelsesdager før utløp</string>
+    <string name="import_document">Importer foto eller PDF</string>
+    <string name="link_document">Knytt til eksisterende dokument</string>
+    <string name="unlink_document">Fjern kobling</string>
+    <string name="open_document">Åpne</string>
+    <string name="tags">Etiketter</string>
+    <string name="expiry_date">Utløpsdato</string>
+    <string name="recognized_text">Gjenkjent tekst</string>
+    <string name="export_document">Eksporter fil</string>
+    <string name="preview_unavailable">Forhåndsvisning utilgjengelig</string>
+    <string name="confirm_delete">Slette denne oppføringen?</string>
+    <string name="operation_failed">Handlingen mislyktes</string>
+    <string name="recognize_text">Gjenkjenn tekst</string>
+    <string name="ocr_language">OCR-språk</string>
+</resources>

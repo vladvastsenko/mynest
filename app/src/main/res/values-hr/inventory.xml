@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Dodaj predmet</string>
+    <string name="empty_assets">Još nema predmeta</string>
+    <string name="empty_documents">Još nema dokumenata</string>
+    <string name="item_title">Naziv</string>
+    <string name="item_category">Kategorija</string>
+    <string name="manufacturer">Proizvođač</string>
+    <string name="model">Model</string>
+    <string name="serial">Serijski broj</string>
+    <string name="purchase_date">Datum kupnje</string>
+    <string name="shop">Trgovina</string>
+    <string name="price">Cijena</string>
+    <string name="storage_place">Mjesto pohrane</string>
+    <string name="notes">Bilješke</string>
+    <string name="invalid_fields">Provjerite polja</string>
+    <string name="edit">Uredi</string>
+    <string name="delete">Izbriši</string>
+    <string name="warranty">Komercijalno jamstvo</string>
+    <string name="warranty_notice">Komercijalno jamstvo razlikuje se od zakonskih prava potrošača.</string>
+    <string name="add_warranty">Dodaj jamstvo</string>
+    <string name="warranty_months">Mjeseci jamstva</string>
+    <string name="warranty_end">Istek jamstva</string>
+    <string name="reminder_days">Dani podsjetnika prije isteka</string>
+    <string name="import_document">Uvezi fotografiju ili PDF</string>
+    <string name="link_document">Poveži postojeći dokument</string>
+    <string name="unlink_document">Ukloni vezu</string>
+    <string name="open_document">Otvori</string>
+    <string name="tags">Oznake</string>
+    <string name="expiry_date">Datum isteka</string>
+    <string name="recognized_text">Prepoznati tekst</string>
+    <string name="export_document">Izvezi datoteku</string>
+    <string name="preview_unavailable">Pregled nije dostupan</string>
+    <string name="confirm_delete">Izbrisati ovaj zapis?</string>
+    <string name="operation_failed">Radnja nije uspjela</string>
+    <string name="recognize_text">Prepoznaj tekst</string>
+    <string name="ocr_language">Jezik OCR-a</string>
+</resources>

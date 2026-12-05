@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Dodaj przedmiot</string>
+    <string name="empty_assets">Brak przedmiotów</string>
+    <string name="empty_documents">Brak dokumentów</string>
+    <string name="item_title">Nazwa</string>
+    <string name="item_category">Kategoria</string>
+    <string name="manufacturer">Producent</string>
+    <string name="model">Model</string>
+    <string name="serial">Numer seryjny</string>
+    <string name="purchase_date">Data zakupu</string>
+    <string name="shop">Sklep</string>
+    <string name="price">Cena</string>
+    <string name="storage_place">Miejsce przechowywania</string>
+    <string name="notes">Notatki</string>
+    <string name="invalid_fields">Sprawdź pola</string>
+    <string name="edit">Edytuj</string>
+    <string name="delete">Usuń</string>
+    <string name="warranty">Gwarancja handlowa</string>
+    <string name="warranty_notice">Gwarancja handlowa jest odrębna od ustawowych praw konsumenta.</string>
+    <string name="add_warranty">Dodaj gwarancję</string>
+    <string name="warranty_months">Miesiące gwarancji</string>
+    <string name="warranty_end">Koniec gwarancji</string>
+    <string name="reminder_days">Dni przypomnienia przed upływem</string>
+    <string name="import_document">Importuj zdjęcie lub PDF</string>
+    <string name="link_document">Połącz istniejący dokument</string>
+    <string name="unlink_document">Odłącz</string>
+    <string name="open_document">Otwórz</string>
+    <string name="tags">Tagi</string>
+    <string name="expiry_date">Data ważności</string>
+    <string name="recognized_text">Rozpoznany tekst</string>
+    <string name="export_document">Eksportuj plik</string>
+    <string name="preview_unavailable">Podgląd niedostępny</string>
+    <string name="confirm_delete">Usunąć ten wpis?</string>
+    <string name="operation_failed">Operacja nie powiodła się</string>
+    <string name="recognize_text">Rozpoznaj tekst</string>
+    <string name="ocr_language">Język OCR</string>
+</resources>

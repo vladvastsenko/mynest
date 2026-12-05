@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Voorwerp toevoegen</string>
+    <string name="empty_assets">Nog geen voorwerpen</string>
+    <string name="empty_documents">Nog geen documenten</string>
+    <string name="item_title">Naam</string>
+    <string name="item_category">Categorie</string>
+    <string name="manufacturer">Fabrikant</string>
+    <string name="model">Model</string>
+    <string name="serial">Serienummer</string>
+    <string name="purchase_date">Aankoopdatum</string>
+    <string name="shop">Winkel</string>
+    <string name="price">Prijs</string>
+    <string name="storage_place">Bewaarplaats</string>
+    <string name="notes">Notities</string>
+    <string name="invalid_fields">Controleer de velden</string>
+    <string name="edit">Bewerken</string>
+    <string name="delete">Verwijderen</string>
+    <string name="warranty">Commerciële garantie</string>
+    <string name="warranty_notice">Commerciële garantie staat los van wettelijke consumentenrechten.</string>
+    <string name="add_warranty">Garantie toevoegen</string>
+    <string name="warranty_months">Garantiemaanden</string>
+    <string name="warranty_end">Einde garantie</string>
+    <string name="reminder_days">Herinneringsdagen voor afloop</string>
+    <string name="import_document">Foto of PDF importeren</string>
+    <string name="link_document">Bestaand document koppelen</string>
+    <string name="unlink_document">Ontkoppelen</string>
+    <string name="open_document">Openen</string>
+    <string name="tags">Labels</string>
+    <string name="expiry_date">Vervaldatum</string>
+    <string name="recognized_text">Herkende tekst</string>
+    <string name="export_document">Bestand exporteren</string>
+    <string name="preview_unavailable">Voorbeeld niet beschikbaar</string>
+    <string name="confirm_delete">Dit item verwijderen?</string>
+    <string name="operation_failed">Bewerking mislukt</string>
+    <string name="recognize_text">Tekst herkennen</string>
+    <string name="ocr_language">OCR-taal</string>
+</resources>

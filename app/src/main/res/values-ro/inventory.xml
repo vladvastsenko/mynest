@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Adaugă bun</string>
+    <string name="empty_assets">Nu există bunuri</string>
+    <string name="empty_documents">Nu există documente</string>
+    <string name="item_title">Denumire</string>
+    <string name="item_category">Categorie</string>
+    <string name="manufacturer">Producător</string>
+    <string name="model">Model</string>
+    <string name="serial">Număr de serie</string>
+    <string name="purchase_date">Data cumpărării</string>
+    <string name="shop">Magazin</string>
+    <string name="price">Preț</string>
+    <string name="storage_place">Loc de depozitare</string>
+    <string name="notes">Notițe</string>
+    <string name="invalid_fields">Verifică câmpurile</string>
+    <string name="edit">Editează</string>
+    <string name="delete">Șterge</string>
+    <string name="warranty">Garanție comercială</string>
+    <string name="warranty_notice">Garanția comercială este distinctă de drepturile legale ale consumatorului.</string>
+    <string name="add_warranty">Adaugă garanție</string>
+    <string name="warranty_months">Luni de garanție</string>
+    <string name="warranty_end">Expirarea garanției</string>
+    <string name="reminder_days">Zile de reamintire înainte de expirare</string>
+    <string name="import_document">Importă fotografie sau PDF</string>
+    <string name="link_document">Asociază document existent</string>
+    <string name="unlink_document">Dezasociază</string>
+    <string name="open_document">Deschide</string>
+    <string name="tags">Etichete</string>
+    <string name="expiry_date">Data expirării</string>
+    <string name="recognized_text">Text recunoscut</string>
+    <string name="export_document">Exportă fișierul</string>
+    <string name="preview_unavailable">Previzualizare indisponibilă</string>
+    <string name="confirm_delete">Ștergi această înregistrare?</string>
+    <string name="operation_failed">Operațiunea a eșuat</string>
+    <string name="recognize_text">Recunoaște textul</string>
+    <string name="ocr_language">Limba OCR</string>
+</resources>

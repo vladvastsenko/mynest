@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Προσθήκη αντικειμένου</string>
+    <string name="empty_assets">Δεν υπάρχουν αντικείμενα</string>
+    <string name="empty_documents">Δεν υπάρχουν έγγραφα</string>
+    <string name="item_title">Όνομα</string>
+    <string name="item_category">Κατηγορία</string>
+    <string name="manufacturer">Κατασκευαστής</string>
+    <string name="model">Μοντέλο</string>
+    <string name="serial">Σειριακός αριθμός</string>
+    <string name="purchase_date">Ημερομηνία αγοράς</string>
+    <string name="shop">Κατάστημα</string>
+    <string name="price">Τιμή</string>
+    <string name="storage_place">Χώρος αποθήκευσης</string>
+    <string name="notes">Σημειώσεις</string>
+    <string name="invalid_fields">Ελέγξτε τα πεδία</string>
+    <string name="edit">Επεξεργασία</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="warranty">Εμπορική εγγύηση</string>
+    <string name="warranty_notice">Η εμπορική εγγύηση διαφέρει από τα νόμιμα δικαιώματα του καταναλωτή.</string>
+    <string name="add_warranty">Προσθήκη εγγύησης</string>
+    <string name="warranty_months">Μήνες εγγύησης</string>
+    <string name="warranty_end">Λήξη εγγύησης</string>
+    <string name="reminder_days">Ημέρες υπενθύμισης πριν τη λήξη</string>
+    <string name="import_document">Εισαγωγή φωτογραφίας ή PDF</string>
+    <string name="link_document">Σύνδεση υπάρχοντος εγγράφου</string>
+    <string name="unlink_document">Αποσύνδεση</string>
+    <string name="open_document">Άνοιγμα</string>
+    <string name="tags">Ετικέτες</string>
+    <string name="expiry_date">Ημερομηνία λήξης</string>
+    <string name="recognized_text">Αναγνωρισμένο κείμενο</string>
+    <string name="export_document">Εξαγωγή αρχείου</string>
+    <string name="preview_unavailable">Μη διαθέσιμη προεπισκόπηση</string>
+    <string name="confirm_delete">Διαγραφή αυτής της εγγραφής;</string>
+    <string name="operation_failed">Η ενέργεια απέτυχε</string>
+    <string name="recognize_text">Αναγνώριση κειμένου</string>
+    <string name="ocr_language">Γλώσσα OCR</string>
+</resources>

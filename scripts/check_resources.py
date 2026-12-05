@@ -6,7 +6,7 @@ root = Path("app/src/main/res")
 expected = {"en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv","nl","pt","cs","sk","hu","ro","bg","hr","sl","el","uk"}
 ns = "{http://schemas.android.com/apk/res/android}"
 def strings(p):
-    items = ET.parse(p).getroot().findall("string")
+    items = [e for f in p.parent.glob("*.xml") for e in ET.parse(f).getroot().findall("string")]
     names = [e.attrib["name"] for e in items]
     assert len(set(names)) == len(names), p
     assert all((e.text or "").strip() for e in items), p

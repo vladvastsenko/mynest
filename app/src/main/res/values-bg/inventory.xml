@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Добави вещ</string>
+    <string name="empty_assets">Все още няма вещи</string>
+    <string name="empty_documents">Все още няма документи</string>
+    <string name="item_title">Име</string>
+    <string name="item_category">Категория</string>
+    <string name="manufacturer">Производител</string>
+    <string name="model">Модел</string>
+    <string name="serial">Сериен номер</string>
+    <string name="purchase_date">Дата на покупка</string>
+    <string name="shop">Магазин</string>
+    <string name="price">Цена</string>
+    <string name="storage_place">Място за съхранение</string>
+    <string name="notes">Бележки</string>
+    <string name="invalid_fields">Проверете полетата</string>
+    <string name="edit">Редактирай</string>
+    <string name="delete">Изтрий</string>
+    <string name="warranty">Търговска гаранция</string>
+    <string name="warranty_notice">Търговската гаранция е отделна от законовите права на потребителя.</string>
+    <string name="add_warranty">Добави гаранция</string>
+    <string name="warranty_months">Месеци гаранция</string>
+    <string name="warranty_end">Край на гаранцията</string>
+    <string name="reminder_days">Дни за напомняне преди изтичане</string>
+    <string name="import_document">Импортирай снимка или PDF</string>
+    <string name="link_document">Свържи съществуващ документ</string>
+    <string name="unlink_document">Премахни връзката</string>
+    <string name="open_document">Отвори</string>
+    <string name="tags">Етикети</string>
+    <string name="expiry_date">Дата на изтичане</string>
+    <string name="recognized_text">Разпознат текст</string>
+    <string name="export_document">Експортирай файл</string>
+    <string name="preview_unavailable">Няма предварителен преглед</string>
+    <string name="confirm_delete">Да се изтрие ли записът?</string>
+    <string name="operation_failed">Операцията е неуспешна</string>
+    <string name="recognize_text">Разпознай текст</string>
+    <string name="ocr_language">Език на OCR</string>
+</resources>

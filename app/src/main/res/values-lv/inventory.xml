@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Pievienot mantu</string>
+    <string name="empty_assets">Mantu vēl nav</string>
+    <string name="empty_documents">Dokumentu vēl nav</string>
+    <string name="item_title">Nosaukums</string>
+    <string name="item_category">Kategorija</string>
+    <string name="manufacturer">Ražotājs</string>
+    <string name="model">Modelis</string>
+    <string name="serial">Sērijas numurs</string>
+    <string name="purchase_date">Pirkuma datums</string>
+    <string name="shop">Veikals</string>
+    <string name="price">Cena</string>
+    <string name="storage_place">Glabāšanas vieta</string>
+    <string name="notes">Piezīmes</string>
+    <string name="invalid_fields">Pārbaudiet laukus</string>
+    <string name="edit">Rediģēt</string>
+    <string name="delete">Dzēst</string>
+    <string name="warranty">Komercgarantija</string>
+    <string name="warranty_notice">Komercgarantija atšķiras no likumā noteiktajām patērētāja tiesībām.</string>
+    <string name="add_warranty">Pievienot garantiju</string>
+    <string name="warranty_months">Garantijas mēneši</string>
+    <string name="warranty_end">Garantijas beigas</string>
+    <string name="reminder_days">Atgādinājuma dienas pirms beigām</string>
+    <string name="import_document">Importēt foto vai PDF</string>
+    <string name="link_document">Saistīt esošu dokumentu</string>
+    <string name="unlink_document">Noņemt saiti</string>
+    <string name="open_document">Atvērt</string>
+    <string name="tags">Atzīmes</string>
+    <string name="expiry_date">Derīguma termiņš</string>
+    <string name="recognized_text">Atpazīts teksts</string>
+    <string name="export_document">Eksportēt failu</string>
+    <string name="preview_unavailable">Priekšskatījums nav pieejams</string>
+    <string name="confirm_delete">Dzēst šo ierakstu?</string>
+    <string name="operation_failed">Darbība neizdevās</string>
+    <string name="recognize_text">Atpazīt tekstu</string>
+    <string name="ocr_language">OCR valoda</string>
+</resources>

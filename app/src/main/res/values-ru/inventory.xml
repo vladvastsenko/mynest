@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Добавить имущество</string>
+    <string name="empty_assets">Пока нет имущества</string>
+    <string name="empty_documents">Пока нет документов</string>
+    <string name="item_title">Название</string>
+    <string name="item_category">Категория</string>
+    <string name="manufacturer">Производитель</string>
+    <string name="model">Модель</string>
+    <string name="serial">Серийный номер</string>
+    <string name="purchase_date">Дата покупки</string>
+    <string name="shop">Магазин</string>
+    <string name="price">Цена</string>
+    <string name="storage_place">Место хранения</string>
+    <string name="notes">Примечания</string>
+    <string name="invalid_fields">Проверьте поля</string>
+    <string name="edit">Редактировать</string>
+    <string name="delete">Удалить</string>
+    <string name="warranty">Коммерческая гарантия</string>
+    <string name="warranty_notice">Коммерческая гарантия отличается от законных прав потребителя.</string>
+    <string name="add_warranty">Добавить гарантию</string>
+    <string name="warranty_months">Срок гарантии, месяцев</string>
+    <string name="warranty_end">Дата окончания гарантии</string>
+    <string name="reminder_days">Напомнить за столько дней</string>
+    <string name="import_document">Импорт фото или PDF</string>
+    <string name="link_document">Связать существующий документ</string>
+    <string name="unlink_document">Отвязать</string>
+    <string name="open_document">Открыть</string>
+    <string name="tags">Теги</string>
+    <string name="expiry_date">Срок действия</string>
+    <string name="recognized_text">Распознанный текст</string>
+    <string name="export_document">Экспорт файла</string>
+    <string name="preview_unavailable">Предпросмотр недоступен</string>
+    <string name="confirm_delete">Удалить эту запись?</string>
+    <string name="operation_failed">Не удалось выполнить действие</string>
+    <string name="recognize_text">Распознать текст</string>
+    <string name="ocr_language">Язык распознавания</string>
+</resources>

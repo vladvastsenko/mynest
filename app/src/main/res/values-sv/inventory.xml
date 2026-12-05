@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Lägg till föremål</string>
+    <string name="empty_assets">Inga föremål ännu</string>
+    <string name="empty_documents">Inga dokument ännu</string>
+    <string name="item_title">Namn</string>
+    <string name="item_category">Kategori</string>
+    <string name="manufacturer">Tillverkare</string>
+    <string name="model">Modell</string>
+    <string name="serial">Serienummer</string>
+    <string name="purchase_date">Inköpsdatum</string>
+    <string name="shop">Butik</string>
+    <string name="price">Pris</string>
+    <string name="storage_place">Förvaringsplats</string>
+    <string name="notes">Anteckningar</string>
+    <string name="invalid_fields">Kontrollera fälten</string>
+    <string name="edit">Redigera</string>
+    <string name="delete">Ta bort</string>
+    <string name="warranty">Kommersiell garanti</string>
+    <string name="warranty_notice">Kommersiell garanti är skild från lagstadgade konsumenträttigheter.</string>
+    <string name="add_warranty">Lägg till garanti</string>
+    <string name="warranty_months">Garantimånader</string>
+    <string name="warranty_end">Garantins slutdatum</string>
+    <string name="reminder_days">Påminnelsedagar före slutdatum</string>
+    <string name="import_document">Importera foto eller PDF</string>
+    <string name="link_document">Länka befintligt dokument</string>
+    <string name="unlink_document">Ta bort länk</string>
+    <string name="open_document">Öppna</string>
+    <string name="tags">Taggar</string>
+    <string name="expiry_date">Giltighetstid</string>
+    <string name="recognized_text">Identifierad text</string>
+    <string name="export_document">Exportera fil</string>
+    <string name="preview_unavailable">Förhandsvisning saknas</string>
+    <string name="confirm_delete">Ta bort posten?</string>
+    <string name="operation_failed">Åtgärden misslyckades</string>
+    <string name="recognize_text">Identifiera text</string>
+    <string name="ocr_language">OCR-språk</string>
+</resources>

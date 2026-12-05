@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Pridėti daiktą</string>
+    <string name="empty_assets">Daiktų dar nėra</string>
+    <string name="empty_documents">Dokumentų dar nėra</string>
+    <string name="item_title">Pavadinimas</string>
+    <string name="item_category">Kategorija</string>
+    <string name="manufacturer">Gamintojas</string>
+    <string name="model">Modelis</string>
+    <string name="serial">Serijos numeris</string>
+    <string name="purchase_date">Pirkimo data</string>
+    <string name="shop">Parduotuvė</string>
+    <string name="price">Kaina</string>
+    <string name="storage_place">Laikymo vieta</string>
+    <string name="notes">Pastabos</string>
+    <string name="invalid_fields">Patikrinkite laukus</string>
+    <string name="edit">Redaguoti</string>
+    <string name="delete">Ištrinti</string>
+    <string name="warranty">Komercinė garantija</string>
+    <string name="warranty_notice">Komercinė garantija skiriasi nuo įstatyminių vartotojo teisių.</string>
+    <string name="add_warranty">Pridėti garantiją</string>
+    <string name="warranty_months">Garantijos mėnesiai</string>
+    <string name="warranty_end">Garantijos pabaiga</string>
+    <string name="reminder_days">Priminimo dienos iki pabaigos</string>
+    <string name="import_document">Importuoti nuotrauką arba PDF</string>
+    <string name="link_document">Susieti esamą dokumentą</string>
+    <string name="unlink_document">Atsieti</string>
+    <string name="open_document">Atidaryti</string>
+    <string name="tags">Žymos</string>
+    <string name="expiry_date">Galiojimo pabaiga</string>
+    <string name="recognized_text">Atpažintas tekstas</string>
+    <string name="export_document">Eksportuoti failą</string>
+    <string name="preview_unavailable">Peržiūra nepasiekiama</string>
+    <string name="confirm_delete">Ištrinti šį įrašą?</string>
+    <string name="operation_failed">Veiksmas nepavyko</string>
+    <string name="recognize_text">Atpažinti tekstą</string>
+    <string name="ocr_language">OCR kalba</string>
+</resources>

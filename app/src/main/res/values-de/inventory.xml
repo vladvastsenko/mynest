@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Gegenstand hinzufügen</string>
+    <string name="empty_assets">Noch keine Gegenstände</string>
+    <string name="empty_documents">Noch keine Dokumente</string>
+    <string name="item_title">Name</string>
+    <string name="item_category">Kategorie</string>
+    <string name="manufacturer">Hersteller</string>
+    <string name="model">Modell</string>
+    <string name="serial">Seriennummer</string>
+    <string name="purchase_date">Kaufdatum</string>
+    <string name="shop">Geschäft</string>
+    <string name="price">Preis</string>
+    <string name="storage_place">Aufbewahrungsort</string>
+    <string name="notes">Notizen</string>
+    <string name="invalid_fields">Felder prüfen</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="delete">Löschen</string>
+    <string name="warranty">Kommerzielle Garantie</string>
+    <string name="warranty_notice">Die kommerzielle Garantie ist von gesetzlichen Verbraucherrechten getrennt.</string>
+    <string name="add_warranty">Garantie hinzufügen</string>
+    <string name="warranty_months">Garantiemonate</string>
+    <string name="warranty_end">Garantieende</string>
+    <string name="reminder_days">Erinnerungstage vor Ablauf</string>
+    <string name="import_document">Foto oder PDF importieren</string>
+    <string name="link_document">Vorhandenes Dokument verknüpfen</string>
+    <string name="unlink_document">Verknüpfung lösen</string>
+    <string name="open_document">Öffnen</string>
+    <string name="tags">Schlagwörter</string>
+    <string name="expiry_date">Ablaufdatum</string>
+    <string name="recognized_text">Erkannter Text</string>
+    <string name="export_document">Datei exportieren</string>
+    <string name="preview_unavailable">Vorschau nicht verfügbar</string>
+    <string name="confirm_delete">Diesen Eintrag löschen?</string>
+    <string name="operation_failed">Vorgang fehlgeschlagen</string>
+    <string name="recognize_text">Text erkennen</string>
+    <string name="ocr_language">OCR-Sprache</string>
+</resources>

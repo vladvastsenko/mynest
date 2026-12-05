@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Adicionar bem</string>
+    <string name="empty_assets">Ainda sem bens</string>
+    <string name="empty_documents">Ainda sem documentos</string>
+    <string name="item_title">Nome</string>
+    <string name="item_category">Categoria</string>
+    <string name="manufacturer">Fabricante</string>
+    <string name="model">Modelo</string>
+    <string name="serial">Número de série</string>
+    <string name="purchase_date">Data de compra</string>
+    <string name="shop">Loja</string>
+    <string name="price">Preço</string>
+    <string name="storage_place">Local de armazenamento</string>
+    <string name="notes">Notas</string>
+    <string name="invalid_fields">Verifique os campos</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Eliminar</string>
+    <string name="warranty">Garantia comercial</string>
+    <string name="warranty_notice">A garantia comercial é distinta dos direitos legais do consumidor.</string>
+    <string name="add_warranty">Adicionar garantia</string>
+    <string name="warranty_months">Meses de garantia</string>
+    <string name="warranty_end">Fim da garantia</string>
+    <string name="reminder_days">Dias de aviso antes do fim</string>
+    <string name="import_document">Importar fotografia ou PDF</string>
+    <string name="link_document">Associar documento existente</string>
+    <string name="unlink_document">Desassociar</string>
+    <string name="open_document">Abrir</string>
+    <string name="tags">Etiquetas</string>
+    <string name="expiry_date">Data de validade</string>
+    <string name="recognized_text">Texto reconhecido</string>
+    <string name="export_document">Exportar ficheiro</string>
+    <string name="preview_unavailable">Pré-visualização indisponível</string>
+    <string name="confirm_delete">Eliminar este registo?</string>
+    <string name="operation_failed">Operação falhou</string>
+    <string name="recognize_text">Reconhecer texto</string>
+    <string name="ocr_language">Idioma OCR</string>
+</resources>

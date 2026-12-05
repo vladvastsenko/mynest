@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Lisa ese</string>
+    <string name="empty_assets">Esemeid veel pole</string>
+    <string name="empty_documents">Dokumente veel pole</string>
+    <string name="item_title">Nimi</string>
+    <string name="item_category">Kategooria</string>
+    <string name="manufacturer">Tootja</string>
+    <string name="model">Mudel</string>
+    <string name="serial">Seerianumber</string>
+    <string name="purchase_date">Ostukuupäev</string>
+    <string name="shop">Kauplus</string>
+    <string name="price">Hind</string>
+    <string name="storage_place">Hoiukoht</string>
+    <string name="notes">Märkmed</string>
+    <string name="invalid_fields">Kontrolli välju</string>
+    <string name="edit">Muuda</string>
+    <string name="delete">Kustuta</string>
+    <string name="warranty">Müügigarantii</string>
+    <string name="warranty_notice">Müügigarantii erineb seaduslikest tarbijaõigustest.</string>
+    <string name="add_warranty">Lisa garantii</string>
+    <string name="warranty_months">Garantiikuud</string>
+    <string name="warranty_end">Garantii lõpp</string>
+    <string name="reminder_days">Meeldetuletuse päevad enne lõppu</string>
+    <string name="import_document">Impordi foto või PDF</string>
+    <string name="link_document">Seo olemasolev dokument</string>
+    <string name="unlink_document">Eemalda seos</string>
+    <string name="open_document">Ava</string>
+    <string name="tags">Sildid</string>
+    <string name="expiry_date">Kehtivuse lõpp</string>
+    <string name="recognized_text">Tuvastatud tekst</string>
+    <string name="export_document">Ekspordi fail</string>
+    <string name="preview_unavailable">Eelvaade pole saadaval</string>
+    <string name="confirm_delete">Kustuta see kirje?</string>
+    <string name="operation_failed">Toiming ebaõnnestus</string>
+    <string name="recognize_text">Tuvasta tekst</string>
+    <string name="ocr_language">OCR-i keel</string>
+</resources>

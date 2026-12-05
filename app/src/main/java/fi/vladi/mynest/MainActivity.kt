@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.collect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.inventory.InventoryScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -95,7 +96,7 @@ private val sections = listOf(
 private sealed interface DatabaseUi {
     data object Loading : DatabaseUi
     data object Failed : DatabaseUi
-    data class Ready(val dao: HouseholdDao, val household: Household?) : DatabaseUi
+    data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit) {
@@ -106,8 +107,9 @@ private sealed interface DatabaseUi {
     val database by produceState<DatabaseUi>(DatabaseUi.Loading, context, retry) {
         value = DatabaseUi.Loading
         try {
-            val dao = withContext(Dispatchers.IO) { NestDatabase.get(context).households() }
-            dao.observe().collect { value = DatabaseUi.Ready(dao, it) }
+            val db = withContext(Dispatchers.IO) { NestDatabase.get(context) }
+            val dao = db.households()
+            dao.observe().collect { value = DatabaseUi.Ready(db, dao, it) }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { value = DatabaseUi.Failed }
         catch (_: LinkageError) { value = DatabaseUi.Failed }
@@ -180,6 +182,8 @@ private sealed interface DatabaseUi {
                     }
                 }
             }
+        } else if (route in setOf("assets", "documents", "scan")) {
+            key(route) { InventoryScreen(ready.db, route, settings.currency.ifBlank { "EUR" }, Modifier.padding(padding)) }
         } else if(route == "settings") {
             var name by rememberSaveable { mutableStateOf("") }
             var nameEdited by rememberSaveable { mutableStateOf(false) }

@@ -1,0 +1,37 @@
+<resources>
+    <string name="add_asset">Add item</string>
+    <string name="empty_assets">No items yet</string>
+    <string name="empty_documents">No documents yet</string>
+    <string name="item_title">Title</string>
+    <string name="item_category">Category</string>
+    <string name="manufacturer">Manufacturer</string>
+    <string name="model">Model</string>
+    <string name="serial">Serial number</string>
+    <string name="purchase_date">Purchase date</string>
+    <string name="shop">Shop</string>
+    <string name="price">Price</string>
+    <string name="storage_place">Storage place</string>
+    <string name="notes">Notes</string>
+    <string name="invalid_fields">Invalid fields</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="warranty">Commercial warranty</string>
+    <string name="warranty_notice">Commercial warranty is separate from statutory consumer rights.</string>
+    <string name="add_warranty">Add warranty</string>
+    <string name="warranty_months">Warranty months</string>
+    <string name="warranty_end">Warranty end date</string>
+    <string name="reminder_days">Reminder days before expiry</string>
+    <string name="import_document">Import photo or PDF</string>
+    <string name="link_document">Link existing document</string>
+    <string name="unlink_document">Unlink</string>
+    <string name="open_document">Open</string>
+    <string name="tags">Tags</string>
+    <string name="expiry_date">Expiry date</string>
+    <string name="recognized_text">Recognized text</string>
+    <string name="export_document">Export file</string>
+    <string name="preview_unavailable">Preview unavailable</string>
+    <string name="confirm_delete">Delete this record?</string>
+    <string name="operation_failed">Operation failed</string>
+    <string name="recognize_text">Recognize text</string>
+    <string name="ocr_language">OCR language</string>
+</resources>
