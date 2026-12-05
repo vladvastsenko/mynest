@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalTime
+import java.time.LocalDate
 import java.util.Locale
 import java.util.Currency
 
@@ -127,6 +128,10 @@ private sealed interface DatabaseUi {
     }
     val dao = ready.dao
     val household = ready.household
+    val inventory = remember(ready.db){ready.db.inventory()}
+    val allAssets by remember(inventory){inventory.assets()}.collectAsStateWithLifecycle(emptyList())
+    val warranties by remember(inventory){inventory.allWarranties()}.collectAsStateWithLifecycle(emptyList())
+    val due = warranties.filter { w -> runCatching { !LocalDate.now().isBefore(LocalDate.parse(w.endsOn).minusDays(w.reminderDays.toLong())) && !LocalDate.now().isAfter(LocalDate.parse(w.endsOn)) }.getOrDefault(false) }
     val scope = rememberCoroutineScope()
     val goBack = { route = if (route == "dashboard" || route == "language") "settings" else "home" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
@@ -165,7 +170,8 @@ private sealed interface DatabaseUi {
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.upcoming), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(R.string.no_events))
+                                if (due.isEmpty()) Text(stringResource(R.string.no_events))
+                                else due.take(4).forEach { w -> Text((allAssets.firstOrNull{it.id==w.assetId}?.title.orEmpty()) + " · " + stringResource(R.string.warranty_end) + ": " + w.endsOn) }
                             }
                         }
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
@@ -181,6 +187,11 @@ private sealed interface DatabaseUi {
                         }
                     }
                 }
+            }
+        } else if (route == "calendar") {
+            LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding=PaddingValues(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                if (warranties.isEmpty()) item { Text(stringResource(R.string.no_events)) }
+                items(warranties,key={it.id}) { w -> Card { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text(allAssets.firstOrNull{it.id==w.assetId}?.title.orEmpty(),style=MaterialTheme.typography.titleMedium);Text(stringResource(R.string.warranty_end)+": "+w.endsOn) } } }
             }
         } else if (route in setOf("assets", "documents", "scan")) {
             key(route) { InventoryScreen(ready.db, route, settings.currency.ifBlank { "EUR" }, Modifier.padding(padding)) }

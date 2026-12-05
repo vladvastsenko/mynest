@@ -33,8 +33,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val context = LocalContext.current.applicationContext
     val dao = db.inventory()
     val store = remember(db, context) { DocumentStore(context, db) }
-    val assets by dao.assets().collectAsStateWithLifecycle(emptyList())
-    val documents by dao.documents().collectAsStateWithLifecycle(emptyList())
+    val loadedAssets by remember(dao){dao.assets()}.collectAsStateWithLifecycle(initialValue = null)
+    val loadedDocuments by remember(dao){dao.documents()}.collectAsStateWithLifecycle(initialValue = null)
+    val assets = loadedAssets.orEmpty()
+    val documents = loadedDocuments.orEmpty()
     var selectedAsset by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedDoc by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -55,6 +57,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) perform { selectedDoc = store.import(uri, selectedAsset); editing = false }
     }
+    val reportContext = LocalContext.current
+    val exportReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) perform { exportInventory(reportContext, dao, assets, uri) }
+    }
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null && document != null) perform { store.export(document, uri) }
     }
@@ -68,6 +74,9 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error) Text(stringResource(R.string.operation_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
         when {
+            loadedAssets == null || loadedDocuments == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            selectedDoc != null && document == null -> TextButton(onClick={selectedDoc=null}){Text(stringResource(R.string.back))}
+            selectedAsset != null && asset == null -> TextButton(onClick={selectedAsset=null;editing=false}){Text(stringResource(R.string.back))}
             document != null -> DocumentEditor(document, store, assets, busy, onBack = { selectedDoc = null },
                 onSave = { updated -> perform { dao.updateDocument(updated); selectedDoc = null } },
                 onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null } },
@@ -88,11 +97,12 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onDeleteWarranty = { id -> perform { dao.deleteWarranty(id) } })
             route == "assets" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Button(onClick = { selectedAsset = null; editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
+                item { OutlinedButton(onClick = { exportReport.launch("MyNest-inventory.pdf") }, enabled = assets.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_inventory)) } }
                 item { Field(search, { search = it }, R.string.search) }
                 if (assets.isEmpty()) item { Text(stringResource(R.string.empty_assets)) }
                 items(assets.filter { a -> listOf(a.title,a.category,a.manufacturer,a.model,a.serial,a.location).any { it.contains(search, true) } }, key = { it.id }) { a ->
                     Card(onClick = { selectedAsset = a.id }, modifier = Modifier.fillMaxWidth()) {
-                        val linked by dao.documentsFor(a.id).collectAsStateWithLifecycle(emptyList())
+                        val linked by remember(a.id,dao){dao.documentsFor(a.id)}.collectAsStateWithLifecycle(emptyList())
                         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             linked.firstOrNull { it.mime.startsWith("image/") }?.let { Thumbnail(it, store, Modifier.size(72.dp)) }
                             Column(Modifier.weight(1f)) {
@@ -163,8 +173,8 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
 
 @Composable private fun AssetDetail(asset: Asset, dao: InventoryDao, store: DocumentStore, allDocuments: List<NestDocument>, busy: Boolean,
     onBack: ()->Unit,onEdit: ()->Unit,onDelete: ()->Unit,onImport: ()->Unit,onDocument:(NestDocument)->Unit,onLink:(NestDocument)->Unit,onUnlink:(NestDocument)->Unit,onWarranty:(Warranty)->Unit,onDeleteWarranty:(String)->Unit) {
-    val docs by dao.documentsFor(asset.id).collectAsStateWithLifecycle(emptyList())
-    val warranties by dao.warranties(asset.id).collectAsStateWithLifecycle(emptyList())
+    val docs by remember(asset.id,dao){dao.documentsFor(asset.id)}.collectAsStateWithLifecycle(emptyList())
+    val warranties by remember(asset.id,dao){dao.warranties(asset.id)}.collectAsStateWithLifecycle(emptyList())
     var addWarranty by rememberSaveable { mutableStateOf(false) }
     var warrantyId by rememberSaveable { mutableStateOf<String?>(null) }
     var linkDialog by rememberSaveable { mutableStateOf(false) }
