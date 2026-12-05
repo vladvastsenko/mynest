@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">God morgon</string>
+    <string name="afternoon">God dag</string>
+    <string name="evening">God kväll</string>
+    <string name="tagline">Ordning i ditt hem</string>
+    <string name="search">Sök</string>
+    <string name="upcoming">Kommande händelser</string>
+    <string name="no_events">Inga händelser ännu</string>
+    <string name="my_home">Mitt hem</string>
+    <string name="assets">Ägodelar</string>
+    <string name="transport">Fordon</string>
+    <string name="supplies">Förråd</string>
+    <string name="home_care">Hemunderhåll</string>
+    <string name="documents">Dokument</string>
+    <string name="shopping">Inköp</string>
+    <string name="expenses">Utgifter</string>
+    <string name="calendar">Kalender</string>
+    <string name="settings">Inställningar</string>
+    <string name="scan">Skanna</string>
+    <string name="later">Kommer senare</string>
+    <string name="back">Tillbaka</string>
+    <string name="name">Ditt namn</string>
+    <string name="save">Spara</string>
+    <string name="language">Språk</string>
+    <string name="theme">Tema</string>
+    <string name="system">System</string>
+    <string name="light">Ljust</string>
+    <string name="dark">Mörkt</string>
+    <string name="choose_language">Välj språk</string>
+    <string name="continue_action">Fortsätt</string>
+    <string name="local_only">Data endast på enheten</string>
+    <string name="country">Land</string>
+    <string name="currency">Valuta</string>
+    <string name="units">Enheter</string>
+    <string name="metric">Metriska</string>
+    <string name="imperial">Brittiska</string>
+</resources>

@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Good morning</string>
+    <string name="afternoon">Good afternoon</string>
+    <string name="evening">Good evening</string>
+    <string name="tagline">Your home, in order</string>
+    <string name="search">Search</string>
+    <string name="upcoming">Upcoming events</string>
+    <string name="no_events">Nothing scheduled yet</string>
+    <string name="my_home">My home</string>
+    <string name="assets">Assets</string>
+    <string name="transport">Transport</string>
+    <string name="supplies">Supplies</string>
+    <string name="home_care">Home care</string>
+    <string name="documents">Documents</string>
+    <string name="shopping">Shopping</string>
+    <string name="expenses">Expenses</string>
+    <string name="calendar">Calendar</string>
+    <string name="settings">Settings</string>
+    <string name="scan">Scan</string>
+    <string name="later">Coming in a later stage</string>
+    <string name="back">Back</string>
+    <string name="name">Your name</string>
+    <string name="save">Save</string>
+    <string name="language">Language</string>
+    <string name="theme">Theme</string>
+    <string name="system">System</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="choose_language">Choose your language</string>
+    <string name="continue_action">Continue</string>
+    <string name="local_only">Local data only</string>
+    <string name="country">Country</string>
+    <string name="currency">Currency</string>
+    <string name="units">Units</string>
+    <string name="metric">Metric</string>
+    <string name="imperial">Imperial</string>
+</resources>

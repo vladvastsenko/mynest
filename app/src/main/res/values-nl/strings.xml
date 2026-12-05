@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Goedemorgen</string>
+    <string name="afternoon">Goedemiddag</string>
+    <string name="evening">Goedenavond</string>
+    <string name="tagline">Je huis op orde</string>
+    <string name="search">Zoeken</string>
+    <string name="upcoming">Komende gebeurtenissen</string>
+    <string name="no_events">Nog geen gebeurtenissen</string>
+    <string name="my_home">Mijn huis</string>
+    <string name="assets">Bezittingen</string>
+    <string name="transport">Voertuigen</string>
+    <string name="supplies">Voorraden</string>
+    <string name="home_care">Huisonderhoud</string>
+    <string name="documents">Documenten</string>
+    <string name="shopping">Boodschappen</string>
+    <string name="expenses">Uitgaven</string>
+    <string name="calendar">Kalender</string>
+    <string name="settings">Instellingen</string>
+    <string name="scan">Scannen</string>
+    <string name="later">Komt later</string>
+    <string name="back">Terug</string>
+    <string name="name">Je naam</string>
+    <string name="save">Opslaan</string>
+    <string name="language">Taal</string>
+    <string name="theme">Thema</string>
+    <string name="system">Systeem</string>
+    <string name="light">Licht</string>
+    <string name="dark">Donker</string>
+    <string name="choose_language">Kies je taal</string>
+    <string name="continue_action">Doorgaan</string>
+    <string name="local_only">Gegevens alleen op het apparaat</string>
+    <string name="country">Land</string>
+    <string name="currency">Valuta</string>
+    <string name="units">Eenheden</string>
+    <string name="metric">Metrisch</string>
+    <string name="imperial">Imperiaal</string>
+</resources>

@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Dobré ráno</string>
+    <string name="afternoon">Dobrý den</string>
+    <string name="evening">Dobrý večer</string>
+    <string name="tagline">Váš domov v pořádku</string>
+    <string name="search">Hledat</string>
+    <string name="upcoming">Nadcházející události</string>
+    <string name="no_events">Zatím žádné události</string>
+    <string name="my_home">Můj domov</string>
+    <string name="assets">Majetek</string>
+    <string name="transport">Vozidla</string>
+    <string name="supplies">Zásoby</string>
+    <string name="home_care">Údržba domácnosti</string>
+    <string name="documents">Dokumenty</string>
+    <string name="shopping">Nákupy</string>
+    <string name="expenses">Výdaje</string>
+    <string name="calendar">Kalendář</string>
+    <string name="settings">Nastavení</string>
+    <string name="scan">Skenovat</string>
+    <string name="later">Přibude později</string>
+    <string name="back">Zpět</string>
+    <string name="name">Vaše jméno</string>
+    <string name="save">Uložit</string>
+    <string name="language">Jazyk</string>
+    <string name="theme">Motiv</string>
+    <string name="system">Systémový</string>
+    <string name="light">Světlý</string>
+    <string name="dark">Tmavý</string>
+    <string name="choose_language">Vyberte jazyk</string>
+    <string name="continue_action">Pokračovat</string>
+    <string name="local_only">Data pouze v zařízení</string>
+    <string name="country">Země</string>
+    <string name="currency">Měna</string>
+    <string name="units">Jednotky</string>
+    <string name="metric">Metrické</string>
+    <string name="imperial">Imperiální</string>
+</resources>

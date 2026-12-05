@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Guten Morgen</string>
+    <string name="afternoon">Guten Tag</string>
+    <string name="evening">Guten Abend</string>
+    <string name="tagline">Ihr Zuhause in Ordnung</string>
+    <string name="search">Suche</string>
+    <string name="upcoming">Anstehende Ereignisse</string>
+    <string name="no_events">Noch keine Termine</string>
+    <string name="my_home">Mein Zuhause</string>
+    <string name="assets">Besitz</string>
+    <string name="transport">Fahrzeuge</string>
+    <string name="supplies">Vorräte</string>
+    <string name="home_care">Hauspflege</string>
+    <string name="documents">Dokumente</string>
+    <string name="shopping">Einkäufe</string>
+    <string name="expenses">Ausgaben</string>
+    <string name="calendar">Kalender</string>
+    <string name="settings">Einstellungen</string>
+    <string name="scan">Scannen</string>
+    <string name="later">Kommt später</string>
+    <string name="back">Zurück</string>
+    <string name="name">Ihr Name</string>
+    <string name="save">Speichern</string>
+    <string name="language">Sprache</string>
+    <string name="theme">Design</string>
+    <string name="system">System</string>
+    <string name="light">Hell</string>
+    <string name="dark">Dunkel</string>
+    <string name="choose_language">Sprache wählen</string>
+    <string name="continue_action">Weiter</string>
+    <string name="local_only">Daten nur auf dem Gerät</string>
+    <string name="country">Land</string>
+    <string name="currency">Währung</string>
+    <string name="units">Einheiten</string>
+    <string name="metric">Metrisch</string>
+    <string name="imperial">Britisch</string>
+</resources>

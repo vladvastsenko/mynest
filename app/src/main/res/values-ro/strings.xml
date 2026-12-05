@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Bună dimineața</string>
+    <string name="afternoon">Bună ziua</string>
+    <string name="evening">Bună seara</string>
+    <string name="tagline">Casa ta în ordine</string>
+    <string name="search">Caută</string>
+    <string name="upcoming">Evenimente viitoare</string>
+    <string name="no_events">Niciun eveniment încă</string>
+    <string name="my_home">Casa mea</string>
+    <string name="assets">Bunuri</string>
+    <string name="transport">Vehicule</string>
+    <string name="supplies">Stocuri</string>
+    <string name="home_care">Întreținerea casei</string>
+    <string name="documents">Documente</string>
+    <string name="shopping">Cumpărături</string>
+    <string name="expenses">Cheltuieli</string>
+    <string name="calendar">Calendar</string>
+    <string name="settings">Setări</string>
+    <string name="scan">Scanează</string>
+    <string name="later">Disponibil ulterior</string>
+    <string name="back">Înapoi</string>
+    <string name="name">Numele tău</string>
+    <string name="save">Salvează</string>
+    <string name="language">Limbă</string>
+    <string name="theme">Temă</string>
+    <string name="system">Sistem</string>
+    <string name="light">Luminoasă</string>
+    <string name="dark">Întunecată</string>
+    <string name="choose_language">Alege limba</string>
+    <string name="continue_action">Continuă</string>
+    <string name="local_only">Date doar pe dispozitiv</string>
+    <string name="country">Țară</string>
+    <string name="currency">Monedă</string>
+    <string name="units">Unități</string>
+    <string name="metric">Metrice</string>
+    <string name="imperial">Imperiale</string>
+</resources>

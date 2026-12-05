@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Labrīt</string>
+    <string name="afternoon">Labdien</string>
+    <string name="evening">Labvakar</string>
+    <string name="tagline">Tava māja kārtībā</string>
+    <string name="search">Meklēt</string>
+    <string name="upcoming">Gaidāmie notikumi</string>
+    <string name="no_events">Notikumu vēl nav</string>
+    <string name="my_home">Manas mājas</string>
+    <string name="assets">Manta</string>
+    <string name="transport">Transportlīdzekļi</string>
+    <string name="supplies">Krājumi</string>
+    <string name="home_care">Mājas uzturēšana</string>
+    <string name="documents">Dokumenti</string>
+    <string name="shopping">Pirkumi</string>
+    <string name="expenses">Izdevumi</string>
+    <string name="calendar">Kalendārs</string>
+    <string name="settings">Iestatījumi</string>
+    <string name="scan">Skenēt</string>
+    <string name="later">Būs vēlāk</string>
+    <string name="back">Atpakaļ</string>
+    <string name="name">Tavs vārds</string>
+    <string name="save">Saglabāt</string>
+    <string name="language">Valoda</string>
+    <string name="theme">Motīvs</string>
+    <string name="system">Sistēmas</string>
+    <string name="light">Gaišs</string>
+    <string name="dark">Tumšs</string>
+    <string name="choose_language">Izvēlies valodu</string>
+    <string name="continue_action">Turpināt</string>
+    <string name="local_only">Dati tikai ierīcē</string>
+    <string name="country">Valsts</string>
+    <string name="currency">Valūta</string>
+    <string name="units">Mērvienības</string>
+    <string name="metric">Metriskās</string>
+    <string name="imperial">Imperiālās</string>
+</resources>

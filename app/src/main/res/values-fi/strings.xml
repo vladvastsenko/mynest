@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Hyvää huomenta</string>
+    <string name="afternoon">Hyvää päivää</string>
+    <string name="evening">Hyvää iltaa</string>
+    <string name="tagline">Kotisi järjestyksessä</string>
+    <string name="search">Haku</string>
+    <string name="upcoming">Tulevat tapahtumat</string>
+    <string name="no_events">Ei vielä tapahtumia</string>
+    <string name="my_home">Kotini</string>
+    <string name="assets">Omaisuus</string>
+    <string name="transport">Ajoneuvot</string>
+    <string name="supplies">Varastot</string>
+    <string name="home_care">Kodin huolto</string>
+    <string name="documents">Asiakirjat</string>
+    <string name="shopping">Ostokset</string>
+    <string name="expenses">Menot</string>
+    <string name="calendar">Kalenteri</string>
+    <string name="settings">Asetukset</string>
+    <string name="scan">Skannaa</string>
+    <string name="later">Tulossa myöhemmin</string>
+    <string name="back">Takaisin</string>
+    <string name="name">Nimesi</string>
+    <string name="save">Tallenna</string>
+    <string name="language">Kieli</string>
+    <string name="theme">Teema</string>
+    <string name="system">Järjestelmä</string>
+    <string name="light">Vaalea</string>
+    <string name="dark">Tumma</string>
+    <string name="choose_language">Valitse kieli</string>
+    <string name="continue_action">Jatka</string>
+    <string name="local_only">Tiedot vain laitteella</string>
+    <string name="country">Maa</string>
+    <string name="currency">Valuutta</string>
+    <string name="units">Yksiköt</string>
+    <string name="metric">Metrinen</string>
+    <string name="imperial">Brittiläinen</string>
+</resources>

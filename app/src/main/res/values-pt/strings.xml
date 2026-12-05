@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Bom dia</string>
+    <string name="afternoon">Boa tarde</string>
+    <string name="evening">Boa noite</string>
+    <string name="tagline">A sua casa em ordem</string>
+    <string name="search">Pesquisar</string>
+    <string name="upcoming">Próximos eventos</string>
+    <string name="no_events">Ainda sem eventos</string>
+    <string name="my_home">A minha casa</string>
+    <string name="assets">Bens</string>
+    <string name="transport">Veículos</string>
+    <string name="supplies">Reservas</string>
+    <string name="home_care">Manutenção da casa</string>
+    <string name="documents">Documentos</string>
+    <string name="shopping">Compras</string>
+    <string name="expenses">Despesas</string>
+    <string name="calendar">Calendário</string>
+    <string name="settings">Definições</string>
+    <string name="scan">Digitalizar</string>
+    <string name="later">Disponível mais tarde</string>
+    <string name="back">Voltar</string>
+    <string name="name">O seu nome</string>
+    <string name="save">Guardar</string>
+    <string name="language">Idioma</string>
+    <string name="theme">Tema</string>
+    <string name="system">Sistema</string>
+    <string name="light">Claro</string>
+    <string name="dark">Escuro</string>
+    <string name="choose_language">Escolha o idioma</string>
+    <string name="continue_action">Continuar</string>
+    <string name="local_only">Dados apenas no dispositivo</string>
+    <string name="country">País</string>
+    <string name="currency">Moeda</string>
+    <string name="units">Unidades</string>
+    <string name="metric">Métricas</string>
+    <string name="imperial">Imperiais</string>
+</resources>

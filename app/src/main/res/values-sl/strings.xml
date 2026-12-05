@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Dobro jutro</string>
+    <string name="afternoon">Dober dan</string>
+    <string name="evening">Dober večer</string>
+    <string name="tagline">Vaš dom urejen</string>
+    <string name="search">Iskanje</string>
+    <string name="upcoming">Prihajajoči dogodki</string>
+    <string name="no_events">Dogodkov še ni</string>
+    <string name="my_home">Moj dom</string>
+    <string name="assets">Premoženje</string>
+    <string name="transport">Vozila</string>
+    <string name="supplies">Zaloge</string>
+    <string name="home_care">Vzdrževanje doma</string>
+    <string name="documents">Dokumenti</string>
+    <string name="shopping">Nakupi</string>
+    <string name="expenses">Stroški</string>
+    <string name="calendar">Koledar</string>
+    <string name="settings">Nastavitve</string>
+    <string name="scan">Skeniraj</string>
+    <string name="later">Na voljo pozneje</string>
+    <string name="back">Nazaj</string>
+    <string name="name">Vaše ime</string>
+    <string name="save">Shrani</string>
+    <string name="language">Jezik</string>
+    <string name="theme">Tema</string>
+    <string name="system">Sistemska</string>
+    <string name="light">Svetla</string>
+    <string name="dark">Temna</string>
+    <string name="choose_language">Izberite jezik</string>
+    <string name="continue_action">Nadaljuj</string>
+    <string name="local_only">Podatki samo v napravi</string>
+    <string name="country">Država</string>
+    <string name="currency">Valuta</string>
+    <string name="units">Enote</string>
+    <string name="metric">Metrične</string>
+    <string name="imperial">Imperialne</string>
+</resources>

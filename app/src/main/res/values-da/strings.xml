@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Godmorgen</string>
+    <string name="afternoon">Goddag</string>
+    <string name="evening">Godaften</string>
+    <string name="tagline">Orden i dit hjem</string>
+    <string name="search">Søg</string>
+    <string name="upcoming">Kommende begivenheder</string>
+    <string name="no_events">Ingen begivenheder endnu</string>
+    <string name="my_home">Mit hjem</string>
+    <string name="assets">Ejendele</string>
+    <string name="transport">Køretøjer</string>
+    <string name="supplies">Lager</string>
+    <string name="home_care">Vedligeholdelse af hjemmet</string>
+    <string name="documents">Dokumenter</string>
+    <string name="shopping">Indkøb</string>
+    <string name="expenses">Udgifter</string>
+    <string name="calendar">Kalender</string>
+    <string name="settings">Indstillinger</string>
+    <string name="scan">Scan</string>
+    <string name="later">Kommer senere</string>
+    <string name="back">Tilbage</string>
+    <string name="name">Dit navn</string>
+    <string name="save">Gem</string>
+    <string name="language">Sprog</string>
+    <string name="theme">Tema</string>
+    <string name="system">System</string>
+    <string name="light">Lyst</string>
+    <string name="dark">Mørkt</string>
+    <string name="choose_language">Vælg sprog</string>
+    <string name="continue_action">Fortsæt</string>
+    <string name="local_only">Data kun på enheden</string>
+    <string name="country">Land</string>
+    <string name="currency">Valuta</string>
+    <string name="units">Enheder</string>
+    <string name="metric">Metriske</string>
+    <string name="imperial">Britiske</string>
+</resources>

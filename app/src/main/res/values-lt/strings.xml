@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Labas rytas</string>
+    <string name="afternoon">Laba diena</string>
+    <string name="evening">Labas vakaras</string>
+    <string name="tagline">Tvarkingi namai</string>
+    <string name="search">Paieška</string>
+    <string name="upcoming">Artimiausi įvykiai</string>
+    <string name="no_events">Įvykių dar nėra</string>
+    <string name="my_home">Mano namai</string>
+    <string name="assets">Turtas</string>
+    <string name="transport">Transportas</string>
+    <string name="supplies">Atsargos</string>
+    <string name="home_care">Namų priežiūra</string>
+    <string name="documents">Dokumentai</string>
+    <string name="shopping">Pirkiniai</string>
+    <string name="expenses">Išlaidos</string>
+    <string name="calendar">Kalendorius</string>
+    <string name="settings">Nustatymai</string>
+    <string name="scan">Skenuoti</string>
+    <string name="later">Bus vėliau</string>
+    <string name="back">Atgal</string>
+    <string name="name">Jūsų vardas</string>
+    <string name="save">Išsaugoti</string>
+    <string name="language">Kalba</string>
+    <string name="theme">Tema</string>
+    <string name="system">Sistemos</string>
+    <string name="light">Šviesi</string>
+    <string name="dark">Tamsi</string>
+    <string name="choose_language">Pasirinkite kalbą</string>
+    <string name="continue_action">Tęsti</string>
+    <string name="local_only">Duomenys tik įrenginyje</string>
+    <string name="country">Šalis</string>
+    <string name="currency">Valiuta</string>
+    <string name="units">Vienetai</string>
+    <string name="metric">Metriniai</string>
+    <string name="imperial">Imperiniai</string>
+</resources>

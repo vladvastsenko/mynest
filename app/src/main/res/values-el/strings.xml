@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Καλημέρα</string>
+    <string name="afternoon">Καλό απόγευμα</string>
+    <string name="evening">Καλησπέρα</string>
+    <string name="tagline">Το σπίτι σας σε τάξη</string>
+    <string name="search">Αναζήτηση</string>
+    <string name="upcoming">Προσεχείς εκδηλώσεις</string>
+    <string name="no_events">Δεν υπάρχουν εκδηλώσεις ακόμα</string>
+    <string name="my_home">Το σπίτι μου</string>
+    <string name="assets">Περιουσία</string>
+    <string name="transport">Οχήματα</string>
+    <string name="supplies">Αποθέματα</string>
+    <string name="home_care">Συντήρηση σπιτιού</string>
+    <string name="documents">Έγγραφα</string>
+    <string name="shopping">Αγορές</string>
+    <string name="expenses">Έξοδα</string>
+    <string name="calendar">Ημερολόγιο</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="scan">Σάρωση</string>
+    <string name="later">Διαθέσιμο αργότερα</string>
+    <string name="back">Πίσω</string>
+    <string name="name">Το όνομά σας</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="language">Γλώσσα</string>
+    <string name="theme">Θέμα</string>
+    <string name="system">Συστήματος</string>
+    <string name="light">Φωτεινό</string>
+    <string name="dark">Σκούρο</string>
+    <string name="choose_language">Επιλέξτε γλώσσα</string>
+    <string name="continue_action">Συνέχεια</string>
+    <string name="local_only">Δεδομένα μόνο στη συσκευή</string>
+    <string name="country">Χώρα</string>
+    <string name="currency">Νόμισμα</string>
+    <string name="units">Μονάδες</string>
+    <string name="metric">Μετρικές</string>
+    <string name="imperial">Αγγλοσαξονικές</string>
+</resources>

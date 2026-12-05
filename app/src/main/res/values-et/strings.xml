@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Tere hommikust</string>
+    <string name="afternoon">Tere päevast</string>
+    <string name="evening">Tere õhtust</string>
+    <string name="tagline">Kodu on korras</string>
+    <string name="search">Otsing</string>
+    <string name="upcoming">Tulevased sündmused</string>
+    <string name="no_events">Sündmusi veel pole</string>
+    <string name="my_home">Minu kodu</string>
+    <string name="assets">Vara</string>
+    <string name="transport">Transport</string>
+    <string name="supplies">Varud</string>
+    <string name="home_care">Kodu hooldus</string>
+    <string name="documents">Dokumendid</string>
+    <string name="shopping">Ostud</string>
+    <string name="expenses">Kulud</string>
+    <string name="calendar">Kalender</string>
+    <string name="settings">Seaded</string>
+    <string name="scan">Skanni</string>
+    <string name="later">Lisandub hiljem</string>
+    <string name="back">Tagasi</string>
+    <string name="name">Sinu nimi</string>
+    <string name="save">Salvesta</string>
+    <string name="language">Keel</string>
+    <string name="theme">Teema</string>
+    <string name="system">Süsteemne</string>
+    <string name="light">Hele</string>
+    <string name="dark">Tume</string>
+    <string name="choose_language">Vali keel</string>
+    <string name="continue_action">Jätka</string>
+    <string name="local_only">Andmed ainult seadmes</string>
+    <string name="country">Riik</string>
+    <string name="currency">Valuuta</string>
+    <string name="units">Ühikud</string>
+    <string name="metric">Meetermõõdustik</string>
+    <string name="imperial">Inglise mõõdustik</string>
+</resources>

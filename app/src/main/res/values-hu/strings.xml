@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Jó reggelt</string>
+    <string name="afternoon">Jó napot</string>
+    <string name="evening">Jó estét</string>
+    <string name="tagline">Otthona rendben</string>
+    <string name="search">Keresés</string>
+    <string name="upcoming">Közelgő események</string>
+    <string name="no_events">Még nincs esemény</string>
+    <string name="my_home">Otthonom</string>
+    <string name="assets">Tulajdon</string>
+    <string name="transport">Járművek</string>
+    <string name="supplies">Készletek</string>
+    <string name="home_care">Otthoni karbantartás</string>
+    <string name="documents">Dokumentumok</string>
+    <string name="shopping">Bevásárlás</string>
+    <string name="expenses">Kiadások</string>
+    <string name="calendar">Naptár</string>
+    <string name="settings">Beállítások</string>
+    <string name="scan">Beolvasás</string>
+    <string name="later">Később érkezik</string>
+    <string name="back">Vissza</string>
+    <string name="name">Az Ön neve</string>
+    <string name="save">Mentés</string>
+    <string name="language">Nyelv</string>
+    <string name="theme">Téma</string>
+    <string name="system">Rendszer</string>
+    <string name="light">Világos</string>
+    <string name="dark">Sötét</string>
+    <string name="choose_language">Válasszon nyelvet</string>
+    <string name="continue_action">Folytatás</string>
+    <string name="local_only">Adatok csak az eszközön</string>
+    <string name="country">Ország</string>
+    <string name="currency">Pénznem</string>
+    <string name="units">Mértékegységek</string>
+    <string name="metric">Metrikus</string>
+    <string name="imperial">Angolszász</string>
+</resources>

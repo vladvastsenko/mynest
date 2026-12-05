@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name" translatable="false">MyNest</string>
+    <string name="morning">Доброе утро</string>
+    <string name="afternoon">Добрый день</string>
+    <string name="evening">Добрый вечер</string>
+    <string name="tagline">Ваш дом в порядке</string>
+    <string name="search">Поиск</string>
+    <string name="upcoming">Ближайшие события</string>
+    <string name="no_events">Пока нет событий</string>
+    <string name="my_home">Мой дом</string>
+    <string name="assets">Имущество</string>
+    <string name="transport">Транспорт</string>
+    <string name="supplies">Запасы</string>
+    <string name="home_care">Обслуживание дома</string>
+    <string name="documents">Документы</string>
+    <string name="shopping">Покупки</string>
+    <string name="expenses">Расходы</string>
+    <string name="calendar">Календарь</string>
+    <string name="settings">Настройки</string>
+    <string name="scan">Сканировать</string>
+    <string name="later">Появится на следующем этапе</string>
+    <string name="back">Назад</string>
+    <string name="name">Ваше имя</string>
+    <string name="save">Сохранить</string>
+    <string name="language">Язык</string>
+    <string name="theme">Тема</string>
+    <string name="system">Системная</string>
+    <string name="light">Светлая</string>
+    <string name="dark">Тёмная</string>
+    <string name="choose_language">Выберите язык</string>
+    <string name="continue_action">Продолжить</string>
+    <string name="local_only">Данные только на устройстве</string>
+    <string name="country">Страна</string>
+    <string name="currency">Валюта</string>
+    <string name="units">Единицы</string>
+    <string name="metric">Метрические</string>
+    <string name="imperial">Имперские</string>
+</resources>
