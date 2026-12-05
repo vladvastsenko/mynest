@@ -39,4 +39,7 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="reset_layout">Reset layout</string>
+    <string name="database_unavailable">Could not open local data.</string>
+    <string name="retry">Try again</string>
+    <string name="save_failed">Could not save changes.</string>
 </resources>

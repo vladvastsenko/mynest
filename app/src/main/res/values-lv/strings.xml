@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Labrīt</string>
     <string name="afternoon">Labdien</string>
     <string name="evening">Labvakar</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Pārvietot uz augšu</string>
     <string name="move_down">Pārvietot uz leju</string>
     <string name="reset_layout">Atiestatīt izkārtojumu</string>
+    <string name="database_unavailable">Neizdevās atvērt vietējos datus.</string>
+    <string name="retry">Mēģināt vēlreiz</string>
+    <string name="save_failed">Neizdevās saglabāt izmaiņas.</string>
 </resources>

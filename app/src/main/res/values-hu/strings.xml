@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Jó reggelt</string>
     <string name="afternoon">Jó napot</string>
     <string name="evening">Jó estét</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Mozgatás felfelé</string>
     <string name="move_down">Mozgatás lefelé</string>
     <string name="reset_layout">Elrendezés visszaállítása</string>
+    <string name="database_unavailable">Nem sikerült megnyitni a helyi adatokat.</string>
+    <string name="retry">Próbálja újra</string>
+    <string name="save_failed">Nem sikerült menteni a módosításokat.</string>
 </resources>

@@ -1,17 +1,20 @@
 package fi.vladi.mynest
 
 import android.os.Bundle
+import android.content.res.Resources
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,8 +26,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
@@ -77,8 +82,9 @@ private val sections = listOf(
         Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.headlineSmall)
         LazyColumn(Modifier.weight(1f)) {
             items(languages) { language ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected == language.tag, { selected = language.tag })
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected == language.tag, onClick = { selected = language.tag }, role = Role.RadioButton).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected == language.tag, onClick = null)
+                    Spacer(Modifier.width(12.dp))
                     Text(language.label)
                 }
             }
@@ -86,17 +92,42 @@ private val sections = listOf(
         Button(onClick = { onChoose(selected) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_action)) }
     }
 }
+private sealed interface DatabaseUi {
+    data object Loading : DatabaseUi
+    data object Failed : DatabaseUi
+    data class Ready(val dao: HouseholdDao, val household: Household?) : DatabaseUi
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val dao by produceState<HouseholdDao?>(null, context) {
-        value = withContext(Dispatchers.IO) { NestDatabase.get(context).households() }
+    var retry by remember { mutableIntStateOf(0) }
+    val database by produceState<DatabaseUi>(DatabaseUi.Loading, context, retry) {
+        value = DatabaseUi.Loading
+        try {
+            val dao = withContext(Dispatchers.IO) { NestDatabase.get(context).households() }
+            dao.observe().collect { value = DatabaseUi.Ready(dao, it) }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { value = DatabaseUi.Failed }
+        catch (_: LinkageError) { value = DatabaseUi.Failed }
     }
-    val household by produceState<Household?>(null, dao) { dao?.observe()?.collect { value = it } }
+    val ready = database as? DatabaseUi.Ready
+    if (ready == null) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
+            if (database == DatabaseUi.Loading) CircularProgressIndicator()
+            else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.database_unavailable), textAlign = TextAlign.Center)
+                Button(onClick = { retry++ }) { Text(stringResource(R.string.retry)) }
+            }
+        }
+        return
+    }
+    val dao = ready.dao
+    val household = ready.household
     val scope = rememberCoroutineScope()
-    androidx.activity.compose.BackHandler(route != "home") { route = "home" }
+    val goBack = { route = if (route == "dashboard" || route == "language") "settings" else "home" }
+    androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
@@ -116,7 +147,7 @@ private val sections = listOf(
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else R.string.scan)) }, navigationIcon = { IconButton({ route = "home" }) { Icon(Icons.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
             var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
@@ -153,16 +184,34 @@ private val sections = listOf(
             var name by rememberSaveable { mutableStateOf("") }
             var nameEdited by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(household?.displayName) { if (!nameEdited) name = household?.displayName.orEmpty() }
-            var country by rememberSaveable(settings.country) { mutableStateOf(settings.country.ifBlank { Locale.getDefault().country }) }
-            var currency by rememberSaveable(settings.currency) { mutableStateOf(settings.currency.ifBlank { runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrDefault("EUR") }) }
+            val systemLocale = Resources.getSystem().configuration.locales[0]
+            var country by rememberSaveable(settings.country) { mutableStateOf(settings.country.ifBlank { systemLocale.country }) }
+            var currency by rememberSaveable(settings.currency) { mutableStateOf(settings.currency.ifBlank { runCatching { Currency.getInstance(systemLocale).currencyCode }.getOrDefault("EUR") }) }
             var units by rememberSaveable(settings.units) { mutableStateOf(settings.units) }
-            val validRegion = country.uppercase(Locale.ROOT) in Locale.getISOCountries() && runCatching { Currency.getInstance(currency.uppercase(Locale.ROOT)) }.isSuccess
+            var writeFailed by rememberSaveable { mutableStateOf(false) }
+            var saving by remember { mutableStateOf(false) }
+            val validRegion = (country.isBlank() || country.trim().uppercase(Locale.ROOT) in Locale.getISOCountries()) && runCatching { Currency.getInstance(currency.trim().uppercase(Locale.ROOT)) }.isSuccess
             LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { OutlinedTextField(name, { name = it; nameEdited = true }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
                 item { OutlinedTextField(country, { country = it }, label = { Text(stringResource(R.string.country) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(currency, { currency = it }, label = { Text(stringResource(R.string.currency) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { Text(stringResource(R.string.units)); Row { FilterChip(units == "metric", { units = "metric" }, { Text(stringResource(R.string.metric)) }); Spacer(Modifier.width(8.dp)); FilterChip(units == "imperial", { units = "imperial" }, { Text(stringResource(R.string.imperial)) }) } }
-                item { Button(enabled = dao != null && validRegion, onClick = { scope.launch { dao?.save(Household(displayName = name.trim())); prefs.saveRegional(country.uppercase(Locale.ROOT), currency.uppercase(Locale.ROOT), units) } }) { Text(stringResource(R.string.save)) } }
+                item {
+                    Button(enabled = validRegion && !saving, onClick = {
+                        saving = true
+                        writeFailed = false
+                        scope.launch {
+                            try {
+                                dao.save(Household(displayName = name.trim()))
+                                prefs.saveRegional(country.trim().uppercase(Locale.ROOT), currency.trim().uppercase(Locale.ROOT), units)
+                                nameEdited = false
+                            } catch (e: CancellationException) { throw e }
+                            catch (_: Exception) { writeFailed = true }
+                            finally { saving = false }
+                        }
+                    }) { Text(stringResource(R.string.save)) }
+                    if (writeFailed) Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)
+                }
                 item { OutlinedButton({ route = "dashboard" }) { Text(stringResource(R.string.dashboard_settings)) } }
                 item { OutlinedButton({ route = "language" }) { Text(stringResource(R.string.language)) } }
                 item { Text(stringResource(R.string.theme)) }

@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Guten Morgen</string>
     <string name="afternoon">Guten Tag</string>
     <string name="evening">Guten Abend</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Nach oben</string>
     <string name="move_down">Nach unten</string>
     <string name="reset_layout">Layout zurücksetzen</string>
+    <string name="database_unavailable">Lokale Daten konnten nicht geöffnet werden.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="save_failed">Änderungen konnten nicht gespeichert werden.</string>
 </resources>

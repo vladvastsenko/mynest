@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import java.io.File
+import java.io.FileNotFoundException
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -16,8 +17,17 @@ internal object DatabaseKey {
     @Synchronized fun loadOrCreate(context: Context): ByteArray {
         val file = AtomicFile(File(context.noBackupFilesDir, "db-key-v1"))
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val hasWrapped = file.baseFile.exists()
-        if (!hasWrapped && context.getDatabasePath("mynest.db").exists()) error("Missing database key")
+        // AtomicFile can restore a legacy .bak after a failed write on older Android versions.
+        // Never create a replacement secret while any encrypted database files remain.
+        val encoded = try { file.readFully() } catch (e: FileNotFoundException) {
+            if (file.baseFile.exists() || File(file.baseFile.path + ".bak").exists()) throw e
+            null
+        }
+        val hasWrapped = encoded != null
+        val database = context.getDatabasePath("mynest.db")
+        if (!hasWrapped && listOf("", "-wal", "-shm", "-journal").any { File(database.path + it).exists() }) {
+            error("Missing database key")
+        }
         val key = (store.getKey(alias, null) as? SecretKey) ?: run {
             check(!hasWrapped) { "Missing Keystore key" }
             KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
@@ -27,8 +37,7 @@ internal object DatabaseKey {
             }.generateKey()
         }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        if (hasWrapped) {
-            val encoded = file.readFully()
+        if (encoded != null) {
             require(encoded.size == 60)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, encoded.copyOfRange(0, 12)))
             return cipher.doFinal(encoded.copyOfRange(12, encoded.size))

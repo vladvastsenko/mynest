@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Labas rytas</string>
     <string name="afternoon">Laba diena</string>
     <string name="evening">Labas vakaras</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Perkelti aukštyn</string>
     <string name="move_down">Perkelti žemyn</string>
     <string name="reset_layout">Atkurti išdėstymą</string>
+    <string name="database_unavailable">Nepavyko atidaryti vietinių duomenų.</string>
+    <string name="retry">Bandyti dar kartą</string>
+    <string name="save_failed">Nepavyko išsaugoti pakeitimų.</string>
 </resources>

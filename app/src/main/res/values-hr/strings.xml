@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Dobro jutro</string>
     <string name="afternoon">Dobar dan</string>
     <string name="evening">Dobra večer</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Pomakni gore</string>
     <string name="move_down">Pomakni dolje</string>
     <string name="reset_layout">Vrati raspored</string>
+    <string name="database_unavailable">Lokalne podatke nije moguće otvoriti.</string>
+    <string name="retry">Pokušaj ponovno</string>
+    <string name="save_failed">Promjene nije moguće spremiti.</string>
 </resources>

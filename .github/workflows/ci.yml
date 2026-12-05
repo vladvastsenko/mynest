@@ -26,3 +26,6 @@ jobs:
         run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: Audit resolved SQLite dependency
+        run: ./gradlew :app:dependencyInsight --dependency androidx.sqlite:sqlite --configuration debugRuntimeClasspath --no-daemon
+      - run: python3 scripts/check_build.py

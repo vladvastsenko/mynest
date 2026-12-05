@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Dobré ráno</string>
     <string name="afternoon">Dobrý den</string>
     <string name="evening">Dobrý večer</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Posunout nahoru</string>
     <string name="move_down">Posunout dolů</string>
     <string name="reset_layout">Obnovit rozložení</string>
+    <string name="database_unavailable">Místní data se nepodařilo otevřít.</string>
+    <string name="retry">Zkusit znovu</string>
+    <string name="save_failed">Změny se nepodařilo uložit.</string>
 </resources>

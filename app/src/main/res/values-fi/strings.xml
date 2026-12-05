@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Hyvää huomenta</string>
     <string name="afternoon">Hyvää päivää</string>
     <string name="evening">Hyvää iltaa</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Siirrä ylös</string>
     <string name="move_down">Siirrä alas</string>
     <string name="reset_layout">Palauta asettelu</string>
+    <string name="database_unavailable">Paikallisten tietojen avaaminen epäonnistui.</string>
+    <string name="retry">Yritä uudelleen</string>
+    <string name="save_failed">Muutosten tallentaminen epäonnistui.</string>
 </resources>

@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Tere hommikust</string>
     <string name="afternoon">Tere päevast</string>
     <string name="evening">Tere õhtust</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Liiguta üles</string>
     <string name="move_down">Liiguta alla</string>
     <string name="reset_layout">Taasta paigutus</string>
+    <string name="database_unavailable">Kohalikke andmeid ei õnnestunud avada.</string>
+    <string name="retry">Proovi uuesti</string>
+    <string name="save_failed">Muudatusi ei õnnestunud salvestada.</string>
 </resources>

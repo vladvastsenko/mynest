@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Bună dimineața</string>
     <string name="afternoon">Bună ziua</string>
     <string name="evening">Bună seara</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Mută în sus</string>
     <string name="move_down">Mută în jos</string>
     <string name="reset_layout">Resetează aspectul</string>
+    <string name="database_unavailable">Datele locale nu au putut fi deschise.</string>
+    <string name="retry">Încearcă din nou</string>
+    <string name="save_failed">Modificările nu au putut fi salvate.</string>
 </resources>

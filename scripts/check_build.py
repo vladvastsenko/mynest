@@ -1,0 +1,54 @@
+"""Audit compiled resources and the SQLCipher AAR without assembling any APK."""
+from pathlib import Path
+import json
+import struct
+import zipfile
+import xml.etree.ElementTree as ET
+
+app = Path("app")
+ns = "{http://schemas.android.com/apk/res/android}"
+manifests = sorted((app / "build/intermediates").glob("merged_manifest*/debug/**/AndroidManifest.xml"))
+assert manifests, "Merged app manifest missing"
+for p in manifests:
+    root = ET.parse(p).getroot()
+    assert root.find("application").get(ns+"allowBackup") == "false", p
+    permissions = {e.get(ns+"name") for e in root if e.tag.startswith("uses-permission")}
+    assert not permissions.intersection({"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}), (p, permissions)
+print("Merged app manifest: no network permission; backup disabled")
+schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/1.json"
+db = json.loads(schema.read_text(encoding="utf-8"))["database"]
+assert db["version"] == 1 and db["identityHash"]
+assert [e["tableName"] for e in db["entities"]] == ["households"]
+print("Room schema exported:", schema)
+print("MYNEST_SCHEMA=" + json.dumps(json.loads(schema.read_text(encoding="utf-8")), ensure_ascii=False))
+reports = sorted((app / "build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+assert reports, "No JVM test reports"
+suites = [ET.parse(p).getroot() for p in reports]
+tests = sum(int(s.get("tests", 0)) for s in suites)
+failures = sum(int(s.get("failures", 0)) + int(s.get("errors", 0)) for s in suites)
+skipped = sum(int(s.get("skipped", 0)) for s in suites)
+assert tests >= 6 and failures == 0 and skipped == 0, (tests, failures, skipped)
+print(f"JVM tests: {tests} passed, {failures} failed, {skipped} skipped")
+aar_dir = Path.home() / ".gradle/caches/modules-2/files-2.1/net.zetetic/sqlcipher-android/4.21.0"
+aars = sorted(aar_dir.rglob("*.aar"))
+assert aars, "SQLCipher AAR not found"
+with zipfile.ZipFile(aars[0]) as z:
+    libs = [n for n in z.namelist() if n.startswith("jni/arm64-v8a/") and n.endswith(".so")]
+    assert any(n.endswith("/libsqlcipher.so") for n in libs), libs
+    for name in libs:
+        raw = z.read(name)
+        assert raw[:6] == b"\x7fELF\x02\x01", name
+        phoff = struct.unpack_from("<Q", raw, 32)[0]
+        entsize, count = struct.unpack_from("<HH", raw, 54)
+        aligns = []
+        for i in range(count):
+            at = phoff + entsize * i
+            kind, flags, offset, vaddr, _, _, _, align = struct.unpack_from("<IIQQQQQQ", raw, at)
+            if kind == 1:
+                assert align >= 16384 and offset % 16384 == vaddr % 16384, (name, align)
+                aligns.append(align)
+        assert aligns, name
+        print(f"ARM64 ELF {name}: PT_LOAD alignment {min(aligns)} bytes")
+assert not list((app / "build/outputs").rglob("*.apk"))
+assert not list((app / "build/outputs").rglob("*.aab"))
+print("No APK or AAB produced")

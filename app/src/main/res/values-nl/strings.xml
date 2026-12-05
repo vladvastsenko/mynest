@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name" translatable="false">MyNest</string>
     <string name="morning">Goedemorgen</string>
     <string name="afternoon">Goedemiddag</string>
     <string name="evening">Goedenavond</string>
@@ -39,4 +38,7 @@
     <string name="move_up">Omhoog verplaatsen</string>
     <string name="move_down">Omlaag verplaatsen</string>
     <string name="reset_layout">Indeling herstellen</string>
+    <string name="database_unavailable">Lokale gegevens konden niet worden geopend.</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="save_failed">Wijzigingen konden niet worden opgeslagen.</string>
 </resources>

@@ -22,9 +22,17 @@ abstract class NestDatabase : RoomDatabase() {
             instance ?: run {
                 System.loadLibrary("sqlcipher")
                 val app = context.applicationContext
-                Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
+                val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .build().also { instance = it }
+                    .build()
+                try {
+                    // Open before publishing the singleton; callers must use an IO dispatcher.
+                    database.openHelper.writableDatabase
+                    database.also { instance = it }
+                } catch (failure: Exception) {
+                    runCatching { database.close() }
+                    throw failure
+                }
             }
         }
     }
