@@ -1,11 +1,37 @@
 package fi.vladi.mynest.data
+import java.time.LocalDate
 
-data class ExpenseEntry(val key:String,val date:String,val currency:String,val minor:Long,val title:String,val documentId:String?=null,val module:String="",val recordId:String="")
-fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>):List<ExpenseEntry>{
+data class ExpenseEntry(val key:String,val date:String,val currency:String,val minor:Long,val title:String,val documentId:String?=null,val module:String="",val recordId:String="",val category:String="other",val notes:String="",val sourceKeys:List<String> = listOf(key),val hidden:Boolean=false)
+fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>,assets:List<Asset> = emptyList(),assetLinks:List<AssetDocument> = emptyList(),manual:List<ManualExpense> = emptyList(),labels:List<ExpenseLabel> = emptyList(),includeHidden:Boolean=false):List<ExpenseEntry>{
  val result=linkedMapOf<String,ExpenseEntry>()
- fun add(e:ExpenseEntry){result.putIfAbsent(e.key,e)}
- receipts.sortedBy{it.documentId}.forEach{r->r.totalMinor?.let{add(ExpenseEntry("receipt:"+r.documentId,r.date,r.currency,it,r.merchant,r.documentId,"documents",r.documentId))}}
- vehicles.sortedWith(compareBy({it.date},{it.id})).forEach{v->v.costMinor?.let{add(ExpenseEntry(v.documentId?.let{"receipt:"+it}?:"vehicle-log:"+v.id,v.date,v.currency,it,v.title,v.documentId,"transport",v.vehicleId))}}
- care.sortedWith(compareBy({it.date},{it.id})).forEach{c->c.costMinor?.let{add(ExpenseEntry(c.documentId?.let{"receipt:"+it}?:"care-log:"+c.id,c.date,c.currency,it,c.title,c.documentId,"care",c.planId.orEmpty()))}}
+ val byDoc=receipts.associateBy{it.documentId}
+ val byLabel=labels.associateBy{it.sourceKey}
+ fun validDate(s:String)=runCatching{LocalDate.parse(s)}.isSuccess
+ fun add(e:ExpenseEntry,sourceKey:String=e.key){
+  if(e.minor<0||runCatching{validateExpenseCurrency(e.currency)}.isFailure)return
+  val label=byLabel[sourceKey]
+  val doc=e.documentId?:label?.receiptId
+  val key=doc?.let{"receipt:"+it}?:e.key
+  val canonical=byLabel[key]
+  val excluded=label?.excluded==true||canonical?.excluded==true
+  if(excluded&&!includeHidden)return
+  val candidate=e.copy(key=key,documentId=doc,category=canonical?.category?.takeIf{it.isNotBlank()}?:label?.category?.takeIf{it.isNotBlank()}?:e.category,sourceKeys=listOf(sourceKey),hidden=excluded)
+  val old=result[key]
+  if(old==null){result[key]=candidate;return}
+  // Confirmed receipt is inserted first and its amount is authoritative. A linked source
+  // supplies context/category, not a second amount. Hidden candidates never replace visible ones.
+  val preferred=if(old.hidden&&!candidate.hidden)candidate else old
+  val category=canonical?.category?.takeIf{it.isNotBlank()}?:preferred.category.takeUnless{it=="documents"||it=="other"}?:candidate.category
+  result[key]=preferred.copy(category=category,sourceKeys=(old.sourceKeys+candidate.sourceKeys).distinct(),hidden=old.hidden&&candidate.hidden)
+ }
+ receipts.sortedBy{it.documentId}.forEach{r->r.totalMinor?.let{add(ExpenseEntry("receipt:"+r.documentId,r.date,r.currency,it,r.merchant,r.documentId,"documents",r.documentId,"documents"))}}
+ vehicles.sortedWith(compareBy({it.date},{it.id})).forEach{v->v.costMinor?.let{add(ExpenseEntry("vehicle-log:"+v.id,v.date,v.currency,it,v.title,v.documentId,"transport",v.vehicleId,"transport",v.notes))}}
+ care.sortedWith(compareBy({it.date},{it.id})).forEach{c->c.costMinor?.let{add(ExpenseEntry("care-log:"+c.id,c.date,c.currency,it,c.title,c.documentId,"care",c.planId.orEmpty(),"care",c.notes))}}
+ assets.sortedBy{it.id}.forEach{a->if(validDate(a.purchased))a.priceMinor?.let{price->
+  val possible=assetLinks.filter{it.assetId==a.id}.mapNotNull{byDoc[it.documentId]}.filter{it.date==a.purchased&&it.currency==a.currency&&it.totalMinor==price}.distinctBy{it.documentId}
+  val match=possible.singleOrNull()?.documentId
+  add(ExpenseEntry("asset:"+a.id,a.purchased,a.currency,price,a.title,match,"assets",a.id,"assets",a.notes))
+ }}
+ manual.sortedBy{it.id}.forEach{m->add(ExpenseEntry("manual:"+m.id,m.date,m.currency,m.minor,m.title,m.documentId,m.module,m.recordId,m.category,m.notes))}
  return result.values.sortedWith(compareByDescending<ExpenseEntry>{it.date}.thenBy{it.key})
 }

@@ -45,6 +45,7 @@ interface InventoryDao {
     @Update suspend fun updateDocument(value: NestDocument)
     @Insert suspend fun insertChunk(value: DocumentChunk)
     @Query("SELECT bytes FROM document_chunks WHERE documentId = :id AND position = :position") suspend fun chunk(id: String, position: Int): ByteArray?
+    @Query("SELECT * FROM asset_documents") fun assetLinks():Flow<List<AssetDocument>>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun link(value: AssetDocument)
     @Query("DELETE FROM asset_documents WHERE assetId = :asset AND documentId = :document") suspend fun unlink(asset: String, document: String)
     @Query("DELETE FROM documents WHERE id = :id") suspend fun deleteDocument(id: String)

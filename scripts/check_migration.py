@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v9 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v10 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(9)
+fresh=database(10)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->9, preserved household and shared-document deletion semantics verified")
+print("Migration 1->10, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -138,9 +138,29 @@ print("Migration 7->8 preserves completed care history and original documents")
 
 v8=database(8)
 v8.execute("INSERT INTO shopping_items VALUES ('s','Milk','2','L',NULL,0)")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_8_9")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_8_9")[1].split("val MIGRATION_9_10")[0]):
     v8.execute(sql)
 assert v8.execute("SELECT title,quantity,listName FROM shopping_items").fetchone()==("Milk","2","")
 v8.execute("UPDATE shopping_items SET listName='Weekend' WHERE id='s'")
 assert v8.execute("SELECT listName FROM shopping_items").fetchone()==("Weekend",)
 print("Migration 8->9 preserves existing shopping entries and named groups")
+
+v9=database(9)
+v9.execute("INSERT INTO documents VALUES ('d','Receipt','image/jpeg','hash',1,'receipt','','','')")
+v9.execute("INSERT INTO shopping_items VALUES ('s','Milk','2','L',NULL,0,'Weekend')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_9_10")[1]):
+    v9.execute(sql)
+v9.execute("INSERT INTO manual_expenses VALUES ('m','Cost','2026-12-10','EUR',100,'personal','','d','','')")
+v9.execute("INSERT INTO expense_labels VALUES ('asset:a','assets','d',0)")
+v9.execute("INSERT INTO expense_budgets VALUES ('2026-12','EUR','',10000)")
+assert v9.execute("SELECT listName FROM shopping_items").fetchone()==("Weekend",)
+try:
+    v9.execute("INSERT INTO manual_expenses VALUES ('m2','Cost','2026-12-10','EUR',100,'personal','','d','','')")
+    raise AssertionError("Duplicate document expense accepted")
+except sqlite3.IntegrityError:
+    pass
+v9.execute("DELETE FROM documents WHERE id='d'")
+assert v9.execute("SELECT documentId,minor FROM manual_expenses").fetchone()==(None,100)
+assert v9.execute("SELECT receiptId FROM expense_labels").fetchone()==(None,)
+assert not v9.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 9->10 preserves shopping, manual expense and receipt association deletion semantics")
