@@ -1,5 +1,5 @@
 # Approved MyNest branding
-The exact three approved illustrations are supplied as a separate asset pack because the current GitHub connector cannot directly upload generated binary files. Extract the pack at the repository root and commit the files. The app automatically uses the approved icon and splash when present; development builds fall back to the existing vector until then. Release builds reject missing or changed original assets.
+The three approved illustrations were uploaded by the owner at the repository root. The exact same Git blobs are now referenced at the Android and website asset paths below. Both debug CI and release validation check their SHA-256 digests, and the launcher and Compose welcome screen reference the bundled artwork directly. Root originals are retained. The optional 512x512 store export remains in the separate branding pack.
 
 - app/src/main/res/drawable-nodpi/mynest_brand_icon.png — original 1254x1254.
 - app/src/main/res/drawable-nodpi/mynest_welcome.png — original 941x1672.

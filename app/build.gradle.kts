@@ -20,7 +20,6 @@ android {
         versionCode = 7
         versionName = "0.7.0"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
-        manifestPlaceholders["launcherIcon"] = if(file("src/main/res/drawable-nodpi/mynest_brand_icon.png").isFile) "@drawable/mynest_brand_icon" else "@drawable/ic_mynest"
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
         buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")

@@ -37,3 +37,20 @@ assert any(e.attrib.get(ns+"name") == "com.google.android.gms.permission.AD_ID" 
 for name in ("backup_rules.xml", "data_extraction_rules.xml"):
     ET.parse(root/"xml"/name)
 print(f"Verified {len(expected)} locales, {len(translatable)} localized strings per locale, {len(base)-len(translatable)} shared strings, backup and network manifest policy")
+
+# Brand assets must be the exact approved originals, including in debug CI.
+import hashlib
+import struct
+branding = {
+    "app/src/main/res/drawable-nodpi/mynest_brand_icon.png": ((1254, 1254), "696d0064146bc3db9395de9eae300f9cef40d74052ed03413c589c630966cfb6"),
+    "app/src/main/res/drawable-nodpi/mynest_welcome.png": ((941, 1672), "cf141f3e4338aaeb73983e9125d3e9730303253334c7661fd51ab24096afc828"),
+    "docs/branding/mynest_promo.png": ((1672, 941), "68574f7f347bc44cdab9c19bd3f5cb7f4b9443ef8787b5078bb440d3ff0edf7b")
+}
+for path, (dimensions, digest) in branding.items():
+    data = Path(path).read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR", path
+    assert struct.unpack(">II", data[16:24]) == dimensions, path
+    assert hashlib.sha256(data).hexdigest() == digest, path
+assert manifest.find("application").attrib[ns+"icon"] == "@drawable/mynest_brand_icon"
+assert "R.drawable.mynest_welcome" in code
+print("Approved branding: three original PNGs, SHA-256, dimensions and direct resource references verified")

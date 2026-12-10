@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,20 +22,8 @@ private val Cream=Color(0xFFFFF3E2)
 private val Forest=Color(0xFF30493C)
 
 @Composable private fun BrandArtwork(modifier:Modifier=Modifier){
-    val context=LocalContext.current
-    val resource=remember(context){
-        context.resources.getIdentifier("mynest_welcome","drawable",context.packageName)
-    }
     Box(modifier.background(Cream),contentAlignment=Alignment.Center){
-        if(resource!=0){
-            Image(painterResource(resource),contentDescription=null,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
-        }else{
-            // Debug builds remain compilable before the exact approved PNG is imported.
-            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)){
-                Image(painterResource(R.drawable.ic_mynest),contentDescription=null,modifier=Modifier.size(112.dp))
-                Text("MyNest",style=MaterialTheme.typography.headlineLarge,color=Forest)
-            }
-        }
+        Image(painterResource(R.drawable.mynest_welcome),contentDescription=null,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
     }
 }
 
