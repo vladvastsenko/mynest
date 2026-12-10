@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Vonalkód</string>
+    <string name="s_minimum">Minimális készlet</string>
+    <string name="s_low">Alacsony készlet</string>
+    <string name="s_receive">Bevételezés</string>
+    <string name="s_consume">Felhasználás</string>
+    <string name="s_batches">Tételek</string>
+</resources>

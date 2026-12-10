@@ -36,7 +36,7 @@ private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color
 @Composable
 fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
     onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
-    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList()) {
+    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList()) {
     val locale=LocalConfiguration.current.locales[0]
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -52,7 +52,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val dates=remember(shown,month){shown.flatMap{e->occurrences(e,month.atDay(1),month.atEndOfMonth()).map{it to e}}.groupBy({it.first},{it.second})}
     val events=shown.filter{occurrences(it,day,day).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title}))
     val selectedLabel=day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-    if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,
+    if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,
         onDismiss={adding=false;editorId=null},
         onSave={onSave(it);adding=false;editorId=null},
         onDelete={onDelete(it);editorId=null},
@@ -116,7 +116,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,vehicles:List<Vehicle>,
+@Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,vehicles:List<Vehicle>,products:List<StockProduct>,
     onDismiss:()->Unit,onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit){
     val automatic=entry?.automatic==true
     val locale=LocalConfiguration.current.locales[0]
@@ -133,7 +133,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     var notes by rememberSaveable(entry?.id){mutableStateOf(entry?.notes.orEmpty())}
     var menu by remember{mutableStateOf("")}
     var confirm by remember{mutableStateOf(false)}
-    val records=when(module){"assets"->assets.map{it.id to it.title};"documents"->documents.map{it.id to it.title};"transport"->vehicles.map{it.id to it.title};else->emptyList()}
+    val records=when(module){"assets"->assets.map{it.id to it.title};"documents"->documents.map{it.id to it.title};"transport"->vehicles.map{it.id to it.title};"supplies"->products.map{it.id to it.title};else->emptyList()}
     val candidate=runCatching {
         require(title.isNotBlank())
         val parsedTime=LocalTime.parse(time).format(DateTimeFormatter.ofPattern("HH:mm"))

@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Čárový kód</string>
+    <string name="s_minimum">Minimální zásoba</string>
+    <string name="s_low">Nízká zásoba</string>
+    <string name="s_receive">Příjem</string>
+    <string name="s_consume">Spotřeba</string>
+    <string name="s_batches">Šarže</string>
+</resources>

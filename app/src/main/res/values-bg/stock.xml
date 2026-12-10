@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Баркод</string>
+    <string name="s_minimum">Минимална наличност</string>
+    <string name="s_low">Ниска наличност</string>
+    <string name="s_receive">Постъпление</string>
+    <string name="s_consume">Потребление</string>
+    <string name="s_batches">Партиди</string>
+</resources>

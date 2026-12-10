@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Streckkod</string>
+    <string name="s_minimum">Minimilager</string>
+    <string name="s_low">Lågt lager</string>
+    <string name="s_receive">Ta emot</string>
+    <string name="s_consume">Förbruka</string>
+    <string name="s_batches">Partier</string>
+</resources>

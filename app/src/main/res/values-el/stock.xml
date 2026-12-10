@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Γραμμωτός κώδικας</string>
+    <string name="s_minimum">Ελάχιστο απόθεμα</string>
+    <string name="s_low">Χαμηλό απόθεμα</string>
+    <string name="s_receive">Παραλαβή</string>
+    <string name="s_consume">Κατανάλωση</string>
+    <string name="s_batches">Παρτίδες</string>
+</resources>

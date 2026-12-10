@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Barcode</string>
+    <string name="s_minimum">Minimumvoorraad</string>
+    <string name="s_low">Lage voorraad</string>
+    <string name="s_receive">Ontvangst</string>
+    <string name="s_consume">Verbruik</string>
+    <string name="s_batches">Partijen</string>
+</resources>

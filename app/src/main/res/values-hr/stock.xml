@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Barkod</string>
+    <string name="s_minimum">Minimalna zaliha</string>
+    <string name="s_low">Niska zaliha</string>
+    <string name="s_receive">Primitak</string>
+    <string name="s_consume">Potrošnja</string>
+    <string name="s_batches">Serije</string>
+</resources>

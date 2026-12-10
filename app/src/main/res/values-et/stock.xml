@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Vöötkood</string>
+    <string name="s_minimum">Miinimumvaru</string>
+    <string name="s_low">Varu vähe</string>
+    <string name="s_receive">Võta vastu</string>
+    <string name="s_consume">Tarbi</string>
+    <string name="s_batches">Partiid</string>
+</resources>

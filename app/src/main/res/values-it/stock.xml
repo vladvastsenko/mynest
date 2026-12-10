@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Codice a barre</string>
+    <string name="s_minimum">Scorta minima</string>
+    <string name="s_low">Scorta bassa</string>
+    <string name="s_receive">Entrata</string>
+    <string name="s_consume">Consumo</string>
+    <string name="s_batches">Lotti</string>
+</resources>

@@ -1,0 +1,132 @@
+package fi.vladi.mynest.feature.stock
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fi.vladi.mynest.R
+import fi.vladi.mynest.core.*
+import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.inventory.CapturePhoto
+import com.google.zxing.*
+import com.google.zxing.common.HybridBinarizer
+import kotlinx.coroutines.*
+import java.time.LocalDate
+import java.util.UUID
+
+internal fun decodeStockCode(bytes:ByteArray):String {
+    val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size)?:error("Invalid image")
+    try{
+        val pixels=IntArray(bitmap.width*bitmap.height)
+        bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+        val source=RGBLuminanceSource(bitmap.width,bitmap.height,pixels)
+        val reader=MultiFormatReader()
+        return validStockBarcode(reader.decode(BinaryBitmap(HybridBinarizer(source)),mapOf(DecodeHintType.TRY_HARDER to true)).text)
+    }finally{bitmap.recycle()}
+}
+@Composable fun StockScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String=""){
+    val dao=remember(db){db.stock()}
+    val products by remember(dao){dao.products()}.collectAsStateWithLifecycle(emptyList())
+    val batches by remember(dao){dao.batches()}.collectAsStateWithLifecycle(emptyList())
+    val moves by remember(dao){dao.movements()}.collectAsStateWithLifecycle(emptyList())
+    var selected by rememberSaveable{mutableStateOf(initialRecord)}
+    var search by rememberSaveable{mutableStateOf("")}
+    var mode by rememberSaveable{mutableStateOf("")}
+    var prefill by rememberSaveable{mutableStateOf("")}
+    var busy by remember{mutableStateOf(false)}
+    var error by rememberSaveable{mutableStateOf(false)}
+    val scope=rememberCoroutineScope()
+    val product=products.firstOrNull{it.id==selected}
+    fun work(action:suspend()->Unit){if(!busy){busy=true;error=false;scope.launch{
+        try{action()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}
+    }}}
+    BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
+    if(mode=="scan"){
+        CapturePhoto(onCancel={mode=""},onCaptured={bytes->work{
+            try{
+                val code=withContext(Dispatchers.Default){decodeStockCode(bytes)}
+                val found=dao.byBarcode(code)
+                if(found==null){selected="";prefill=code;mode="edit"}else{selected=found.id;mode=""}
+            }catch(e:CancellationException){throw e}catch(_:Exception){mode="";throw IllegalStateException("Barcode not recognized")}
+            finally{bytes.fill(0)}
+        }})
+        return
+    }
+    if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p->work{dao.saveProduct(p);selected=p.id;prefill="";mode=""}})
+    if(product!=null&&(mode=="receive"||mode=="consume"))MovementEditor(product,mode=="receive",onClose={mode=""},onReceive={b->work{dao.receive(b);mode=""}},onConsume={q->work{dao.consume(product.id,q,LocalDate.now().toString());mode=""}})
+    if(mode=="delete"&&product!=null)AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={work{dao.deleteProduct(product.id);selected="";mode=""}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={mode=""}){Text(stringResource(R.string.back))}})
+    LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+        if(error)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
+        if(product==null){
+            item{Button(onClick={selected="";prefill="";mode="edit"},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("+ "+stringResource(R.string.add_asset))}}
+            item{OutlinedButton(onClick={mode="scan"},enabled=!busy){Text(stringResource(R.string.s_barcode)+" · "+stringResource(R.string.scan))};SField(search,{search=it},R.string.search)}
+            items(products.filter{p->listOf(p.title,p.category,p.location,p.barcode.orEmpty()).any{it.contains(search,true)}},key={it.id}){p->
+                Card(onClick={selected=p.id},modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
+                    Text(p.title,style=MaterialTheme.typography.titleMedium)
+                    Text(listOf(p.category,p.location,stockText(stockTotal(batches,p.id))+" "+p.unit).filter{it.isNotBlank()}.joinToString(" · "))
+                    if(stockLow(stockTotal(batches,p.id),p.minimum))Text(stringResource(R.string.s_low),color=MaterialTheme.colorScheme.error)
+                }}
+            }
+        }else{
+            val p=product
+            val lots=batches.filter{it.productId==p.id}
+            item{
+                Text(p.title,style=MaterialTheme.typography.headlineSmall)
+                Text(listOf(p.category,p.location,p.barcode.orEmpty()).filter{it.isNotBlank()}.joinToString(" · "))
+                Text(stockText(stockTotal(batches,p.id))+" "+p.unit,style=MaterialTheme.typography.titleLarge)
+                if(stockLow(stockTotal(batches,p.id),p.minimum))Text(stringResource(R.string.s_low),color=MaterialTheme.colorScheme.error)
+                Row{TextButton(onClick={prefill="";mode="edit"},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={mode="delete"},enabled=!busy){Text(stringResource(R.string.delete))}}
+                Button(onClick={mode="receive"},enabled=!busy){Text("+ "+stringResource(R.string.s_receive))}
+                OutlinedButton(onClick={mode="consume"},enabled=!busy&&stockTotal(batches,p.id).signum()>0){Text("− "+stringResource(R.string.s_consume))}
+            }
+            item{Text(stringResource(R.string.s_batches),style=MaterialTheme.typography.titleLarge)}
+            items(lots.filter{stockAmount(it.quantity).signum()>0}.sortedBy{it.expires.ifBlank{"9999-12-31"}},key={it.id}){b->
+                Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
+                    Text(b.quantity+" "+p.unit)
+                    Text(stringResource(R.string.purchase_date)+": "+b.received)
+                    if(b.expires.isNotBlank())Text(stringResource(R.string.expiry_date)+": "+b.expires,color=if(LocalDate.parse(b.expires)<LocalDate.now())MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                }}
+            }
+            item{Text(stringResource(R.string.v_history),style=MaterialTheme.typography.titleLarge)}
+            items(moves.filter{it.productId==p.id},key={it.id}){m->Text(m.date+" · "+(if(stockAmountSigned(m.delta)>0)"+" else "")+m.delta+" "+p.unit)}
+            item{TextButton(onClick={selected=""}){Text(stringResource(R.string.back))}}
+        }
+    }
+}
+private fun stockAmountSigned(s:String)=s.toBigDecimal().signum()
+@Composable private fun SField(value:String,change:(String)->Unit,label:Int){OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,modifier=Modifier.fillMaxWidth())}
+@Composable private fun ProductEditor(p:StockProduct?,prefill:String,onClose:()->Unit,onSave:(StockProduct)->Unit){
+    val id=rememberSaveable{p?.id?:UUID.randomUUID().toString()}
+    var name by rememberSaveable{mutableStateOf(p?.title.orEmpty())}
+    var category by rememberSaveable{mutableStateOf(p?.category.orEmpty())}
+    var location by rememberSaveable{mutableStateOf(p?.location.orEmpty())}
+    var unit by rememberSaveable{mutableStateOf(p?.unit.orEmpty())}
+    var minimum by rememberSaveable{mutableStateOf(p?.minimum?:"0")}
+    var barcode by rememberSaveable{mutableStateOf(p?.barcode?:prefill)}
+    val result=runCatching{require(name.isNotBlank()&&unit.isNotBlank());StockProduct(id,name.trim(),category.trim(),location.trim(),unit.trim(),stockText(stockAmount(minimum)),validStockBarcode(barcode).ifBlank{null})}.getOrNull()
+    AlertDialog(onDismissRequest=onClose,title={Text(stringResource(R.string.supplies))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+        SField(name,{name=it},R.string.item_title);SField(category,{category=it},R.string.item_category);SField(location,{location=it},R.string.storage_place);SField(unit,{unit=it},R.string.units);SField(minimum,{minimum=it},R.string.s_minimum);SField(barcode,{barcode=it},R.string.s_barcode)
+    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+}
+@Composable private fun MovementEditor(p:StockProduct,receive:Boolean,onClose:()->Unit,onReceive:(StockBatch)->Unit,onConsume:(String)->Unit){
+    val id=rememberSaveable{UUID.randomUUID().toString()}
+    var quantity by rememberSaveable{mutableStateOf("")}
+    var date by rememberSaveable{mutableStateOf(LocalDate.now().toString())}
+    var expiry by rememberSaveable{mutableStateOf("")}
+    var days by rememberSaveable{mutableStateOf("3")}
+    val result=runCatching{val q=stockAmount(quantity);require(q.signum()>0);val d=LocalDate.parse(date);val e=parseIsoDate(expiry);val n=days.toInt();require(n in 0..3650);StockBatch(id,p.id,d.toString(),e?.toString().orEmpty(),stockText(q),n)}.getOrNull()
+    AlertDialog(onDismissRequest=onClose,title={Text(stringResource(if(receive)R.string.s_receive else R.string.s_consume))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+        Text(p.title+" · "+p.unit);SField(quantity,{quantity=it},R.string.receipt_quantity)
+        if(receive){SField(date,{date=it},R.string.purchase_date);SField(expiry,{expiry=it},R.string.expiry_date);Text("YYYY-MM-DD");SField(days,{days=it},R.string.reminder_days)}
+    }},confirmButton={TextButton(onClick={result?.let{if(receive)onReceive(it)else onConsume(it.quantity)}},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+}

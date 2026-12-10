@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Brūkšninis kodas</string>
+    <string name="s_minimum">Minimalios atsargos</string>
+    <string name="s_low">Mažos atsargos</string>
+    <string name="s_receive">Gavimas</string>
+    <string name="s_consume">Sunaudojimas</string>
+    <string name="s_batches">Partijos</string>
+</resources>

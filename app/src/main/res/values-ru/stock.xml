@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Штрихкод</string>
+    <string name="s_minimum">Минимальный запас</string>
+    <string name="s_low">Недостаточный запас</string>
+    <string name="s_receive">Поступление</string>
+    <string name="s_consume">Расходование</string>
+    <string name="s_batches">Партии</string>
+</resources>

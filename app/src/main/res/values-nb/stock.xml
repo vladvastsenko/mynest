@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Strekkode</string>
+    <string name="s_minimum">Minimumslager</string>
+    <string name="s_low">Lite på lager</string>
+    <string name="s_receive">Motta</string>
+    <string name="s_consume">Bruk</string>
+    <string name="s_batches">Partier</string>
+</resources>

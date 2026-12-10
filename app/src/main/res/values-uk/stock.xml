@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Штрихкод</string>
+    <string name="s_minimum">Мінімальний запас</string>
+    <string name="s_low">Недостатній запас</string>
+    <string name="s_receive">Надходження</string>
+    <string name="s_consume">Витрачання</string>
+    <string name="s_batches">Партії</string>
+</resources>

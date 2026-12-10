@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Code-barres</string>
+    <string name="s_minimum">Stock minimum</string>
+    <string name="s_low">Stock faible</string>
+    <string name="s_receive">Réception</string>
+    <string name="s_consume">Consommation</string>
+    <string name="s_batches">Lots</string>
+</resources>

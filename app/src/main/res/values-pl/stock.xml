@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Kod kreskowy</string>
+    <string name="s_minimum">Zapas minimalny</string>
+    <string name="s_low">Niski zapas</string>
+    <string name="s_receive">Przyjęcie</string>
+    <string name="s_consume">Zużycie</string>
+    <string name="s_batches">Partie</string>
+</resources>

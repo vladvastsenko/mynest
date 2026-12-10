@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Viivakoodi</string>
+    <string name="s_minimum">Vähimmäisvarasto</string>
+    <string name="s_low">Varasto vähissä</string>
+    <string name="s_receive">Lisää varastoon</string>
+    <string name="s_consume">Kuluta</string>
+    <string name="s_batches">Erät</string>
+</resources>

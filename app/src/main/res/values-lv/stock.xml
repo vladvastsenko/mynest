@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Svītrkods</string>
+    <string name="s_minimum">Minimālais krājums</string>
+    <string name="s_low">Maz krājumu</string>
+    <string name="s_receive">Saņemšana</string>
+    <string name="s_consume">Patēriņš</string>
+    <string name="s_batches">Partijas</string>
+</resources>

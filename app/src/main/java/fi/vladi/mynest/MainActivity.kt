@@ -45,6 +45,7 @@ import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.InventoryScreen
 import fi.vladi.mynest.feature.calendar.CalendarPanel
 import fi.vladi.mynest.feature.transport.TransportScreen
+import fi.vladi.mynest.feature.stock.StockScreen
 import fi.vladi.mynest.reminders.WarrantyNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -161,6 +162,7 @@ private sealed interface DatabaseUi {
     val calendarEntries by remember(ready.db){ready.db.calendarEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
     val allDocuments by remember(inventory){inventory.documents()}.collectAsStateWithLifecycle(emptyList())
     val allVehicles by remember(ready.db){ready.db.transport().vehicles()}.collectAsStateWithLifecycle(emptyList())
+    val allProducts by remember(ready.db){ready.db.stock().products()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
     var calendarError by rememberSaveable { mutableStateOf(false) }
@@ -235,7 +237,7 @@ private sealed interface DatabaseUi {
                         Text(stringResource(R.string.tagline))
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
@@ -253,8 +255,10 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts) }
             }
+        } else if (route == "supplies") {
+            key(route,linkedRecord){StockScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "transport") {
             key(route,linkedRecord){TransportScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord){id->openRecord("documents",id)}}
         } else if (route in setOf("assets", "documents", "scan")) {

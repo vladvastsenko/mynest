@@ -1,0 +1,8 @@
+<resources>
+    <string name="s_barcode">Stregkode</string>
+    <string name="s_minimum">Minimumslager</string>
+    <string name="s_low">Lav beholdning</string>
+    <string name="s_receive">Modtag</string>
+    <string name="s_consume">Forbrug</string>
+    <string name="s_batches">Partier</string>
+</resources>
