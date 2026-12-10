@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -112,7 +114,7 @@ val verifyReleaseBranding by tasks.registering {
         expected.forEach { (path, hash) ->
             val image = rootProject.file(path)
             check(image.isFile) { "Import approved MyNest artwork: $path" }
-            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(image.readBytes()).joinToString("") { "%02x".format(it) }
+            val digest = MessageDigest.getInstance("SHA-256").digest(image.readBytes()).joinToString("") { "%02x".format(it) }
             check(digest == hash) { "Approved MyNest artwork changed: $path" }
         }
     }
