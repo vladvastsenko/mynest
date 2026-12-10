@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v7 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v8 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(7)
+fresh=database(8)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->7, preserved household and shared-document deletion semantics verified")
+print("Migration 1->8, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -105,7 +105,7 @@ print("Migration 5->6 and stock foreign keys verified")
 v6=database(6)
 v6.execute("INSERT INTO stock_products VALUES ('p','Milk','food','fridge','L','1','123')")
 v6.execute("INSERT INTO stock_batches VALUES ('b','p','2026-12-10','2026-12-20','2',3)")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_6_7")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_6_7")[1].split("val MIGRATION_7_8")[0]):
     v6.execute(sql)
 v6.execute("INSERT INTO shopping_items VALUES ('s','Milk','1','L','p',0)")
 v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b','hash')")
@@ -120,3 +120,18 @@ assert v6.execute("SELECT productId FROM shopping_items").fetchone()==(None,)
 assert v6.execute("SELECT count(*) FROM stock_receipt_imports").fetchone()==(1,)
 assert not v6.execute("PRAGMA foreign_key_check").fetchall()
 print("Migration 6->7, linked shopping preservation and receipt replay constraint verified")
+
+v7=database(7)
+v7.execute("INSERT INTO documents VALUES ('d','Receipt','image/jpeg','hash',1,'receipt','','','')")
+v7.execute("INSERT INTO stock_products VALUES ('p','Filter','','','pc','0',NULL)")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_7_8")[1]):
+    v7.execute(sql)
+v7.execute("INSERT INTO care_plans VALUES ('c','Filter','','',NULL,'2027-01-01',NULL,6,7,'',1)")
+v7.execute("INSERT INTO care_materials VALUES ('c','p','1')")
+v7.execute("INSERT INTO care_logs VALUES ('l','c','Filter',NULL,'2026-12-10','',500,'EUR','d','Filter')")
+v7.execute("DELETE FROM care_plans WHERE id='c'")
+assert v7.execute("SELECT planId FROM care_logs").fetchone()==(None,)
+assert v7.execute("SELECT count(*) FROM care_materials").fetchone()==(0,)
+assert v7.execute("SELECT count(*) FROM documents").fetchone()==(1,)
+assert not v7.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 7->8 preserves completed care history and original documents")

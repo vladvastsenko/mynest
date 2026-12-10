@@ -15,7 +15,7 @@ interface HouseholdDao {
     @Query("SELECT * FROM households WHERE id = 'default'") fun observe(): Flow<Household?>
     @Upsert suspend fun save(value: Household)
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class], version = 7, exportSchema = true)
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class, CarePlan::class, CareMaterial::class, CareLog::class], version = 8, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
@@ -24,6 +24,7 @@ abstract class NestDatabase : RoomDatabase() {
     abstract fun transport(): TransportDao
     abstract fun stock(): StockDao
     abstract fun shopping(): ShoppingDao
+    abstract fun care(): CareDao
     companion object {
         @Volatile private var instance: NestDatabase? = null
         fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
@@ -32,7 +33,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -105,4 +106,17 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_receipt_imports_documentId ON stock_receipt_imports(documentId)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_receipt_imports_documentHash ON stock_receipt_imports(documentHash)")
     }
+}
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+ override fun migrate(db: SupportSQLiteDatabase) {
+  db.execSQL("CREATE TABLE IF NOT EXISTS care_plans (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, location TEXT NOT NULL, assetId TEXT, dueDate TEXT NOT NULL, repeatDays INTEGER, repeatMonths INTEGER, reminderDays INTEGER NOT NULL, notes TEXT NOT NULL, active INTEGER NOT NULL, FOREIGN KEY(assetId) REFERENCES assets(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
+  db.execSQL("CREATE INDEX IF NOT EXISTS index_care_plans_assetId ON care_plans(assetId)")
+  db.execSQL("CREATE TABLE IF NOT EXISTS care_materials (planId TEXT NOT NULL, productId TEXT NOT NULL, quantity TEXT NOT NULL, PRIMARY KEY(planId, productId), FOREIGN KEY(planId) REFERENCES care_plans(id) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+  db.execSQL("CREATE INDEX IF NOT EXISTS index_care_materials_productId ON care_materials(productId)")
+  db.execSQL("CREATE TABLE IF NOT EXISTS care_logs (id TEXT NOT NULL PRIMARY KEY, planId TEXT, title TEXT NOT NULL, assetId TEXT, date TEXT NOT NULL, notes TEXT NOT NULL, costMinor INTEGER, currency TEXT NOT NULL, documentId TEXT, materialsUsed TEXT NOT NULL, FOREIGN KEY(planId) REFERENCES care_plans(id) ON UPDATE NO ACTION ON DELETE SET NULL, FOREIGN KEY(assetId) REFERENCES assets(id) ON UPDATE NO ACTION ON DELETE SET NULL, FOREIGN KEY(documentId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
+  db.execSQL("CREATE INDEX IF NOT EXISTS index_care_logs_planId ON care_logs(planId)")
+  db.execSQL("CREATE INDEX IF NOT EXISTS index_care_logs_assetId ON care_logs(assetId)")
+  db.execSQL("CREATE INDEX IF NOT EXISTS index_care_logs_documentId ON care_logs(documentId)")
+ }
 }
