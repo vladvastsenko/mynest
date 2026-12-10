@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Drugo</string>
+    <string name="f_all">Vse</string>
+    <string name="f_custom_category">Lastna kategorija</string>
+    <string name="f_budget">Proračun</string>
+    <string name="f_month">Mesec</string>
+    <string name="f_show_excluded">Prikaži izključene zapise</string>
+    <string name="f_over_budget">Presežen proračun</string>
+    <string name="f_remaining">Preostalo</string>
+    <string name="f_excluded">Izključi iz seštevkov</string>
+    <string name="f_receipt_priority">Potrjeni povezani račun ima prednost. Istega izdatka ne vnesite dvakrat.</string>
+    <string name="f_merge_receipt">Združi z računom</string>
+</resources>

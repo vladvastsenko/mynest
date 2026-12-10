@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Ostalo</string>
+    <string name="f_all">Sve</string>
+    <string name="f_custom_category">Vlastita kategorija</string>
+    <string name="f_budget">Proračun</string>
+    <string name="f_month">Mjesec</string>
+    <string name="f_show_excluded">Prikaži isključene zapise</string>
+    <string name="f_over_budget">Proračun prekoračen</string>
+    <string name="f_remaining">Preostalo</string>
+    <string name="f_excluded">Isključi iz zbrojeva</string>
+    <string name="f_receipt_priority">Potvrđeni povezani račun ima prednost. Ne unosite isti trošak dvaput.</string>
+    <string name="f_merge_receipt">Spoji s računom</string>
+</resources>

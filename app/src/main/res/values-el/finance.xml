@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Άλλο</string>
+    <string name="f_all">Όλα</string>
+    <string name="f_custom_category">Προσαρμοσμένη κατηγορία</string>
+    <string name="f_budget">Προϋπολογισμός</string>
+    <string name="f_month">Μήνας</string>
+    <string name="f_show_excluded">Εμφάνιση εξαιρούμενων εγγραφών</string>
+    <string name="f_over_budget">Υπέρβαση προϋπολογισμού</string>
+    <string name="f_remaining">Υπόλοιπο</string>
+    <string name="f_excluded">Εξαίρεση από τα σύνολα</string>
+    <string name="f_receipt_priority">Η επιβεβαιωμένη συνδεδεμένη απόδειξη έχει προτεραιότητα. Μην καταχωρίζετε την ίδια δαπάνη δύο φορές.</string>
+    <string name="f_merge_receipt">Συγχώνευση με απόδειξη</string>
+</resources>

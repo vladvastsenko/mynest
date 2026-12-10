@@ -57,8 +57,8 @@ fun monthlySeries(entries:List<ExpenseEntry>,currency:String,end:YearMonth):List
 fun categorySeries(entries:List<ExpenseEntry>,currency:String):List<Pair<String,BigInteger>> =
  entries.filter{it.currency==currency}.groupBy{it.category}.map{(k,v)->k to expenseTotal(v)}.sortedByDescending{it.second}
 fun moneyText(minor:BigInteger,code:String):String=java.math.BigDecimal(minor,Currency.getInstance(code).defaultFractionDigits).toPlainString()+" "+code
-fun NestDatabase.expenseEntriesFlow():Flow<List<ExpenseEntry>> = combine(
+fun NestDatabase.expenseEntriesFlow(includeHidden:Boolean=false):Flow<List<ExpenseEntry>> = combine(
  combine(receipts().all(),transport().logs(),care().logs()){a,b,c->Triple(a,b,c)},
  combine(inventory().assets(),inventory().assetLinks()){a,b->a to b},
- combine(finance().expenses(),finance().labels()){a,b->a to b}
- ){s,a,m->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second)}
+ combine(finance().expenses(),finance().labels()){a,b->a to b},shopping().imports()
+ ){s,a,m,stock->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second,includeHidden,stock)}

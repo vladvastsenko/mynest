@@ -189,6 +189,8 @@ private sealed interface DatabaseUi {
     val allVehicles by remember(ready.db){ready.db.transport().vehicles()}.collectAsStateWithLifecycle(emptyList())
     val allProducts by remember(ready.db){ready.db.stock().products()}.collectAsStateWithLifecycle(emptyList())
     val allCare by remember(ready.db){ready.db.care().plans()}.collectAsStateWithLifecycle(emptyList())
+    val allExpenses by remember(ready.db){ready.db.expenseEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
+    val allShopping by remember(ready.db){ready.db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
     LaunchedEffect(stockLaunch){if(stockLaunch>0){route="supplies";linkedRecord=""}}
@@ -268,7 +270,7 @@ private sealed interface DatabaseUi {
                         TextButton(onClick=onPlan){Text(if(access.mode==AccessMode.PREMIUM)"MyNest Premium" else "Free · Premium") }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
@@ -287,10 +289,10 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping) }
             }
         } else if (route == "expenses") {
-            ExpenseOverview(ready.db,Modifier.padding(padding),openRecord)
+            key(route,linkedRecord){ExpenseOverview(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "care") {
             key(route,linkedRecord){CareScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "shopping") {

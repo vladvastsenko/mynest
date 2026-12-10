@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Ostatné</string>
+    <string name="f_all">Všetky</string>
+    <string name="f_custom_category">Vlastná kategória</string>
+    <string name="f_budget">Rozpočet</string>
+    <string name="f_month">Mesiac</string>
+    <string name="f_show_excluded">Zobraziť vylúčené záznamy</string>
+    <string name="f_over_budget">Prekročený rozpočet</string>
+    <string name="f_remaining">Zostáva</string>
+    <string name="f_excluded">Vylúčiť zo súčtov</string>
+    <string name="f_receipt_priority">Potvrdený prepojený doklad má prednosť. Nezadávajte rovnaký výdavok dvakrát.</string>
+    <string name="f_merge_receipt">Zlúčiť s dokladom</string>
+</resources>

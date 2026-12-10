@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Other</string>
+    <string name="f_all">All</string>
+    <string name="f_custom_category">Custom category</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Month</string>
+    <string name="f_show_excluded">Show excluded entries</string>
+    <string name="f_over_budget">Over budget</string>
+    <string name="f_remaining">Remaining</string>
+    <string name="f_excluded">Exclude from totals</string>
+    <string name="f_receipt_priority">A confirmed linked receipt takes precedence. Do not enter the same expense twice.</string>
+    <string name="f_merge_receipt">Merge with receipt</string>
+</resources>

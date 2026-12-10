@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Прочее</string>
+    <string name="f_all">Все</string>
+    <string name="f_custom_category">Своя категория</string>
+    <string name="f_budget">Бюджет</string>
+    <string name="f_month">Месяц</string>
+    <string name="f_show_excluded">Показать исключённые записи</string>
+    <string name="f_over_budget">Превышение бюджета</string>
+    <string name="f_remaining">Остаток</string>
+    <string name="f_excluded">Исключить из итогов</string>
+    <string name="f_receipt_priority">Подтверждённый связанный чек имеет приоритет. Не вводите один расход дважды.</string>
+    <string name="f_merge_receipt">Объединить с чеком</string>
+</resources>

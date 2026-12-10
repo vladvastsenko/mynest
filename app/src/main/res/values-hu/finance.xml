@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Egyéb</string>
+    <string name="f_all">Összes</string>
+    <string name="f_custom_category">Saját kategória</string>
+    <string name="f_budget">Költségkeret</string>
+    <string name="f_month">Hónap</string>
+    <string name="f_show_excluded">Kizárt tételek megjelenítése</string>
+    <string name="f_over_budget">Túllépett keret</string>
+    <string name="f_remaining">Maradék</string>
+    <string name="f_excluded">Kizárás az összesítésből</string>
+    <string name="f_receipt_priority">A megerősített kapcsolt nyugta elsőbbséget élvez. Ne rögzítse kétszer ugyanazt a kiadást.</string>
+    <string name="f_merge_receipt">Egyesítés nyugtával</string>
+</resources>

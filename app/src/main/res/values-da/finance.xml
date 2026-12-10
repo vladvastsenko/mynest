@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Andet</string>
+    <string name="f_all">Alle</string>
+    <string name="f_custom_category">Egen kategori</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Måned</string>
+    <string name="f_show_excluded">Vis udeladte poster</string>
+    <string name="f_over_budget">Over budget</string>
+    <string name="f_remaining">Tilbage</string>
+    <string name="f_excluded">Udelad fra summer</string>
+    <string name="f_receipt_priority">En bekræftet tilknyttet kvittering har forrang. Registrér ikke samme udgift to gange.</string>
+    <string name="f_merge_receipt">Flet med kvittering</string>
+</resources>

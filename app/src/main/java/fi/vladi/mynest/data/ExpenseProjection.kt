@@ -2,9 +2,10 @@ package fi.vladi.mynest.data
 import java.time.LocalDate
 
 data class ExpenseEntry(val key:String,val date:String,val currency:String,val minor:Long,val title:String,val documentId:String?=null,val module:String="",val recordId:String="",val category:String="other",val notes:String="",val sourceKeys:List<String> = listOf(key),val hidden:Boolean=false)
-fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>,assets:List<Asset> = emptyList(),assetLinks:List<AssetDocument> = emptyList(),manual:List<ManualExpense> = emptyList(),labels:List<ExpenseLabel> = emptyList(),includeHidden:Boolean=false):List<ExpenseEntry>{
+fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>,assets:List<Asset> = emptyList(),assetLinks:List<AssetDocument> = emptyList(),manual:List<ManualExpense> = emptyList(),labels:List<ExpenseLabel> = emptyList(),includeHidden:Boolean=false,stockImports:List<StockReceiptImport> = emptyList()):List<ExpenseEntry>{
  val result=linkedMapOf<String,ExpenseEntry>()
  val byDoc=receipts.associateBy{it.documentId}
+ val stockDocuments=stockImports.map{it.documentId}.toSet()
  val byLabel=labels.associateBy{it.sourceKey}
  fun validDate(s:String)=runCatching{LocalDate.parse(s)}.isSuccess
  fun add(e:ExpenseEntry,sourceKey:String=e.key){
@@ -24,7 +25,7 @@ fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<Ca
   val category=canonical?.category?.takeIf{it.isNotBlank()}?:preferred.category.takeUnless{it=="documents"||it=="other"}?:candidate.category
   result[key]=preferred.copy(category=category,sourceKeys=(old.sourceKeys+candidate.sourceKeys).distinct(),hidden=old.hidden&&candidate.hidden)
  }
- receipts.sortedBy{it.documentId}.forEach{r->r.totalMinor?.let{add(ExpenseEntry("receipt:"+r.documentId,r.date,r.currency,it,r.merchant,r.documentId,"documents",r.documentId,"documents"))}}
+ receipts.sortedBy{it.documentId}.forEach{r->r.totalMinor?.let{add(ExpenseEntry("receipt:"+r.documentId,r.date,r.currency,it,r.merchant,r.documentId,"documents",r.documentId,if(r.documentId in stockDocuments)"supplies" else "documents"))}}
  vehicles.sortedWith(compareBy({it.date},{it.id})).forEach{v->v.costMinor?.let{add(ExpenseEntry("vehicle-log:"+v.id,v.date,v.currency,it,v.title,v.documentId,"transport",v.vehicleId,"transport",v.notes))}}
  care.sortedWith(compareBy({it.date},{it.id})).forEach{c->c.costMinor?.let{add(ExpenseEntry("care-log:"+c.id,c.date,c.currency,it,c.title,c.documentId,"care",c.planId.orEmpty(),"care",c.notes))}}
  assets.sortedBy{it.id}.forEach{a->if(validDate(a.purchased))a.priceMinor?.let{price->

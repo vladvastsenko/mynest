@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Други</string>
+    <string name="f_all">Всички</string>
+    <string name="f_custom_category">Собствена категория</string>
+    <string name="f_budget">Бюджет</string>
+    <string name="f_month">Месец</string>
+    <string name="f_show_excluded">Покажи изключените записи</string>
+    <string name="f_over_budget">Надвишен бюджет</string>
+    <string name="f_remaining">Остатък</string>
+    <string name="f_excluded">Изключи от сумите</string>
+    <string name="f_receipt_priority">Потвърдената свързана бележка има предимство. Не въвеждайте един разход два пъти.</string>
+    <string name="f_merge_receipt">Обедини с бележка</string>
+</resources>

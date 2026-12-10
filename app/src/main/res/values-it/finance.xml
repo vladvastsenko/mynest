@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Altro</string>
+    <string name="f_all">Tutti</string>
+    <string name="f_custom_category">Categoria personalizzata</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Mese</string>
+    <string name="f_show_excluded">Mostra voci escluse</string>
+    <string name="f_over_budget">Budget superato</string>
+    <string name="f_remaining">Rimanente</string>
+    <string name="f_excluded">Escludi dai totali</string>
+    <string name="f_receipt_priority">Uno scontrino collegato e confermato ha la precedenza. Non registrare due volte la stessa spesa.</string>
+    <string name="f_merge_receipt">Unisci allo scontrino</string>
+</resources>

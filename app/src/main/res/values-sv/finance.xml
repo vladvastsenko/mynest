@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Övrigt</string>
+    <string name="f_all">Alla</string>
+    <string name="f_custom_category">Egen kategori</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Månad</string>
+    <string name="f_show_excluded">Visa uteslutna poster</string>
+    <string name="f_over_budget">Över budget</string>
+    <string name="f_remaining">Kvar</string>
+    <string name="f_excluded">Uteslut från summor</string>
+    <string name="f_receipt_priority">Ett bekräftat länkat kvitto har företräde. Registrera inte samma utgift två gånger.</string>
+    <string name="f_merge_receipt">Slå ihop med kvitto</string>
+</resources>

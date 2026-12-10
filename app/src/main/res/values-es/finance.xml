@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Otros</string>
+    <string name="f_all">Todos</string>
+    <string name="f_custom_category">Categoría personalizada</string>
+    <string name="f_budget">Presupuesto</string>
+    <string name="f_month">Mes</string>
+    <string name="f_show_excluded">Mostrar registros excluidos</string>
+    <string name="f_over_budget">Presupuesto superado</string>
+    <string name="f_remaining">Restante</string>
+    <string name="f_excluded">Excluir de los totales</string>
+    <string name="f_receipt_priority">Un recibo vinculado confirmado tiene prioridad. No registres dos veces el mismo gasto.</string>
+    <string name="f_merge_receipt">Combinar con recibo</string>
+</resources>

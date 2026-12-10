@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Muu</string>
+    <string name="f_all">Kaikki</string>
+    <string name="f_custom_category">Oma luokka</string>
+    <string name="f_budget">Budjetti</string>
+    <string name="f_month">Kuukausi</string>
+    <string name="f_show_excluded">Näytä pois jätetyt</string>
+    <string name="f_over_budget">Budjetti ylitetty</string>
+    <string name="f_remaining">Jäljellä</string>
+    <string name="f_excluded">Jätä pois summista</string>
+    <string name="f_receipt_priority">Vahvistettu liitetty kuitti on ensisijainen. Älä kirjaa samaa menoa kahdesti.</string>
+    <string name="f_merge_receipt">Yhdistä kuittiin</string>
+</resources>

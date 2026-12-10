@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Ostatní</string>
+    <string name="f_all">Vše</string>
+    <string name="f_custom_category">Vlastní kategorie</string>
+    <string name="f_budget">Rozpočet</string>
+    <string name="f_month">Měsíc</string>
+    <string name="f_show_excluded">Zobrazit vyloučené záznamy</string>
+    <string name="f_over_budget">Překročený rozpočet</string>
+    <string name="f_remaining">Zbývá</string>
+    <string name="f_excluded">Vyloučit ze součtů</string>
+    <string name="f_receipt_priority">Potvrzená propojená účtenka má přednost. Nezadávejte stejný výdaj dvakrát.</string>
+    <string name="f_merge_receipt">Sloučit s účtenkou</string>
+</resources>

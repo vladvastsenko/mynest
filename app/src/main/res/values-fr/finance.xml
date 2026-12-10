@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Autre</string>
+    <string name="f_all">Tous</string>
+    <string name="f_custom_category">Catégorie personnalisée</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Mois</string>
+    <string name="f_show_excluded">Afficher les écritures exclues</string>
+    <string name="f_over_budget">Budget dépassé</string>
+    <string name="f_remaining">Restant</string>
+    <string name="f_excluded">Exclure des totaux</string>
+    <string name="f_receipt_priority">Un reçu lié et confirmé est prioritaire. Ne saisissez pas deux fois la même dépense.</string>
+    <string name="f_merge_receipt">Fusionner avec le reçu</string>
+</resources>

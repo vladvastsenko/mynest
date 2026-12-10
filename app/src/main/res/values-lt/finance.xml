@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Kita</string>
+    <string name="f_all">Visi</string>
+    <string name="f_custom_category">Pasirinktinė kategorija</string>
+    <string name="f_budget">Biudžetas</string>
+    <string name="f_month">Mėnuo</string>
+    <string name="f_show_excluded">Rodyti neįtrauktus įrašus</string>
+    <string name="f_over_budget">Biudžetas viršytas</string>
+    <string name="f_remaining">Likutis</string>
+    <string name="f_excluded">Neįtraukti į sumas</string>
+    <string name="f_receipt_priority">Patvirtintas susietas kvitas turi pirmenybę. Neįveskite tų pačių išlaidų du kartus.</string>
+    <string name="f_merge_receipt">Sujungti su kvitu</string>
+</resources>

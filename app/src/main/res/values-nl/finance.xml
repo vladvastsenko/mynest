@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Overig</string>
+    <string name="f_all">Alle</string>
+    <string name="f_custom_category">Eigen categorie</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Maand</string>
+    <string name="f_show_excluded">Uitgesloten posten tonen</string>
+    <string name="f_over_budget">Budget overschreden</string>
+    <string name="f_remaining">Resterend</string>
+    <string name="f_excluded">Uitsluiten van totalen</string>
+    <string name="f_receipt_priority">Een bevestigde gekoppelde bon heeft voorrang. Voer dezelfde uitgave niet twee keer in.</string>
+    <string name="f_merge_receipt">Samenvoegen met bon</string>
+</resources>

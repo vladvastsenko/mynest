@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Sonstiges</string>
+    <string name="f_all">Alle</string>
+    <string name="f_custom_category">Eigene Kategorie</string>
+    <string name="f_budget">Budget</string>
+    <string name="f_month">Monat</string>
+    <string name="f_show_excluded">Ausgeschlossene Einträge anzeigen</string>
+    <string name="f_over_budget">Budget überschritten</string>
+    <string name="f_remaining">Verbleibend</string>
+    <string name="f_excluded">Von Summen ausschließen</string>
+    <string name="f_receipt_priority">Ein bestätigter verknüpfter Beleg hat Vorrang. Erfassen Sie dieselbe Ausgabe nicht zweimal.</string>
+    <string name="f_merge_receipt">Mit Beleg zusammenführen</string>
+</resources>

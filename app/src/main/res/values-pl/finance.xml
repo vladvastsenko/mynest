@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Inne</string>
+    <string name="f_all">Wszystkie</string>
+    <string name="f_custom_category">Własna kategoria</string>
+    <string name="f_budget">Budżet</string>
+    <string name="f_month">Miesiąc</string>
+    <string name="f_show_excluded">Pokaż wykluczone wpisy</string>
+    <string name="f_over_budget">Przekroczony budżet</string>
+    <string name="f_remaining">Pozostało</string>
+    <string name="f_excluded">Wyklucz z sum</string>
+    <string name="f_receipt_priority">Potwierdzony powiązany paragon ma pierwszeństwo. Nie zapisuj tego samego wydatku dwa razy.</string>
+    <string name="f_merge_receipt">Połącz z paragonem</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Cits</string>
+    <string name="f_all">Visi</string>
+    <string name="f_custom_category">Pielāgota kategorija</string>
+    <string name="f_budget">Budžets</string>
+    <string name="f_month">Mēnesis</string>
+    <string name="f_show_excluded">Rādīt izslēgtos ierakstus</string>
+    <string name="f_over_budget">Budžets pārsniegts</string>
+    <string name="f_remaining">Atlikums</string>
+    <string name="f_excluded">Neiekļaut summās</string>
+    <string name="f_receipt_priority">Apstiprinātam saistītam čekam ir prioritāte. Neievadiet vienus izdevumus divreiz.</string>
+    <string name="f_merge_receipt">Apvienot ar čeku</string>
+</resources>

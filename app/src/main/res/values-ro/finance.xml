@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Altele</string>
+    <string name="f_all">Toate</string>
+    <string name="f_custom_category">Categorie personalizată</string>
+    <string name="f_budget">Buget</string>
+    <string name="f_month">Lună</string>
+    <string name="f_show_excluded">Arată înregistrările excluse</string>
+    <string name="f_over_budget">Buget depășit</string>
+    <string name="f_remaining">Rămas</string>
+    <string name="f_excluded">Exclude din totaluri</string>
+    <string name="f_receipt_priority">Un bon asociat și confirmat are prioritate. Nu înregistra aceeași cheltuială de două ori.</string>
+    <string name="f_merge_receipt">Unește cu bonul</string>
+</resources>

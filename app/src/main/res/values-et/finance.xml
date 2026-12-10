@@ -1,0 +1,13 @@
+<resources>
+    <string name="f_other">Muu</string>
+    <string name="f_all">Kõik</string>
+    <string name="f_custom_category">Oma kategooria</string>
+    <string name="f_budget">Eelarve</string>
+    <string name="f_month">Kuu</string>
+    <string name="f_show_excluded">Näita välistatud kirjeid</string>
+    <string name="f_over_budget">Eelarve ületatud</string>
+    <string name="f_remaining">Alles</string>
+    <string name="f_excluded">Jäta summadest välja</string>
+    <string name="f_receipt_priority">Kinnitatud seotud tšekk on esmane. Ära sisesta sama kulu kaks korda.</string>
+    <string name="f_merge_receipt">Ühenda tšekiga</string>
+</resources>
