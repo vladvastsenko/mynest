@@ -59,3 +59,12 @@ fun alertsBetween(entry:CalendarEntry,from:Instant,to:Instant,zone:ZoneId):List<
             if(at<from || at>to)null else CalendarAlert("${entry.id}|${day}|${entry.time}|$minutes",at,entry.legacyKey)
         }
     }
+
+/** Mileage thresholds remain actionable until their source plan is completed or changed. */
+fun pendingMileageAlerts(entries:List<CalendarEntry>,now:Instant,zone:ZoneId):List<CalendarAlert> =
+    entries.filter{it.id.startsWith("vehicle-km:")}.flatMap{entry->
+        entry.reminders.mapNotNull{minutes->
+            val at=entry.date.atTime(entry.time).atZone(zone).toInstant().minusSeconds(minutes.toLong()*60)
+            if(at>now)null else CalendarAlert("${entry.id}|${entry.date}|${entry.time}|$minutes",at,entry.legacyKey)
+        }
+    }

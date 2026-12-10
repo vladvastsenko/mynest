@@ -41,4 +41,17 @@ class TransportRulesTest {
         val values=transportExpenseSources(listOf(log,log.copy(id="b")),listOf(receipt))
         assertEquals(1,values.size);assertEquals(500L,values.single().minor);assertEquals("receipt:d",values.single().sourceKey)
     }
+
+    @Test fun isolatedOdometerPhotoIsOnlyCandidate(){
+        assertEquals("45678",odometerPhotoCandidate("45678 km","Mileage"))
+        assertEquals("",odometerPhotoCandidate("45678\n123.4","Mileage"))
+    }
+    @Test fun missedMileageAlertRemainsPendingUntilSourceRemoved(){
+        val e=CalendarEntry("vehicle-km:p","Oil",LocalDate.parse("2026-01-01"),java.time.LocalTime.of(9,0),reminders=listOf(0))
+        val now=java.time.Instant.parse("2026-02-01T10:00:00Z")
+        val zone=java.time.ZoneOffset.UTC
+        assertEquals(1,pendingMileageAlerts(listOf(e),now,zone).size)
+        assertTrue(pendingMileageAlerts(listOf(e.copy(reminders=emptyList())),now,zone).isEmpty())
+        assertTrue(pendingMileageAlerts(emptyList(),now,zone).isEmpty())
+    }
 }

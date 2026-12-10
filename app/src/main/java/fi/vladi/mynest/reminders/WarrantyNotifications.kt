@@ -44,7 +44,8 @@ object WarrantyNotifications {
             val now=Instant.now()
             val zone=ZoneId.systemDefault()
             val entries=NestDatabase.get(context).calendarEntriesFlow().first()
-            val alerts=entries.flatMap{alertsBetween(it,now.minusSeconds(86400),now.plusSeconds(86400),zone)}
+            val mileage=pendingMileageAlerts(entries,now,zone)
+            val alerts=(entries.flatMap{alertsBetween(it,now.minusSeconds(86400),now.plusSeconds(86400),zone)}+mileage).distinctBy{it.key}
             val next=alerts.filter{it.at>now}.minOfOrNull{it.at}?:now.plusSeconds(86400)
             scheduleAt(context,next)
             if (!allowed(context)) return@withLock
@@ -53,7 +54,8 @@ object WarrantyNotifications {
             manager.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.calendar),NotificationManager.IMPORTANCE_DEFAULT))
             if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return@withLock
             val prefs=context.getSharedPreferences("calendar-delivery",Context.MODE_PRIVATE)
-            val delivered=prefs.all.filterValues{it is Long && it>=now.minusSeconds(7*86400L).epochSecond}.keys
+            val activeMileage=mileage.map{it.key}.toSet()
+            val delivered=prefs.all.filter{(key,value)->value is Long && (value>=now.minusSeconds(7*86400L).epochSecond || key in activeMileage)}.keys
             val legacy=context.getSharedPreferences("warranty-delivery",Context.MODE_PRIVATE).getStringSet("delivered",emptySet()).orEmpty()
             val due=alerts.filter{it.at<=now && it.key !in delivered && (it.legacyKey==null||it.legacyKey !in legacy)}
             val edit=prefs.edit()

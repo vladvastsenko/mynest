@@ -16,6 +16,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
@@ -198,7 +201,8 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     var quantity by rememberSaveable{mutableStateOf(l?.quantity.orEmpty())};var full by rememberSaveable{mutableStateOf(l?.full?:false)}
     var cost by rememberSaveable{mutableStateOf(l?.let{formatMoneyMinor(it.costMinor,it.currency)}.orEmpty())};var cur by rememberSaveable{mutableStateOf(l?.currency?:currency)}
     var document by rememberSaveable{mutableStateOf(l?.documentId.orEmpty())};var docOpen by remember{mutableStateOf(false)}
-    var ocrOpen by remember{mutableStateOf(false)};var raw by rememberSaveable{mutableStateOf("")};var failed by remember{mutableStateOf(false)};var busy by remember{mutableStateOf(false)}
+    var cameraOpen by rememberSaveable{mutableStateOf(false)}
+    var ocrOpen by rememberSaveable{mutableStateOf(false)};var raw by rememberSaveable{mutableStateOf("")};var failed by remember{mutableStateOf(false)};var busy by remember{mutableStateOf(false)}
     val context=LocalContext.current.applicationContext;val scope=rememberCoroutineScope()
     var language by rememberSaveable{mutableStateOf(suggestedLanguage(context.resources.configuration.locales[0].language))}
     var languageOpen by remember{mutableStateOf(false)}
@@ -210,6 +214,32 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         require(kind !in listOf("fuel","charge")||q.isNotBlank())
         VehicleLog(id,v.id,kind,d.toString(),k,title.ifBlank{label},notes,q,kind=="fuel"&&full,parseMoneyMinor(cost,c),c,document.takeIf{it.isNotBlank()}).also{require(odometerConsistent(it,history))}
     }.getOrNull()
+    fun applyCandidate(text:String){
+        val cfg=android.content.res.Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(language))}
+        val localized=context.createConfigurationContext(cfg)
+        raw=text
+        odometerPhotoCandidate(raw,localized.getString(R.string.v_mileage).substringBefore(" (")).takeIf{it.isNotBlank()}?.let{km=it}
+    }
+    if(cameraOpen){
+        Dialog(onDismissRequest={cameraOpen=false},properties=DialogProperties(usePlatformDefaultWidth=false)){
+            Surface(Modifier.fillMaxSize().safeDrawingPadding()){
+                CapturePhoto(onCancel={cameraOpen=false},onCaptured={bytes->
+                    cameraOpen=false;ocrOpen=true;busy=true;failed=false
+                    scope.launch{
+                        try{
+                            val id=store.importBytes(bytes,"MyNest-"+UUID.randomUUID()+".jpg")
+                            document=id
+                            val doc=store.metadata(id)
+                            val image=store.preview(doc,maxSide=2400)
+                            try{applyCandidate(LocalOcr(context).recognize(image,language))}finally{image.recycle()}
+                        }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}
+                        finally{bytes.fill(0);busy=false}
+                    }
+                })
+            }
+        }
+        return
+    }
     if(languageOpen)ChoiceDialog(R.string.ocr_language,languages.map{it.tag to it.label},{languageOpen=false},{language=it;languageOpen=false})
     if(docOpen)ChoiceDialog(R.string.link_document,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},{docOpen=false},{document=it;docOpen=false})
     if(ocrOpen)AlertDialog(onDismissRequest={if(!busy)ocrOpen=false},title={Text(stringResource(R.string.recognize_text))},text={Column(Modifier.verticalScroll(rememberScrollState())){
@@ -226,14 +256,12 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         OutlinedButton(onClick={docOpen=true}){Text(docs.firstOrNull{it.id==document}?.title?:stringResource(R.string.link_document))}
         if(result==null)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)
         val doc=docs.firstOrNull{it.id==document}
-        if(doc!=null)TextButton(onClick={languageOpen=true}){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==language}.label)}
+        TextButton(onClick={languageOpen=true}){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==language}.label)}
+        OutlinedButton(onClick={cameraOpen=true},enabled=!busy){Text(stringResource(R.string.take_photo)+" · "+stringResource(R.string.v_mileage))}
         if(doc!=null)OutlinedButton(onClick={
             ocrOpen=true;busy=true;failed=false
             scope.launch{try{
-                raw=doc.recognizedText.ifBlank{val image=store.preview(doc,maxSide=2400);try{LocalOcr(context).recognize(image,language)}finally{image.recycle()}}
-                val cfg=android.content.res.Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(language))}
-                val localized=context.createConfigurationContext(cfg)
-                odometerHint(raw,localized.getString(R.string.v_mileage).substringBefore(" (")).takeIf{it.isNotBlank()}?.let{km=it}
+                applyCandidate(doc.recognizedText.ifBlank{val image=store.preview(doc,maxSide=2400);try{LocalOcr(context).recognize(image,language)}finally{image.recycle()}})
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}finally{busy=false}}
         },enabled=!busy){Text(stringResource(R.string.recognize_text))}
     }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!busy){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})

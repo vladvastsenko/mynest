@@ -68,6 +68,7 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
             }
         }
     }
+    suspend fun metadata(id:String):NestDocument = dao.document(id) ?: error("Document not found")
     suspend fun read(document: NestDocument): ByteArray = db.withTransaction {
         require(document.byteCount in 1..MAX_DOCUMENT_BYTES.toLong())
         val result = ByteArray(document.byteCount.toInt())

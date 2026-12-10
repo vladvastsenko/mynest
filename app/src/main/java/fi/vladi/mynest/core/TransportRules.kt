@@ -38,3 +38,10 @@ fun consumptionPer100(readings:List<FuelReading>):BigDecimal? {
     }
     return if(distance>0)total.multiply(BigDecimal(100)).divide(BigDecimal(distance),2,RoundingMode.HALF_UP)else null
 }
+
+/** A single number on a user-selected odometer photo is only a review candidate. */
+fun odometerPhotoCandidate(text:String,label:String):String =
+    odometerHint(text,label).ifBlank {
+        Regex("""^\s*([0-9]{1,8})\s*(?:km)?\s*$""",RegexOption.IGNORE_CASE)
+            .matchEntire(text)?.groupValues?.get(1).orEmpty()
+    }
