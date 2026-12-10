@@ -13,6 +13,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.ump.*
 import fi.vladi.mynest.BuildConfig
+import fi.vladi.mynest.core.shouldShowInterstitial
 
 internal class AdController(private val activity:Activity){
     var ready by mutableStateOf(false);private set
@@ -65,7 +66,7 @@ internal class AdController(private val activity:Activity){
         if(!allowed||!ready||!hasInternet(activity))return
         returns++
         val ad=interstitial
-        if(returns<20||SystemClock.elapsedRealtime()-lastShown<300_000||ad==null){preload();return}
+        if(!shouldShowInterstitial(returns,SystemClock.elapsedRealtime()-lastShown,ad!=null)||ad==null){preload();return}
         if(activity.isFinishing||activity.isDestroyed)return
         interstitial=null;returns=0;lastShown=SystemClock.elapsedRealtime()
         ad.fullScreenContentCallback=object:FullScreenContentCallback(){

@@ -18,3 +18,8 @@ fun accessMode(online:Boolean,premium:Boolean)=when {
     online->AccessMode.FREE_ONLINE
     else->AccessMode.FREE_OFFLINE
 }
+
+fun allowAdRequests(mode:AccessMode,checked:Boolean,error:Boolean,pending:Boolean,onboarded:Boolean):Boolean =
+    mode==AccessMode.FREE_ONLINE&&checked&&!error&&!pending&&onboarded
+fun shouldShowInterstitial(returns:Int,elapsedSinceLast:Long,available:Boolean):Boolean =
+    returns>=20&&elapsedSinceLast>=300_000&&available

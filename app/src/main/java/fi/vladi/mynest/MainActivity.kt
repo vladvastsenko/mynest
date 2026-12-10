@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
             DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
-            LaunchedEffect(access.mode,access.checked,s?.onboarded){ads.enable(s?.onboarded==true&&access.mode==AccessMode.FREE_ONLINE&&access.checked)}
+            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded){ads.enable(allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
             LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
             val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()

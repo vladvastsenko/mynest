@@ -15,4 +15,20 @@ class AccessRulesTest{
   assertFalse(leaseValid(l,10000+OFFLINE_LEASE_MS,5001,4))
   assertTrue(leaseValid(l,10001,10,4))
  }
+
+ @Test fun noAdsUntilVerifiedFreeAndOnboarded(){
+  assertTrue(allowAdRequests(AccessMode.FREE_ONLINE,true,false,false,true))
+  assertFalse(allowAdRequests(AccessMode.PREMIUM,true,false,false,true))
+  assertFalse(allowAdRequests(AccessMode.FREE_OFFLINE,true,false,false,true))
+  assertFalse(allowAdRequests(AccessMode.FREE_ONLINE,false,false,false,true))
+  assertFalse(allowAdRequests(AccessMode.FREE_ONLINE,true,true,false,true))
+  assertFalse(allowAdRequests(AccessMode.FREE_ONLINE,true,false,true,true))
+  assertFalse(allowAdRequests(AccessMode.FREE_ONLINE,true,false,false,false))
+ }
+ @Test fun interstitialFrequencyBounded(){
+  assertTrue(shouldShowInterstitial(20,300000,true))
+  assertFalse(shouldShowInterstitial(19,300000,true))
+  assertFalse(shouldShowInterstitial(20,299999,true))
+  assertFalse(shouldShowInterstitial(20,300000,false))
+ }
 }

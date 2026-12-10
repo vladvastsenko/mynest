@@ -38,7 +38,8 @@ android {
 }
 kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
 dependencies {
-    implementation("com.google.guava:listenablefuture:1.0")
+    // Use the full Guava artifact already required by the ads runtime, not a duplicate ListenableFuture JAR.
+    implementation("com.google.guava:guava:31.1-android")
     implementation("com.android.billingclient:billing:9.2.1")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
@@ -98,7 +99,3 @@ val verifyReleaseMonetization by tasks.registering {
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }
 
-// Ads may bring the empty Guava placeholder; CameraX requires the actual interface.
-configurations.configureEach {
-    resolutionStrategy.force("com.google.guava:listenablefuture:1.0")
-}
