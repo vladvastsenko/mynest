@@ -51,6 +51,7 @@ import fi.vladi.mynest.feature.transport.TransportScreen
 import fi.vladi.mynest.feature.stock.StockScreen
 import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
+import fi.vladi.mynest.feature.care.ExpenseOverview
 import fi.vladi.mynest.reminders.WarrantyNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -288,6 +289,8 @@ private sealed interface DatabaseUi {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
                 item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare) }
             }
+        } else if (route == "expenses") {
+            ExpenseOverview(ready.db,Modifier.padding(padding),openRecord)
         } else if (route == "care") {
             key(route,linkedRecord){CareScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "shopping") {
