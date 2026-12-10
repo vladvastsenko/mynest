@@ -7,7 +7,7 @@ gradle=(app/"build.gradle.kts").read_text()
 assert int(re.search(r"targetSdk\s*=\s*(\d+)",gradle)[1])>=36
 assert int(re.search(r"compileSdk\s*=\s*(\d+)",gradle)[1])>=36
 ns="{http://schemas.android.com/apk/res/android}"
-allowed={"android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","com.android.vending.BILLING","android.permission.ACCESS_ADSERVICES_AD_ID","android.permission.ACCESS_ADSERVICES_ATTRIBUTION","android.permission.ACCESS_ADSERVICES_TOPICS","android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE","android.permission.CAMERA","android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.WAKE_LOCK","android.permission.VIBRATE","fi.vladi.mynest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+allowed={"android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","com.android.vending.BILLING","android.permission.ACCESS_ADSERVICES_ATTRIBUTION","android.permission.ACCESS_ADSERVICES_TOPICS","android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE","android.permission.CAMERA","android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.WAKE_LOCK","android.permission.VIBRATE","fi.vladi.mynest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
 manifests=list((app/"build/intermediates").glob("merged_manifest*/debug/**/AndroidManifest.xml"))
 assert manifests
 for p in manifests:
@@ -20,7 +20,10 @@ for p in manifests:
         if component.tag in ("activity","activity-alias","receiver","service","provider") and component.get(ns+"exported")=="true":
             name=component.get(ns+"name")
             protected_profile=(component.tag=="receiver" and name=="androidx.profileinstaller.ProfileInstallReceiver" and component.get(ns+"permission")=="android.permission.DUMP")
-            assert name=="fi.vladi.mynest.MainActivity" or protected_profile,component.attrib
+            protected_work=(component.tag=="service" and name=="androidx.work.impl.background.systemjob.SystemJobService" and component.get(ns+"permission")=="android.permission.BIND_JOB_SERVICE") or (component.tag=="receiver" and name=="androidx.work.impl.diagnostics.DiagnosticsReceiver" and component.get(ns+"permission")=="android.permission.DUMP")
+            assert name=="fi.vladi.mynest.MainActivity" or protected_profile or protected_work,component.attrib
+    assert not any(e.get(ns+"foregroundServiceType") for e in application.findall("service"))
+    assert not any(e.get(ns+"name")=="androidx.work.impl.foreground.SystemForegroundService" for e in application.findall("service"))
 paths=(app/"build/play-runtime-artifacts.txt").read_text().splitlines()
 seen=[]
 for path in paths:
