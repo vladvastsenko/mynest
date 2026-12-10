@@ -89,7 +89,10 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
   val old=manual.firstOrNull{it.id==editManual}
   ManualEditor(old,defaultCurrency,categories,docs,links,busy,failed,{editManual=null},{e->work{db.finance().save(e);editManual=null;recordFilter=""}})
  }
- val selectedLabel=all.firstOrNull{it.key==editLabel}
+ val selectedLabel=all.firstOrNull{it.key==editLabel||it.sourceKeys.contains(editLabel)}?.let{entry->
+  val origin=entry.origins.firstOrNull{it.key==editLabel}
+  if(origin==null||entry.key==editLabel)entry else entry.copy(key=origin.key,title=origin.title,module=origin.module,recordId=origin.recordId,hidden=labels.firstOrNull{it.sourceKey==origin.key}?.excluded==true)
+ }
  if(selectedLabel!=null)LabelEditor(selectedLabel,labels,categories,receipts,docs,busy,failed,{editLabel=null},{l->work{db.finance().saveLabel(l);editLabel=null}},{key->work{db.finance().resetLabel(key);editLabel=null}})
  if(budgetEditor)BudgetEditor(oldBudget,month.ifBlank{YearMonth.now().toString()},currency.ifBlank{defaultCurrency},categories,busy,failed,{budgetEditor=false},{b->work{db.finance().saveBudget(b);budgetEditor=false}},{b->work{db.finance().deleteBudget(b.month,b.currency,b.category);budgetEditor=false}})
  if(deleteId!=null)AlertDialog(onDismissRequest={deleteId=null},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},
@@ -122,7 +125,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    }}
   }
   item{Text(stringResource(R.string.v_statistics)+" · "+graphCurrency,style=MaterialTheme.typography.titleLarge)
-   val chartEntries=filterExpenses(entries,filter.copy(month="",currency=graphCurrency))
+   val chartEntries=filterExpenses(entries,filter.copy(month="",currency=graphCurrency)).filter{recordFilter.isBlank()||it.key==recordFilter||recordFilter in it.sourceKeys}
    FinanceBars(monthlySeries(chartEntries,graphCurrency,runCatching{YearMonth.parse(month)}.getOrDefault(YearMonth.now())),graphCurrency)
    Text(stringResource(R.string.item_category),style=MaterialTheme.typography.titleMedium)
    FinanceBars(categorySeries(totals,graphCurrency).map{categoryName(it.first) to it.second},graphCurrency)
@@ -134,8 +137,13 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    if(e.hidden)Text(stringResource(R.string.f_excluded))
    if(e.notes.isNotBlank())Text(e.notes)
    if(e.documentId!=null)TextButton(onClick={onOpen("documents",e.documentId)}){Text(stringResource(R.string.open_document))}
-   if(e.recordId.isNotBlank()&&e.module.isNotBlank()&&e.module!="documents")TextButton(onClick={onOpen(e.module,e.recordId)}){Text(stringResource(R.string.open_record))}
+   e.origins.filter{it.recordId.isNotBlank()&&it.module.isNotBlank()&&it.module!="documents"}.distinctBy{it.module to it.recordId}.forEach{origin->
+    TextButton(onClick={onOpen(origin.module,origin.recordId)}){Text((if(origin.module=="calendar")stringResource(R.string.calendar)else categoryName(origin.module))+" · "+origin.title)}
+   }
    TextButton(onClick={editLabel=e.key},enabled=!busy){Text(stringResource(R.string.item_category)+" / "+stringResource(R.string.edit))}
+   e.origins.filter{it.key!=e.key&&it.key in e.sourceKeys&&labels.any{l->l.sourceKey==it.key}}.forEach{origin->
+    TextButton(onClick={editLabel=origin.key},enabled=!busy){Text(stringResource(R.string.edit)+" · "+origin.title)}
+   }
    e.sourceKeys.filter{it.startsWith("manual:")}.forEach{key->
     val id=key.removePrefix("manual:");val m=manual.firstOrNull{it.id==id}
     if(m!=null){Text(m.title);Row{TextButton(onClick={editManual=id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleteId=id},enabled=!busy){Text(stringResource(R.string.delete))}}}

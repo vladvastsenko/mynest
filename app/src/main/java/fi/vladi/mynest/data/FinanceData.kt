@@ -50,7 +50,7 @@ fun filterExpenses(entries:List<ExpenseEntry>,f:ExpenseFilter)=entries.filter{e-
  (f.month.isBlank()||e.date.startsWith(f.month+"-"))&&(f.currency.isBlank()||e.currency==f.currency)&&(f.category.isBlank()||e.category==f.category)&&
  (f.query.isBlank()||listOf(e.title,e.notes,e.date,e.currency).any{it.contains(f.query,true)})
 }
-fun expenseTotal(entries:List<ExpenseEntry>):BigInteger=entries.fold(BigInteger.ZERO){a,e->a+BigInteger.valueOf(e.minor)}
+fun expenseTotal(entries:List<ExpenseEntry>):BigInteger=entries.filterNot{it.hidden}.fold(BigInteger.ZERO){a,e->a+BigInteger.valueOf(e.minor)}
 fun budgetSpent(b:ExpenseBudget,entries:List<ExpenseEntry>)=expenseTotal(filterExpenses(entries,ExpenseFilter(b.month,b.currency,b.category)))
 fun monthlySeries(entries:List<ExpenseEntry>,currency:String,end:YearMonth):List<Pair<String,BigInteger>> =
  (5L downTo 0L).map{offset->val m=end.minusMonths(offset).toString();m to expenseTotal(filterExpenses(entries,ExpenseFilter(m,currency)))}
@@ -60,5 +60,5 @@ fun moneyText(minor:BigInteger,code:String):String=java.math.BigDecimal(minor,Cu
 fun NestDatabase.expenseEntriesFlow(includeHidden:Boolean=false):Flow<List<ExpenseEntry>> = combine(
  combine(receipts().all(),transport().logs(),care().logs()){a,b,c->Triple(a,b,c)},
  combine(inventory().assets(),inventory().assetLinks()){a,b->a to b},
- combine(finance().expenses(),finance().labels()){a,b->a to b},shopping().imports()
- ){s,a,m,stock->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second,includeHidden,stock)}
+ combine(finance().expenses(),finance().labels()){a,b->a to b},combine(shopping().imports(),stock().batches()){a,b->a to b}
+ ){s,a,m,stock->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second,includeHidden,stock.first,stock.second)}

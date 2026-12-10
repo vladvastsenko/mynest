@@ -231,13 +231,14 @@ private sealed interface DatabaseUi {
         if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
-    val goBack = { route = if (linkedRecord.isNotBlank()) "calendar" else if (route == "dashboard" || route == "language" || route == "privacy") "settings" else "home";linkedRecord="" }
+    var linkReturnRoute by rememberSaveable{mutableStateOf("calendar")}
+    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
     val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","calendar")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
-    val openRecord: (String,String) -> Unit = { module,id -> route=module;linkedRecord=id;query="" }
+    val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -289,14 +290,14 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,initialRecord=linkedRecord) }
             }
         } else if (route == "expenses") {
             key(route,linkedRecord){ExpenseOverview(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "care") {
             key(route,linkedRecord){CareScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "shopping") {
-            ShoppingScreen(ready.db,Modifier.padding(padding)){id->openRecord("supplies",id)}
+            key(route,linkedRecord){ShoppingScreen(ready.db,Modifier.padding(padding),linkedRecord){id->openRecord("supplies",id)}}
         } else if (route == "supplies") {
             key(route,linkedRecord){StockScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "transport") {

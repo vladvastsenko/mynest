@@ -16,6 +16,13 @@ import java.math.BigInteger
 internal suspend fun exportExpenses(context:Context,uri:Uri,entries:List<ExpenseEntry>,budgets:List<ExpenseBudget>,all:List<ExpenseEntry>,filter:ExpenseFilter)=withContext(Dispatchers.IO){
  val lines=mutableListOf("MyNest — "+context.getString(R.string.expenses),listOf(filter.month,filter.currency,filter.category.takeIf{it.isNotBlank()}?.let{categoryName(context,it)}.orEmpty(),filter.query).filter{it.isNotBlank()}.joinToString(" · "),context.getString(R.string.receipt_total))
  entries.groupBy{it.currency}.toSortedMap().forEach{(cur,rows)->lines.add(moneyText(expenseTotal(rows),cur))}
+ lines.add(context.getString(R.string.v_statistics))
+ entries.map{it.currency}.distinct().sorted().forEach{cur->
+  lines.add(cur+" — "+context.getString(R.string.item_category))
+  categorySeries(entries,cur).forEach{(cat,minor)->lines.add(categoryName(context,cat)+": "+moneyText(minor,cur))}
+  lines.add(cur+" — "+context.getString(R.string.f_month))
+  entries.filter{it.currency==cur}.groupBy{it.date.take(7).ifBlank{"—"}}.toSortedMap().forEach{(m,rows)->lines.add(m+": "+moneyText(expenseTotal(rows),cur))}
+ }
  lines.add(context.getString(R.string.f_budget))
  budgets.forEach{b->val spent=budgetSpent(b,all);val limit=BigInteger.valueOf(b.limitMinor);lines.add(b.month+" · "+categoryName(context,b.category)+" · "+moneyText(spent,b.currency)+" / "+moneyText(limit,b.currency))}
  lines.add(context.getString(R.string.v_history))

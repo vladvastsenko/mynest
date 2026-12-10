@@ -15,8 +15,9 @@ import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
 import java.util.UUID
 
-@Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,onStock:(String)->Unit){
+@Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onStock:(String)->Unit){
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
+ var recordFilter by rememberSaveable{mutableStateOf(initialRecord)}
  var listFilter by rememberSaveable{mutableStateOf<String?>(null)}
  var filterOpen by remember{mutableStateOf(false)}
  var editing by rememberSaveable{mutableStateOf<String?>(null)}
@@ -64,7 +65,8 @@ import java.util.UUID
     DropdownMenuItem(text={Text(stringResource(R.string.all_modules))},onClick={listFilter=null;filterOpen=false})
     (listOf("")+items.map{it.listName}).distinct().sorted().forEach{name->DropdownMenuItem(text={Text(name.ifBlank{stringResource(R.string.shopping)})},onClick={listFilter=name;filterOpen=false})}
   }}}
-  items(items.filter{listFilter==null||it.listName==listFilter},key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
+  if(recordFilter.isNotBlank())item{TextButton(onClick={recordFilter=""}){Text(stringResource(R.string.f_all))}}
+  items(items.filter{(listFilter==null||it.listName==listFilter)&&(recordFilter.isBlank()||it.id==recordFilter)},key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(entry.listName);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
    Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
    if(entry.productId!=null&&!entry.done)OutlinedButton(onClick={receiving=entry.id},enabled=!busy){Text(stringResource(R.string.s_receive))}

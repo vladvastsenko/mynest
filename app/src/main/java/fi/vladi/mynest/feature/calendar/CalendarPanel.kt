@@ -36,7 +36,7 @@ private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color
 @Composable
 fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
     onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
-    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList(),carePlans:List<CarePlan> = emptyList(),expenses:List<ExpenseEntry> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList()) {
+    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList(),carePlans:List<CarePlan> = emptyList(),expenses:List<ExpenseEntry> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList(),initialRecord:String="") {
     val locale=LocalConfiguration.current.locales[0]
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -47,6 +47,8 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     var filterOpen by rememberSaveable { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var openedRecord by rememberSaveable{mutableStateOf("")}
+    LaunchedEffect(initialRecord,entries){if(initialRecord.isNotBlank()&&openedRecord!=initialRecord){entries.firstOrNull{it.id==initialRecord}?.let{e->dayText=e.date.toString();monthText=YearMonth.from(e.date).toString();editorId=e.id;openedRecord=initialRecord}}}
     val editing=entries.firstOrNull{it.id==editorId}
     val shown=entries.filter{filter.isBlank()||it.module==filter}
     val dates=remember(shown,month){shown.flatMap{e->occurrences(e,month.atDay(1),month.atEndOfMonth()).map{it to e}}.groupBy({it.first},{it.second})}

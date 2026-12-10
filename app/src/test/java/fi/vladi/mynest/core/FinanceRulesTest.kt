@@ -30,4 +30,23 @@ class FinanceRulesTest{
   val a=ExpenseEntry("a","2026-12-10","EUR",Long.MAX_VALUE,"Cost")
   assertEquals(BigInteger.valueOf(Long.MAX_VALUE).multiply(BigInteger.TWO),expenseTotal(listOf(a,a.copy(key="b"))))
  }
+
+ @Test fun receiptWithoutRepeatedCostRetainsLinkedOrigins(){
+  val r=Receipt("d","Store","2026-12-10","EUR",100)
+  val v=VehicleLog(id="v",vehicleId="car",kind="repair",date="2026-12-10",km=null,title="Repair",documentId="d")
+  val rows=expenseEntries(listOf(r),listOf(v),emptyList())
+  assertEquals(1,rows.size)
+  assertEquals(100L,rows.single().minor)
+  assertTrue(rows.single().origins.any{it.module=="transport"&&it.recordId=="car"})
+ }
+ @Test fun removingExplicitAssociationRestoresIndependentSource(){
+  val r=Receipt("d","Store","2026-12-10","EUR",100)
+  val m=ManualExpense(id="m",title="Cost",date="2026-12-10",currency="EUR",minor=100)
+  assertEquals(1,expenseEntries(listOf(r),emptyList(),emptyList(),manual=listOf(m),labels=listOf(ExpenseLabel("manual:m",receiptId="d"))).size)
+  assertEquals(2,expenseEntries(listOf(r),emptyList(),emptyList(),manual=listOf(m)).size)
+ }
+ @Test fun excludedEntriesNeverInflateBudget(){
+  val e=ExpenseEntry("a","2026-12-10","EUR",100,"Cost",hidden=true)
+  assertEquals(BigInteger.ZERO,budgetSpent(ExpenseBudget("2026-12","EUR","",100),listOf(e)))
+ }
 }
