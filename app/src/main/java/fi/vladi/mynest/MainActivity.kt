@@ -57,6 +57,7 @@ import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
 import fi.vladi.mynest.feature.care.ExpenseOverview
 import fi.vladi.mynest.feature.finance.IncomeScreen
+import fi.vladi.mynest.feature.inventory.OcrModelSettings
 import fi.vladi.mynest.feature.branding.LanguagePicker
 import fi.vladi.mynest.feature.branding.WelcomeArtwork
 import fi.vladi.mynest.feature.security.*
@@ -397,6 +398,7 @@ private sealed interface DatabaseUi {
                     if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
                 }) { Text(stringResource(R.string.notification_settings)) } }
+                item { OcrModelSettings() }
                 item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
                 item { OutlinedButton(onClick=onPlan){Text("MyNest Premium")} }
                 if(ads.privacyRequired&&access.mode==AccessMode.FREE_ONLINE)item{TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}}
@@ -408,7 +410,7 @@ private sealed interface DatabaseUi {
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }
-                item { Text(stringResource(R.string.privacy_household)); Text(stringResource(R.string.privacy_ads)) }
+                item { Text(stringResource(R.string.privacy_household)); Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.ocr_model_notice)) }
                 item { Text(stringResource(R.string.privacy_permissions)) }
                 item { Text(stringResource(R.string.privacy_delete)) }
                 item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }

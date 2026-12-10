@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Preuzmi jezik OCR-a</string>
+    <string name="ocr_model_notice">Preuzmite jednom s GitHuba putem interneta. Zatim prepoznavanje radi izvan mreže. Dokumenti se ne šalju.</string>
+    <string name="ocr_model_ready">Dostupno izvan mreže</string>
+</resources>

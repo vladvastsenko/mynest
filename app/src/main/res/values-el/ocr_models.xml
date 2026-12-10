@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Λήψη γλώσσας OCR</string>
+    <string name="ocr_model_notice">Λήψη μία φορά από το GitHub μέσω διαδικτύου. Έπειτα η αναγνώριση λειτουργεί εκτός σύνδεσης. Δεν αποστέλλονται έγγραφα.</string>
+    <string name="ocr_model_ready">Διαθέσιμο εκτός σύνδεσης</string>
+</resources>

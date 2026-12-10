@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Descarcă limba OCR</string>
+    <string name="ocr_model_notice">Descarcă o dată de pe GitHub prin internet. Recunoașterea funcționează apoi offline. Documentele nu sunt trimise.</string>
+    <string name="ocr_model_ready">Disponibil offline</string>
+</resources>

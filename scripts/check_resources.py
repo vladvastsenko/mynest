@@ -26,7 +26,7 @@ code = "\n".join(p.read_text(encoding="utf-8") for p in Path("app/src/main/java"
 assert set(re.findall(r"(?<!android\.)R\.string\.(\w+)",code)) <= set(base)
 # A narrow source guard: network SDK imports belong only to the monetization package.
 for path in Path("app/src/main/java").rglob("*.kt"):
-    if "monetization" in path.parts:
+    if "monetization" in path.parts or path.as_posix().endswith("/core/OcrModelStore.kt"):
         continue
     source = path.read_text(encoding="utf-8")
     assert not re.search(r"^\s*import\s+(?:com\.google\.android\.gms\.ads|com\.google\.android\.ump|com\.android\.billingclient|okhttp3|retrofit2|java\.net\.(?:URL|HttpURLConnection|Socket)|android\.webkit\.WebView)\b", source, re.M), path

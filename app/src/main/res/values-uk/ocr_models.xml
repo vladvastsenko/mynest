@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Завантажити мову OCR</string>
+    <string name="ocr_model_notice">Одноразове завантаження з GitHub через інтернет. Потім розпізнавання працює офлайн. Документи не надсилаються.</string>
+    <string name="ocr_model_ready">Доступно офлайн</string>
+</resources>

@@ -56,3 +56,6 @@ Screen-off also triggers the app lock; one MainActivity task receives share and 
 
 ## Income (Room v12)
 A separate encrypted income ledger with dated actual receipts, category, notes and currency, editing/deletion, monthly filtering and per-currency income/expense balance. Dashboard replaces calendar tile with Income; the home calendar and existing calendar links remain. Manual calendar events can link to income records. Portable backup schema 12 includes income; schema 11 backups remain readable and restore with an empty income ledger. Device and migration validation required.
+
+## Size optimization (0.7.1)
+Four pinned OCR models (EN/FI/RU/ET) bundled; other 21 use an explicit user download from raw.githubusercontent.com at the existing pinned revision. The app verifies expected SHA-256 and exact bounded length before atomic installation. Recognition never uses the network, and documents are not transmitted. Models can be downloaded from settings before offline use; previous verified cached models remain usable. All UI languages retained. R8/resource shrink enabled for release and opt-in debug; JNI entry points retained. Device validation remains required.

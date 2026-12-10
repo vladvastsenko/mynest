@@ -1,4 +1,4 @@
-name: MyNest debug APK
+name: MyNest optimized debug APK
 on:
   workflow_dispatch:
   push:
@@ -26,19 +26,21 @@ jobs:
         run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and assemble debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_OPTIMIZED_DEBUG=true -PMYNEST_TEST_ABI=arm64-v8a --no-daemon --stacktrace
       - name: Verify APK signature and alignment
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
           mkdir -p dist
-          cp "$apk" dist/MyNest-0.7.0-debug.apk
+          cp "$apk" dist/MyNest-0.7.1-arm64-debug.apk
           cd dist
-          sha256sum MyNest-0.7.0-debug.apk > SHA256SUMS.txt
+          sha256sum MyNest-0.7.1-arm64-debug.apk > SHA256SUMS.txt
+      - name: Measure APK contents
+        run: python3 scripts/apk_size.py dist/MyNest-0.7.1-arm64-debug.apk | tee dist/size-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.0-debug
+          name: MyNest-0.7.1-arm64-debug
           path: dist/
           if-no-files-found: error
           retention-days: 30

@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">OCR-nyelv letöltése</string>
+    <string name="ocr_model_notice">Töltse le egyszer a GitHubról interneten keresztül. Ezután a felismerés offline működik. Dokumentumokat nem küldünk.</string>
+    <string name="ocr_model_ready">Offline elérhető</string>
+</resources>

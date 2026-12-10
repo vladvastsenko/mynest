@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Lejupielādēt OCR valodu</string>
+    <string name="ocr_model_notice">Vienreiz lejupielādējiet no GitHub internetā. Pēc tam atpazīšana darbojas bezsaistē. Dokumenti netiek sūtīti.</string>
+    <string name="ocr_model_ready">Pieejams bezsaistē</string>
+</resources>

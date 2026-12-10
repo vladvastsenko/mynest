@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Last ned OCR-språk</string>
+    <string name="ocr_model_notice">Last ned én gang fra GitHub via internett. Deretter fungerer gjenkjenning uten nett. Ingen dokumenter sendes.</string>
+    <string name="ocr_model_ready">Tilgjengelig uten nett</string>
+</resources>

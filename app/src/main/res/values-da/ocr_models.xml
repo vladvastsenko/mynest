@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Download OCR-sprog</string>
+    <string name="ocr_model_notice">Download én gang fra GitHub via internet. Derefter virker genkendelse offline. Ingen dokumenter sendes.</string>
+    <string name="ocr_model_ready">Tilgængelig offline</string>
+</resources>

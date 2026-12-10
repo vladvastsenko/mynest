@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Prenesi jezik OCR</string>
+    <string name="ocr_model_notice">Enkrat prenesite z GitHuba prek interneta. Nato prepoznavanje deluje brez povezave. Dokumenti se ne pošiljajo.</string>
+    <string name="ocr_model_ready">Na voljo brez povezave</string>
+</resources>

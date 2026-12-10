@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Descargar idioma OCR</string>
+    <string name="ocr_model_notice">Descarga una vez desde GitHub por Internet. Después funciona sin conexión. No se envían documentos.</string>
+    <string name="ocr_model_ready">Disponible sin conexión</string>
+</resources>

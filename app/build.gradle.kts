@@ -10,6 +10,8 @@ val admobAppId = providers.gradleProperty("MYNEST_ADMOB_APP_ID").orElse("ca-app-
 val admobBanner = providers.gradleProperty("MYNEST_ADMOB_BANNER_ID").orElse("ca-app-pub-3940256099942544/6300978111")
 val admobInterstitial = providers.gradleProperty("MYNEST_ADMOB_INTERSTITIAL_ID").orElse("ca-app-pub-3940256099942544/1033173712")
 val playKey = providers.gradleProperty("MYNEST_PLAY_LICENSE_KEY").orElse("")
+val optimizedDebug = providers.gradleProperty("MYNEST_OPTIMIZED_DEBUG").orElse("false").map { it.toBoolean() }
+val debugAbi = providers.gradleProperty("MYNEST_TEST_ABI")
 android {
     namespace = "fi.vladi.mynest"
     compileSdk = 36
@@ -17,8 +19,8 @@ android {
         applicationId = "fi.vladi.mynest"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.7.1"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
@@ -26,11 +28,22 @@ android {
         buildConfigField("String", "PREMIUM_PRODUCT_ID", "\"mynest_premium\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    defaultConfig {
+        debugAbi.orNull?.let { abi -> require(abi in setOf("arm64-v8a","armeabi-v7a","x86_64","x86")); ndk.abiFilters.add(abi) }
+    }
     buildTypes {
         getByName("debug") {
+            isMinifyEnabled = optimizedDebug.get()
+            isShrinkResources = optimizedDebug.get()
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     buildFeatures { compose = true; buildConfig = true }

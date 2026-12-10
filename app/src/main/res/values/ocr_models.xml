@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Download OCR language</string>
+    <string name="ocr_model_notice">Download once from GitHub over the internet; recognition works offline afterward. No documents are sent.</string>
+    <string name="ocr_model_ready">Available offline</string>
+</resources>

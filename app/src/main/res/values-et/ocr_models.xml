@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Laadi alla OCR-i keel</string>
+    <string name="ocr_model_notice">Laadi üks kord GitHubist interneti kaudu. Seejärel töötab tuvastus võrguühenduseta. Dokumente ei saadeta.</string>
+    <string name="ocr_model_ready">Saadaval võrguühenduseta</string>
+</resources>

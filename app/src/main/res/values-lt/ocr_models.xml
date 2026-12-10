@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Atsisiųsti OCR kalbą</string>
+    <string name="ocr_model_notice">Atsisiųskite vieną kartą iš GitHub internetu. Vėliau atpažinimas veikia neprisijungus. Dokumentai nesiunčiami.</string>
+    <string name="ocr_model_ready">Pasiekiama neprisijungus</string>
+</resources>

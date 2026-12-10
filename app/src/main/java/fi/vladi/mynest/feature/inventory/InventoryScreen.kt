@@ -279,6 +279,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var ocrLanguage by rememberSaveable { mutableStateOf(defaultLanguage) }
     var chooseOcr by rememberSaveable { mutableStateOf(false) }
     var ocrBusy by remember { mutableStateOf(false) }
+    val modelStore=remember(context){OcrModelStore(context)}
+    var modelReady by remember(ocrLanguage){mutableStateOf(false)}
+    var downloading by remember{mutableStateOf(false)}
+    LaunchedEffect(ocrLanguage){modelReady=withContext(Dispatchers.IO){modelStore.available(ocrLanguage)}}
     var ocrFailed by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var confirm by rememberSaveable{mutableStateOf(false)}
@@ -339,8 +343,21 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         item { Field(tags,{tags=it},R.string.tags) }
         item { Field(expires,{expires=it},R.string.expiry_date);Text("YYYY-MM-DD") }
         item {
-            OutlinedButton(onClick={chooseOcr=true},enabled=!ocrBusy){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==ocrLanguage}.label)}
-            Button(enabled=!busy&&!ocrBusy&&(pageCount?:0)>0,onClick={
+            OutlinedButton(onClick={chooseOcr=true},enabled=!ocrBusy&&!downloading){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==ocrLanguage}.label)}
+            if(!modelReady){
+                Text(stringResource(R.string.ocr_model_notice),style=MaterialTheme.typography.bodySmall)
+                OutlinedButton(enabled=!downloading&&!ocrBusy,onClick={
+                    downloading=true;ocrFailed=false
+                    scope.launch{
+                        try{modelStore.download(ocrLanguage);modelReady=true}
+                        catch(e:CancellationException){throw e}
+                        catch(_:Exception){ocrFailed=true}
+                        finally{downloading=false}
+                    }
+                }){Text(stringResource(R.string.ocr_model_download))}
+            }
+            if(downloading)LinearProgressIndicator(Modifier.fillMaxWidth())
+            Button(enabled=modelReady&&!downloading&&!busy&&!ocrBusy&&(pageCount?:0)>0,onClick={
                 ocrBusy=true;ocrFailed=false
                 scope.launch {
                     try {
@@ -356,7 +373,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                     finally{ocrBusy=false}
                 }
             }){Text(stringResource(R.string.recognize_text))}
-            OutlinedButton(onClick={correctionOpen=true},enabled=!busy&&!ocrBusy&&(pageCount?:0)>0){Text(stringResource(R.string.correct_scan))}
+            OutlinedButton(onClick={correctionOpen=true},enabled=modelReady&&!downloading&&!busy&&!ocrBusy&&(pageCount?:0)>0){Text(stringResource(R.string.correct_scan))}
             if(ocrBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(ocrFailed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
         }

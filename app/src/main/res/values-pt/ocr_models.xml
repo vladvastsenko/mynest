@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Descarregar idioma OCR</string>
+    <string name="ocr_model_notice">Descarregue uma vez do GitHub pela Internet. Depois o reconhecimento funciona offline. Nenhum documento é enviado.</string>
+    <string name="ocr_model_ready">Disponível offline</string>
+</resources>

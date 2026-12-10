@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Загрузить язык OCR</string>
+    <string name="ocr_model_notice">Однократная загрузка с GitHub через интернет. Затем распознавание работает без интернета. Документы не отправляются.</string>
+    <string name="ocr_model_ready">Доступно без интернета</string>
+</resources>

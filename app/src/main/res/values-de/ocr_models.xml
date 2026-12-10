@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">OCR-Sprache herunterladen</string>
+    <string name="ocr_model_notice">Einmal über das Internet von GitHub herunterladen. Danach funktioniert die Erkennung offline. Keine Dokumente werden gesendet.</string>
+    <string name="ocr_model_ready">Offline verfügbar</string>
+</resources>

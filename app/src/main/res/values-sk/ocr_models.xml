@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Stiahnuť jazyk OCR</string>
+    <string name="ocr_model_notice">Stiahnite raz z GitHubu cez internet. Rozpoznávanie potom funguje offline. Dokumenty sa neodosielajú.</string>
+    <string name="ocr_model_ready">Dostupné offline</string>
+</resources>

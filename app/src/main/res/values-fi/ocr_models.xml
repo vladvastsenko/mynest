@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Lataa tekstintunnistuksen kieli</string>
+    <string name="ocr_model_notice">Lataa kerran GitHubista internetin kautta. Tunnistus toimii sen jälkeen offline-tilassa. Asiakirjoja ei lähetetä.</string>
+    <string name="ocr_model_ready">Käytettävissä offline-tilassa</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="ocr_model_download">Ladda ner OCR-språk</string>
+    <string name="ocr_model_notice">Ladda ner en gång från GitHub via internet. Därefter fungerar igenkänning offline. Inga dokument skickas.</string>
+    <string name="ocr_model_ready">Tillgängligt offline</string>
+</resources>
