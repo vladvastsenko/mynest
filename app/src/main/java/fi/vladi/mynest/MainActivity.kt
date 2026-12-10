@@ -53,8 +53,12 @@ import java.util.Locale
 import java.util.Currency
 
 class MainActivity : AppCompatActivity() {
+    private var calendarLaunch by mutableIntStateOf(0)
+    private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
+    override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        consumeCalendarIntent(intent)
         val prefs = SettingsRepository(applicationContext)
         setContent {
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
@@ -67,7 +71,7 @@ class MainActivity : AppCompatActivity() {
                     else if(!s.onboarded) LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { tag ->
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
-                    else NestHome(s, prefs, ::changeLanguage)
+                    else NestHome(s, prefs, ::changeLanguage, calendarLaunch)
                 }
             }
         }
@@ -109,7 +113,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -143,6 +147,7 @@ private sealed interface DatabaseUi {
     val calendarEntries by remember(ready.db){ready.db.calendarEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
     val allDocuments by remember(inventory){inventory.documents()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
     var calendarError by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(calendarEntries) {
         runCatching { WarrantyNotifications.schedule(context) }
@@ -153,6 +158,10 @@ private sealed interface DatabaseUi {
         if (granted) WarrantyNotifications.schedule(context)
     }
     val scope = rememberCoroutineScope()
+    val openNotifications:()->Unit = {
+        if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
+    }
     val goBack = { route = if (linkedRecord.isNotBlank()) "calendar" else if (route == "dashboard" || route == "language") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
@@ -160,7 +169,7 @@ private sealed interface DatabaseUi {
     val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
     val openRoute: (String) -> Unit = { route = it; query = ""; linkedRecord="" }
     val openRecord: (String,String) -> Unit = { module,id -> route=module;linkedRecord=id;query="" }
-    val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
+    val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (wide) NavigationRail {
@@ -191,7 +200,7 @@ private sealed interface DatabaseUi {
                         Text(stringResource(R.string.tagline))
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
@@ -209,7 +218,7 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications) }
             }
         } else if (route in setOf("assets", "documents", "scan")) {
             key(route,linkedRecord) { InventoryScreen(ready.db, route, settings.currency.ifBlank { "EUR" }, Modifier.padding(padding),linkedRecord) }

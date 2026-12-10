@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +36,7 @@ private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color
 @Composable
 fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
     onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
-    compact:Boolean=false,modifier:Modifier=Modifier) {
+    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={}) {
     val locale=LocalConfiguration.current.locales[0]
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -61,6 +62,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(stringResource(R.string.calendar),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
                 TextButton(onClick={dayText=today.toString();monthText=YearMonth.from(today).toString()}){Text(stringResource(R.string.event_today))}
+                IconButton(onClick=onNotifications){Icon(Icons.Outlined.Notifications,stringResource(R.string.notification_settings))}
                 IconButton(onClick={adding=true}){Icon(Icons.Outlined.Add,stringResource(R.string.add_event))}
             }
             if(events.isNotEmpty()||!compact) {
@@ -78,9 +80,9 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 }
             }
             Row(verticalAlignment=Alignment.CenterVertically) {
-                IconButton(onClick={val m=month.minusMonths(1);monthText=m.toString();dayText=m.atDay(1).toString()}){Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft,stringResource(R.string.previous_month))}
+                IconButton(onClick={val m=month.minusMonths(1);monthText=m.toString();dayText=m.atDay(1).toString()}){Icon(Icons.Outlined.KeyboardArrowLeft,stringResource(R.string.previous_month))}
                 Text(month.atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy",locale)),modifier=Modifier.weight(1f),textAlign=TextAlign.Center,style=MaterialTheme.typography.titleMedium)
-                IconButton(onClick={val m=month.plusMonths(1);monthText=m.toString();dayText=m.atDay(1).toString()}){Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight,stringResource(R.string.next_month))}
+                IconButton(onClick={val m=month.plusMonths(1);monthText=m.toString();dayText=m.atDay(1).toString()}){Icon(Icons.Outlined.KeyboardArrowRight,stringResource(R.string.next_month))}
             }
             Row {
                 val first=WeekFields.of(locale).firstDayOfWeek
@@ -113,9 +115,14 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,
     onDismiss:()->Unit,onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit){
     val automatic=entry?.automatic==true
+    val locale=LocalConfiguration.current.locales[0]
+    val id=rememberSaveable(entry?.id){entry?.id?:UUID.randomUUID().toString()}
+    var dateOpen by rememberSaveable{mutableStateOf(false)}
+    var timeOpen by rememberSaveable{mutableStateOf(false)}
     var title by rememberSaveable(entry?.id){mutableStateOf(entry?.title.orEmpty())}
     var date by rememberSaveable(entry?.id){mutableStateOf((entry?.date?:day).toString())}
     var time by rememberSaveable(entry?.id){mutableStateOf(entry?.time?.format(DateTimeFormatter.ofPattern("HH:mm"))?:"09:00")}
@@ -129,14 +136,32 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val records=when(module){"assets"->assets.map{it.id to it.title};"documents"->documents.map{it.id to it.title};else->emptyList()}
     val candidate=runCatching {
         require(title.isNotBlank())
-        NestEvent(entry?.id?:UUID.randomUUID().toString(),title.trim(),LocalDate.parse(date).toString(),LocalTime.parse(time).format(DateTimeFormatter.ofPattern("HH:mm")),module,record,repeatMode,reminderOffsets(offsets).joinToString(","),notes)
+        val parsedTime=LocalTime.parse(time).format(DateTimeFormatter.ofPattern("HH:mm"))
+        val reminders=reminderOffsets(offsets).joinToString(",")
+        if(automatic) NestEvent(id=id,time=parsedTime,reminders=reminders)
+        else NestEvent(id,title.trim(),LocalDate.parse(date).toString(),parsedTime,module,record,repeatMode,reminders,notes)
     }.getOrNull()
+    if(dateOpen){
+        val initial=LocalDate.parse(date).coerceIn(LocalDate.of(1900,1,1),LocalDate.of(2200,12,31))
+        val picker=rememberDatePickerState(initialSelectedDateMillis=initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),yearRange=1900..2200)
+        DatePickerDialog(onDismissRequest={dateOpen=false},confirmButton={TextButton(onClick={
+            picker.selectedDateMillis?.let{date=Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()}
+            dateOpen=false
+        },enabled=picker.selectedDateMillis!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={dateOpen=false}){Text(stringResource(R.string.back))}}){DatePicker(state=picker)}
+    }
+    if(timeOpen){
+        val initial=LocalTime.parse(time)
+        val picker=rememberTimePickerState(initialHour=initial.hour,initialMinute=initial.minute,is24Hour=true)
+        AlertDialog(onDismissRequest={timeOpen=false},title={Text(stringResource(R.string.event_time))},text={TimeInput(state=picker)},confirmButton={TextButton(onClick={
+            time=LocalTime.of(picker.hour,picker.minute).format(DateTimeFormatter.ofPattern("HH:mm"));timeOpen=false
+        }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={timeOpen=false}){Text(stringResource(R.string.back))}})
+    }
     if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={entry?.let{onDelete(it.id)}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={confirm=false}){Text(stringResource(R.string.back))}})
     AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(if(entry==null)R.string.add_event else R.string.edit))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedTextField(title,{title=it},enabled=!automatic,label={Text(stringResource(R.string.item_title))})
-            OutlinedTextField(date,{date=it},enabled=!automatic,label={Text(stringResource(R.string.event_date)+" (YYYY-MM-DD)")})
-            OutlinedTextField(time,{time=it},label={Text(stringResource(R.string.event_time)+" (HH:MM)")})
+            OutlinedButton(onClick={dateOpen=true},enabled=!automatic,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.event_date)+": "+LocalDate.parse(date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)))}
+            OutlinedButton(onClick={timeOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.event_time)+": "+time)}
             Box {
                 OutlinedButton(onClick={menu="module"},enabled=!automatic){Text(stringResource(moduleLabels.getValue(module)))}
                 DropdownMenu(expanded=menu=="module",onDismissRequest={menu=""}){calendarModules.forEach{m->DropdownMenuItem(text={Text(stringResource(moduleLabels.getValue(m)))},onClick={module=m;record="";menu=""})}}
@@ -153,14 +178,14 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 DropdownMenu(expanded=menu=="repeat",onDismissRequest={menu=""}){calendarRepeats.forEach{rep->DropdownMenuItem(text={Text(stringResource(repeatLabels.getValue(rep)))},onClick={repeatMode=rep;menu=""})}}
             }
             OutlinedTextField(offsets,{offsets=it},label={Text(stringResource(R.string.reminder_minutes))},supportingText={Text(stringResource(R.string.reminder_hint))})
-            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 listOf(0 to R.string.event_at_time,60 to R.string.event_one_hour,1440 to R.string.event_one_day).forEach{(value,label)->
                     val active=runCatching{reminderOffsets(offsets)}.getOrDefault(emptyList())
                     FilterChip(selected=value in active,onClick={offsets=(if(value in active)active-value else active+value).joinToString(",")},label={Text(stringResource(label),style=MaterialTheme.typography.labelSmall)})
                 }
             }
             if(!automatic)OutlinedTextField(notes,{notes=it},label={Text(stringResource(R.string.notes))})
-            if(entry!=null&&record.isNotBlank()&&module in listOf("assets","documents"))TextButton(onClick={onOpen(module,record)}){Text(stringResource(R.string.open_record))}
+            if(entry!=null&&record.isNotBlank()&&records.any{it.first==record})TextButton(onClick={onOpen(module,record)}){Text(stringResource(R.string.open_record))}
             if(entry!=null&&!automatic)TextButton(onClick={confirm=true}){Text(stringResource(R.string.delete))}
             if(automatic)Text(stringResource(R.string.source_event_hint),style=MaterialTheme.typography.bodySmall)
         }
