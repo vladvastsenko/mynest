@@ -7,7 +7,7 @@ gradle=(app/"build.gradle.kts").read_text()
 assert int(re.search(r"targetSdk\s*=\s*(\d+)",gradle)[1])>=36
 assert int(re.search(r"compileSdk\s*=\s*(\d+)",gradle)[1])>=36
 ns="{http://schemas.android.com/apk/res/android}"
-allowed={"android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","com.android.vending.BILLING","android.permission.ACCESS_ADSERVICES_ATTRIBUTION","android.permission.ACCESS_ADSERVICES_TOPICS","android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE","android.permission.CAMERA","android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.WAKE_LOCK","android.permission.VIBRATE","fi.vladi.mynest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+allowed={"android.permission.USE_BIOMETRIC","android.permission.USE_FINGERPRINT","android.permission.INTERNET","android.permission.ACCESS_NETWORK_STATE","com.android.vending.BILLING","android.permission.ACCESS_ADSERVICES_ATTRIBUTION","android.permission.ACCESS_ADSERVICES_TOPICS","android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE","android.permission.CAMERA","android.permission.POST_NOTIFICATIONS","android.permission.RECEIVE_BOOT_COMPLETED","android.permission.WAKE_LOCK","android.permission.VIBRATE","fi.vladi.mynest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
 manifests=list((app/"build/intermediates").glob("merged_manifest*/debug/**/AndroidManifest.xml"))
 assert manifests
 for p in manifests:
