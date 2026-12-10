@@ -10,6 +10,7 @@ data class ReceiptBundle(@Embedded val receipt:Receipt,@Relation(parentColumn="d
 @Dao interface ReceiptDao {
     @Query("SELECT * FROM receipts") fun all():Flow<List<Receipt>>
     @Transaction @Query("SELECT * FROM receipts WHERE documentId=:id") fun observe(id:String):Flow<ReceiptBundle?>
+    @Transaction @Query("SELECT * FROM receipts WHERE documentId=:id") suspend fun get(id:String):ReceiptBundle?
     @Upsert suspend fun upsert(receipt:Receipt)
     @Query("DELETE FROM receipt_lines WHERE documentId=:id") suspend fun clearLines(id:String)
     @Insert suspend fun insertLines(lines:List<ReceiptLine>)

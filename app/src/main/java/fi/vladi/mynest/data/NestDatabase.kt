@@ -15,7 +15,7 @@ interface HouseholdDao {
     @Query("SELECT * FROM households WHERE id = 'default'") fun observe(): Flow<Household?>
     @Upsert suspend fun save(value: Household)
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class], version = 6, exportSchema = true)
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class], version = 7, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
@@ -23,6 +23,7 @@ abstract class NestDatabase : RoomDatabase() {
     abstract fun receipts(): ReceiptDao
     abstract fun transport(): TransportDao
     abstract fun stock(): StockDao
+    abstract fun shopping(): ShoppingDao
     companion object {
         @Volatile private var instance: NestDatabase? = null
         fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
@@ -31,7 +32,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -93,5 +94,14 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_batches_productId ON stock_batches(productId)")
         db.execSQL("CREATE TABLE IF NOT EXISTS stock_movements (id TEXT NOT NULL PRIMARY KEY, productId TEXT NOT NULL, batchId TEXT NOT NULL, date TEXT NOT NULL, delta TEXT NOT NULL, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_productId ON stock_movements(productId)")
+    }
+}
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS shopping_items (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, quantity TEXT NOT NULL, unit TEXT NOT NULL, productId TEXT, done INTEGER NOT NULL, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_shopping_items_productId ON shopping_items(productId)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_receipt_imports (lineKey TEXT NOT NULL PRIMARY KEY, documentId TEXT NOT NULL, position INTEGER NOT NULL, batchId TEXT NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_receipt_imports_documentId ON stock_receipt_imports(documentId)")
     }
 }

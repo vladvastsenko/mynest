@@ -1,0 +1,49 @@
+package fi.vladi.mynest.data
+import androidx.room.*
+import fi.vladi.mynest.core.*
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.util.UUID
+import java.math.BigDecimal
+
+@Entity(tableName="shopping_items",indices=[Index(value=["productId"],unique=true)],foreignKeys=[ForeignKey(entity=StockProduct::class,parentColumns=["id"],childColumns=["productId"],onDelete=ForeignKey.SET_NULL)])
+data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),val title:String,val quantity:String="",val unit:String="",val productId:String?=null,val done:Boolean=false)
+@Entity(tableName="stock_receipt_imports",indices=[Index("documentId")])
+data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String)
+@Dao interface ShoppingDao{
+ @Query("SELECT * FROM shopping_items ORDER BY done,title COLLATE NOCASE") fun items():Flow<List<ShoppingItem>>
+ @Query("SELECT * FROM shopping_items WHERE productId=:id") suspend fun linked(id:String):ShoppingItem?
+ @Query("SELECT * FROM stock_receipt_imports") fun imports():Flow<List<StockReceiptImport>>
+ @Query("SELECT * FROM stock_receipt_imports WHERE documentId=:id") suspend fun imported(id:String):List<StockReceiptImport>
+ @Upsert suspend fun save(item:ShoppingItem)
+ @Query("DELETE FROM shopping_items WHERE id=:id") suspend fun delete(id:String)
+ @Insert suspend fun markImport(record:StockReceiptImport)
+}
+fun shortage(total:BigDecimal,minimum:String):String=stockText((stockAmount(minimum)-total).max(BigDecimal.ZERO))
+fun receiptLineKey(line:ReceiptLine):String {
+ // Position alone is unsafe after a receipt is edited/reordered. An entire receipt is imported once.
+ return line.documentId+":"+line.position
+}
+suspend fun NestDatabase.addShortage(productId:String)=withTransaction {
+ val p=stock().product(productId)?:error("Missing product")
+ val total=stockTotal(stock().lots(productId),productId)
+ val q=shortage(total,p.minimum)
+ if(stockAmount(q).signum()>0){
+  val old=shopping().linked(productId)
+  shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,q,p.unit,p.id,false))
+ }
+}
+data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String)
+suspend fun NestDatabase.importReceiptStock(documentId:String,choices:List<ReceiptStockChoice>)=withTransaction{
+ require(choices.isNotEmpty()&&choices.map{it.position}.distinct().size==choices.size)
+ require(shopping().imported(documentId).isEmpty()) // Prevent replay even if line order changes.
+ val bundle=receipts().get(documentId)?:error("Missing receipt")
+ val received=LocalDate.parse(bundle.receipt.date).toString()
+ for(choice in choices){
+  val line=bundle.lines.single{it.position==choice.position}
+  require(stock().product(choice.productId)!=null)
+  val batch=StockBatch(productId=choice.productId,received=received,expires=parseIsoDate(choice.expiry)?.toString().orEmpty(),quantity=stockText(stockAmount(choice.quantity)))
+  stock().receive(batch)
+  shopping().markImport(StockReceiptImport(receiptLineKey(line),documentId,line.position,batch.id))
+ }
+}

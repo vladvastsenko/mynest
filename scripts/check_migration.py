@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v6 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v7 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(6)
+fresh=database(7)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->6, preserved household and shared-document deletion semantics verified")
+print("Migration 1->7, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -91,7 +91,7 @@ print("Migration 4->5 preserves shared receipts and documents after vehicle dele
 
 v5=database(5)
 v5.execute("INSERT INTO households VALUES ('default','Existing home')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_5_6")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_5_6")[1].split("val MIGRATION_6_7")[0]):
     v5.execute(sql)
 v5.execute("INSERT INTO stock_products VALUES ('p','Milk','food','fridge','L','1','123')")
 v5.execute("INSERT INTO stock_batches VALUES ('b','p','2026-12-10','2026-12-20','2',3)")
@@ -101,3 +101,22 @@ v5.execute("DELETE FROM stock_products WHERE id='p'")
 assert v5.execute("SELECT count(*) FROM stock_batches").fetchone()==(0,)
 assert v5.execute("SELECT count(*) FROM stock_movements").fetchone()==(0,)
 print("Migration 5->6 and stock foreign keys verified")
+
+v6=database(6)
+v6.execute("INSERT INTO stock_products VALUES ('p','Milk','food','fridge','L','1','123')")
+v6.execute("INSERT INTO stock_batches VALUES ('b','p','2026-12-10','2026-12-20','2',3)")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_6_7")[1]):
+    v6.execute(sql)
+v6.execute("INSERT INTO shopping_items VALUES ('s','Milk','1','L','p',0)")
+v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b')")
+assert v6.execute("SELECT quantity FROM stock_batches").fetchone()==("2",)
+try:
+    v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b2')")
+    raise AssertionError("Replay accepted")
+except sqlite3.IntegrityError:
+    pass
+v6.execute("DELETE FROM stock_products WHERE id='p'")
+assert v6.execute("SELECT productId FROM shopping_items").fetchone()==(None,)
+assert v6.execute("SELECT count(*) FROM stock_receipt_imports").fetchone()==(1,)
+assert not v6.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 6->7, linked shopping preservation and receipt replay constraint verified")
