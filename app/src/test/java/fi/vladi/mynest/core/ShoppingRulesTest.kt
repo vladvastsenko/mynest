@@ -12,4 +12,18 @@ class ShoppingRulesTest{
   assertEquals(setOf("p"),lowStockIds(listOf(p),listOf(b)))
   assertTrue(lowStockIds(listOf(p),listOf(b.copy(quantity="2"))).isEmpty())
  }
+
+ @Test fun partialPurchasePreservesListAndProduct(){
+  val item=ShoppingItem(id="s",title="Milk",quantity="2.5",unit="L",productId="p",listName="Weekend")
+  val after=shoppingAfterReceipt(item,stockAmount("0.75"))
+  assertEquals("1.75",after.quantity)
+  assertFalse(after.done)
+  assertEquals("Weekend",after.listName)
+  assertEquals("p",after.productId)
+  assertTrue(shoppingAfterReceipt(after,stockAmount("1.75")).done)
+ }
+ @Test fun completedPurchaseIsNotReducedAgain(){
+  val item=ShoppingItem(title="Milk",quantity="1",unit="L",done=true)
+  assertEquals(item,shoppingAfterReceipt(item,stockAmount("2")))
+ }
 }

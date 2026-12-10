@@ -56,11 +56,18 @@ suspend fun NestDatabase.importReceiptStock(expected:ReceiptBundle,choices:List<
  }
 }
 
+fun shoppingAfterReceipt(item:ShoppingItem,received:BigDecimal):ShoppingItem{
+ require(received.signum()>0)
+ if(item.done||item.quantity.isBlank())return item
+ val remaining=(stockAmount(item.quantity)-received).max(BigDecimal.ZERO)
+ return if(remaining.signum()==0)item.copy(done=true)else item.copy(quantity=stockText(remaining))
+}
 private suspend fun NestDatabase.reduceShopping(productId:String,received:BigDecimal){
  val item=shopping().linked(productId)?:return
- if(item.done||item.quantity.isBlank())return
- val remaining=(stockAmount(item.quantity)-received).max(BigDecimal.ZERO)
- shopping().save(if(remaining.signum()==0)item.copy(done=true)else item.copy(quantity=stockText(remaining)))
+ val product=stock().product(productId)?:error("Missing product")
+ require(item.unit==product.unit)
+ val updated=shoppingAfterReceipt(item,received)
+ if(updated!=item)shopping().save(updated)
 }
 suspend fun NestDatabase.receivePurchase(expected:ShoppingItem,quantity:String,expiry:String)=withTransaction{
  val item=shopping().get(expected.id)?:error("Missing purchase")
