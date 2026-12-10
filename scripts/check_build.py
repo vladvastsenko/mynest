@@ -15,10 +15,10 @@ for p in manifests:
     permissions = {e.get(ns+"name") for e in root if e.tag.startswith("uses-permission")}
     assert not permissions.intersection({"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}), (p, permissions)
 print("Merged app manifest: no network permission; backup disabled")
-schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/5.json"
+schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/6.json"
 db = json.loads(schema.read_text(encoding="utf-8"))["database"]
-assert db["version"] == 5 and db["identityHash"]
-assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents"}
+assert db["version"] == 6 and db["identityHash"]
+assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements"}
 print("Room schema exported:", schema)
 print("MYNEST_SCHEMA=" + json.dumps(json.loads(schema.read_text(encoding="utf-8")), ensure_ascii=False))
 reports = sorted((app / "build/test-results/testDebugUnitTest").glob("TEST-*.xml"))

@@ -15,13 +15,14 @@ interface HouseholdDao {
     @Query("SELECT * FROM households WHERE id = 'default'") fun observe(): Flow<Household?>
     @Upsert suspend fun save(value: Household)
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class], version = 5, exportSchema = true)
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class], version = 6, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
     abstract fun calendar(): CalendarDao
     abstract fun receipts(): ReceiptDao
     abstract fun transport(): TransportDao
+    abstract fun stock(): StockDao
     companion object {
         @Volatile private var instance: NestDatabase? = null
         fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
@@ -30,7 +31,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -81,5 +82,16 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_vehicle_plans_vehicleId ON vehicle_plans(vehicleId)")
         db.execSQL("CREATE TABLE IF NOT EXISTS vehicle_documents (vehicleId TEXT NOT NULL, documentId TEXT NOT NULL, PRIMARY KEY(vehicleId, documentId), FOREIGN KEY(vehicleId) REFERENCES vehicles(id) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(documentId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_vehicle_documents_documentId ON vehicle_documents(documentId)")
+    }
+}
+
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_products (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, location TEXT NOT NULL, unit TEXT NOT NULL, minimum TEXT NOT NULL, barcode TEXT)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_stock_products_barcode ON stock_products(barcode)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_batches (id TEXT NOT NULL PRIMARY KEY, productId TEXT NOT NULL, received TEXT NOT NULL, expires TEXT NOT NULL, quantity TEXT NOT NULL, reminderDays INTEGER NOT NULL, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_batches_productId ON stock_batches(productId)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_movements (id TEXT NOT NULL PRIMARY KEY, productId TEXT NOT NULL, batchId TEXT NOT NULL, date TEXT NOT NULL, delta TEXT NOT NULL, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_productId ON stock_movements(productId)")
     }
 }

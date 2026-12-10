@@ -25,7 +25,7 @@ fun NestEvent.entry():CalendarEntry? = runCatching {
 }.getOrNull()
 
 // Source dates/titles are projected, never copied. Overrides only contain reminder settings.
-fun calendarEntries(events:List<NestEvent>,assets:List<Asset>,warranties:List<Warranty>,documents:List<NestDocument>,vehicles:List<Vehicle> = emptyList(),plans:List<VehiclePlan> = emptyList(),logs:List<VehicleLog> = emptyList()):List<CalendarEntry> {
+fun calendarEntries(events:List<NestEvent>,assets:List<Asset>,warranties:List<Warranty>,documents:List<NestDocument>,vehicles:List<Vehicle> = emptyList(),plans:List<VehiclePlan> = emptyList(),logs:List<VehicleLog> = emptyList(),products:List<StockProduct> = emptyList(),batches:List<StockBatch> = emptyList()):List<CalendarEntry> {
     val overrides=events.associateBy{it.id}
     fun auto(id:String,title:String,date:String,module:String,record:String,defaultOffsets:List<Int>,legacy:String?=null):CalendarEntry? = runCatching {
         val override=overrides[id]
@@ -34,14 +34,15 @@ fun calendarEntries(events:List<NestEvent>,assets:List<Asset>,warranties:List<Wa
             legacyKey=if(override==null)legacy else null)
     }.getOrNull()
     val byId=assets.associateBy{it.id}
-    return events.filterNot{it.id.startsWith("warranty:")||it.id.startsWith("document:")||it.id.startsWith("vehicle-plan:")||it.id.startsWith("vehicle-km:")}.mapNotNull{it.entry()}+
+    return events.filterNot{it.id.startsWith("warranty:")||it.id.startsWith("document:")||it.id.startsWith("vehicle-plan:")||it.id.startsWith("vehicle-km:")||it.id.startsWith("stock-batch:")}.mapNotNull{it.entry()}+
         warranties.mapNotNull{ w -> byId[w.assetId]?.let{a -> auto("warranty:"+w.id,a.title,w.endsOn,"assets",a.id,listOf(w.reminderDays*1440),warrantyReminderKey(w.id,w.endsOn,w.reminderDays))} }+
         documents.filter{it.expiresOn.isNotBlank()}.mapNotNull{d -> auto("document:"+d.id,d.title,d.expiresOn,"documents",d.id,listOf(7*1440)) }+
         plans.flatMap { p -> vehicles.firstOrNull{it.id==p.vehicleId}?.let{v ->
             val title=v.title+" · "+p.title
             listOfNotNull(auto("vehicle-plan:"+p.id,title,p.dueDate,"transport",v.id,listOf(p.reminderDays*1440)),
                 mileageCrossing(p,logs)?.let{auto("vehicle-km:"+p.id,title,it,"transport",v.id,listOf(0))})
-        }.orEmpty() }
+        }.orEmpty() }+
+        batches.filter{it.expires.isNotBlank()&&stockAmount(it.quantity).signum()>0}.mapNotNull{b->products.firstOrNull{it.id==b.productId}?.let{p->auto("stock-batch:"+b.id,p.title,b.expires,"supplies",p.id,listOf(b.reminderDays*1440))}}
 }
-fun NestDatabase.calendarEntriesFlow():Flow<List<CalendarEntry>> = combine(combine(calendar().observe(),inventory().assets(),inventory().allWarranties(),inventory().documents()){e,a,w,d-> CalendarSources(e,a,w,d)},combine(transport().vehicles(),transport().plans(),transport().logs()){v,p,l->Triple(v,p,l)}){s,t->calendarEntries(s.events,s.assets,s.warranties,s.documents,t.first,t.second,t.third)}
+fun NestDatabase.calendarEntriesFlow():Flow<List<CalendarEntry>> = combine(combine(calendar().observe(),inventory().assets(),inventory().allWarranties(),inventory().documents()){e,a,w,d-> CalendarSources(e,a,w,d)},combine(transport().vehicles(),transport().plans(),transport().logs()){v,p,l->Triple(v,p,l)},combine(stock().products(),stock().batches()){p,b->p to b}){s,t,stock->calendarEntries(s.events,s.assets,s.warranties,s.documents,t.first,t.second,t.third,stock.first,stock.second)}
 private data class CalendarSources(val events:List<NestEvent>,val assets:List<Asset>,val warranties:List<Warranty>,val documents:List<NestDocument>)
