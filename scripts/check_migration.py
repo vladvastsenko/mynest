@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v4 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v5 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(4)
+fresh=database(5)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->4, preserved household and shared-document deletion semantics verified")
+print("Migration 1->5, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -62,7 +62,7 @@ print("Direct migration 2->3 preserves assets, documents, warranty and links; ca
 
 v3=database(3)
 v3.execute("INSERT INTO documents VALUES ('d','Receipt','image/jpeg','hash',1,'receipt','','','')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_3_4")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_3_4")[1].split("val MIGRATION_4_5")[0]):
     v3.execute(sql)
 v3.execute("INSERT INTO receipts VALUES ('d','Store','2026-12-10','EUR',350)")
 v3.execute("INSERT INTO receipt_lines VALUES ('d',0,'Milk','2',175,350)")
@@ -71,3 +71,20 @@ v3.execute("DELETE FROM documents WHERE id='d'")
 assert v3.execute("SELECT count(*) FROM receipts").fetchone()==(0,)
 assert v3.execute("SELECT count(*) FROM receipt_lines").fetchone()==(0,)
 print("Migration 3->4 and receipt/document deletion semantics verified")
+
+v4=database(4)
+v4.execute("INSERT INTO documents VALUES ('d','Receipt','image/jpeg','hash',1,'receipt','','','')")
+v4.execute("INSERT INTO receipts VALUES ('d','Store','2026-12-10','EUR',350)")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_4_5")[1]):
+    v4.execute(sql)
+v4.execute("INSERT INTO vehicles VALUES ('v','Car','car','','',NULL,'','','')")
+v4.execute("INSERT INTO vehicle_logs VALUES ('l','v','fuel','2026-12-10',100,'Fuel','','10',1,350,'EUR','d')")
+v4.execute("INSERT INTO vehicle_plans VALUES ('p','v','oil','Oil','2027-01-01',1000,12,10000,7,'')")
+v4.execute("INSERT INTO vehicle_documents VALUES ('v','d')")
+v4.execute("DELETE FROM vehicles WHERE id='v'")
+assert v4.execute("SELECT count(*) FROM vehicle_logs").fetchone()==(0,)
+assert v4.execute("SELECT count(*) FROM vehicle_plans").fetchone()==(0,)
+assert v4.execute("SELECT count(*) FROM receipts").fetchone()==(1,)
+assert v4.execute("SELECT count(*) FROM documents").fetchone()==(1,)
+assert not v4.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 4->5 preserves shared receipts and documents after vehicle deletion")

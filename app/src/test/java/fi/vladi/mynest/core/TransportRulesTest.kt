@@ -1,0 +1,29 @@
+package fi.vladi.mynest.core
+import fi.vladi.mynest.data.*
+import java.time.LocalDate
+import org.junit.Assert.*
+import org.junit.Test
+class TransportRulesTest {
+    @Test fun intervalAndOcr(){
+        assertEquals("2027-02-28",nextServiceDate(LocalDate.parse("2026-02-28"),12))
+        assertEquals(11000L,nextServiceKm(1000,10000))
+        assertEquals("12345",odometerHint("ODO: 12345 km","Mileage"))
+        assertEquals("",odometerHint("12345","Mileage"))
+        assertEquals("",odometerHint("ODO: 123\nODO: 456","Mileage"))
+    }
+    @Test fun fullTankConsumption(){
+        assertEquals("5.00",consumptionPer100(listOf(FuelReading(1000,"40",true),FuelReading(1200,"10",false),FuelReading(1400,"10",true))).toString())
+        assertNull(consumptionPer100(listOf(FuelReading(1000,"40",true))))
+    }
+    @Test fun projectionAndExpenseDedup(){
+        val v=Vehicle(id="v",title="Car")
+        val p=VehiclePlan(id="p",vehicleId="v",kind="oil",title="Oil",dueDate="2027-01-01",dueKm=100)
+        val log=VehicleLog(id="l",vehicleId="v",kind="fuel",date="2026-12-10",km=120,title="Fuel",costMinor=400,currency="EUR",documentId="d")
+        assertEquals("2026-12-10",mileageCrossing(p,listOf(log)))
+        val entries=calendarEntries(emptyList(),emptyList(),emptyList(),emptyList(),listOf(v),listOf(p),listOf(log))
+        assertEquals(setOf("vehicle-plan:p","vehicle-km:p"),entries.map{it.id}.toSet())
+        val receipt=Receipt("d","Shop","2026-12-10","EUR",350)
+        val costs=transportExpenseSources(listOf(log,log.copy(id="l2")),listOf(receipt))
+        assertEquals(1,costs.size);assertEquals(350L,costs.single().minor)
+    }
+}
