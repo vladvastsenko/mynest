@@ -18,4 +18,15 @@ class SecurityRulesTest{
   assertTrue(runCatching{decode(encrypted+byteArrayOf(1))}.isFailure)
   assertTrue(runCatching{decode(encrypted.copyOf().also{it[100]=(it[100].toInt() xor 1).toByte()})}.isFailure)
  }
+
+ @Test fun settingsRoundTripAndValidation(){
+  val original=BackupSettings(fi.vladi.mynest.data.Settings("dark",true,"FI","EUR","metric",DashboardLayout()),"ru")
+  assertEquals(original,decodeSettings(encodeSettings(original)))
+  assertTrue(runCatching{decodeSettings(encodeSettings(original.copy(language="xx")))}.isFailure)
+  assertTrue(runCatching{decodeSettings(encodeSettings(original)+byteArrayOf(1))}.isFailure)
+ }
+ @Test fun backupRejectsShortPassword(){
+  assertFalse(backupPasswordValid("123456".toCharArray()))
+  assertTrue(backupPasswordValid("long password".toCharArray()))
+ }
 }

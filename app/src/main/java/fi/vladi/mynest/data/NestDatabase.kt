@@ -15,7 +15,13 @@ interface HouseholdDao {
     @Query("SELECT * FROM households WHERE id = 'default'") fun observe(): Flow<Household?>
     @Upsert suspend fun save(value: Household)
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class, CarePlan::class, CareMaterial::class, CareLog::class, ManualExpense::class, ExpenseLabel::class, ExpenseBudget::class], version = 10, exportSchema = true)
+@Entity(tableName="restore_journal")
+data class RestoreJournal(@PrimaryKey val id:String="pending",val payload:ByteArray)
+@Dao interface RestoreJournalDao {
+    @Query("SELECT * FROM restore_journal WHERE id='pending'") suspend fun pending():RestoreJournal?
+    @Query("DELETE FROM restore_journal WHERE id='pending'") suspend fun clear()
+}
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class, CarePlan::class, CareMaterial::class, CareLog::class, ManualExpense::class, ExpenseLabel::class, ExpenseBudget::class, RestoreJournal::class], version = 11, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
@@ -26,6 +32,7 @@ abstract class NestDatabase : RoomDatabase() {
     abstract fun shopping(): ShoppingDao
     abstract fun care(): CareDao
     abstract fun finance(): FinanceDao
+    abstract fun restoreJournal(): RestoreJournalDao
     companion object {
         @Volatile private var instance: NestDatabase? = null
         fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
@@ -34,7 +41,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -135,5 +142,11 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
   db.execSQL("CREATE TABLE IF NOT EXISTS expense_labels (sourceKey TEXT NOT NULL PRIMARY KEY, category TEXT NOT NULL, receiptId TEXT, excluded INTEGER NOT NULL, FOREIGN KEY(receiptId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
   db.execSQL("CREATE INDEX IF NOT EXISTS index_expense_labels_receiptId ON expense_labels(receiptId)")
   db.execSQL("CREATE TABLE IF NOT EXISTS expense_budgets (month TEXT NOT NULL, currency TEXT NOT NULL, category TEXT NOT NULL, limitMinor INTEGER NOT NULL, PRIMARY KEY(month, currency, category))")
+ }
+}
+
+val MIGRATION_10_11 = object : Migration(10,11) {
+ override fun migrate(db: SupportSQLiteDatabase) {
+  db.execSQL("CREATE TABLE IF NOT EXISTS restore_journal (id TEXT NOT NULL PRIMARY KEY, payload BLOB NOT NULL)")
  }
 }

@@ -20,6 +20,13 @@ class SettingsRepository(private val context: Context) {
         val value = layout.normalized()
         context.settingsStore.edit { it[order] = value.order.joinToString(","); it[hidden] = value.hidden }
     }
+    suspend fun restore(value: Settings) {
+        val dashboard=value.dashboard.normalized()
+        context.settingsStore.edit {
+            it[theme]=value.theme;it[onboarded]=value.onboarded;it[country]=value.country;it[currency]=value.currency;it[units]=value.units
+            it[order]=dashboard.order.joinToString(",");it[hidden]=dashboard.hidden
+        }
+    }
     suspend fun finishOnboarding() { context.settingsStore.edit { it[onboarded] = true } }
     suspend fun setTheme(value: String) { context.settingsStore.edit { it[theme] = value } }
     suspend fun saveRegional(countryCode: String, currencyCode: String, unitSystem: String) {
