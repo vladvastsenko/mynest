@@ -49,3 +49,6 @@ data class StockMovement(@PrimaryKey val id:String=UUID.randomUUID().toString(),
     }
 }
 fun stockTotal(batches:List<StockBatch>,id:String):BigDecimal=batches.filter{it.productId==id}.fold(BigDecimal.ZERO){s,b->s+stockAmount(b.quantity)}
+
+fun lowStockIds(products:List<StockProduct>,batches:List<StockBatch>):Set<String> =
+    products.filter{stockLow(stockTotal(batches,it.id),it.minimum)}.map{it.id}.toSet()

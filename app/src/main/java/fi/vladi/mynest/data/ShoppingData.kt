@@ -8,8 +8,8 @@ import java.math.BigDecimal
 
 @Entity(tableName="shopping_items",indices=[Index(value=["productId"],unique=true)],foreignKeys=[ForeignKey(entity=StockProduct::class,parentColumns=["id"],childColumns=["productId"],onDelete=ForeignKey.SET_NULL)])
 data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),val title:String,val quantity:String="",val unit:String="",val productId:String?=null,val done:Boolean=false)
-@Entity(tableName="stock_receipt_imports",indices=[Index("documentId")])
-data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String)
+@Entity(tableName="stock_receipt_imports",indices=[Index("documentId"),Index("documentHash")])
+data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String,val documentHash:String)
 @Dao interface ShoppingDao{
  @Query("SELECT * FROM shopping_items ORDER BY done,title COLLATE NOCASE") fun items():Flow<List<ShoppingItem>>
  @Query("SELECT * FROM shopping_items WHERE productId=:id") suspend fun linked(id:String):ShoppingItem?
@@ -17,6 +17,7 @@ data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:Stri
  @Query("SELECT * FROM stock_receipt_imports WHERE documentId=:id") suspend fun imported(id:String):List<StockReceiptImport>
  @Upsert suspend fun save(item:ShoppingItem)
  @Query("DELETE FROM shopping_items WHERE id=:id") suspend fun delete(id:String)
+ @Query("SELECT COUNT(*) FROM stock_receipt_imports WHERE documentHash=:hash") suspend fun countHash(hash:String):Int
  @Insert suspend fun markImport(record:StockReceiptImport)
 }
 fun shortage(total:BigDecimal,minimum:String):String=stockText((stockAmount(minimum)-total).max(BigDecimal.ZERO))
@@ -36,7 +37,8 @@ suspend fun NestDatabase.addShortage(productId:String)=withTransaction {
 data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String)
 suspend fun NestDatabase.importReceiptStock(documentId:String,choices:List<ReceiptStockChoice>)=withTransaction{
  require(choices.isNotEmpty()&&choices.map{it.position}.distinct().size==choices.size)
- require(shopping().imported(documentId).isEmpty()) // Prevent replay even if line order changes.
+ val doc=inventory().document(documentId)?:error("Missing document")
+ require(shopping().imported(documentId).isEmpty()&&shopping().countHash(doc.sha256)==0) // Prevent replay, including reimport of the same original file.
  val bundle=receipts().get(documentId)?:error("Missing receipt")
  val received=LocalDate.parse(bundle.receipt.date).toString()
  for(choice in choices){
@@ -44,6 +46,6 @@ suspend fun NestDatabase.importReceiptStock(documentId:String,choices:List<Recei
   require(stock().product(choice.productId)!=null)
   val batch=StockBatch(productId=choice.productId,received=received,expires=parseIsoDate(choice.expiry)?.toString().orEmpty(),quantity=stockText(stockAmount(choice.quantity)))
   stock().receive(batch)
-  shopping().markImport(StockReceiptImport(receiptLineKey(line),documentId,line.position,batch.id))
+  shopping().markImport(StockReceiptImport(receiptLineKey(line),documentId,line.position,batch.id,doc.sha256))
  }
 }

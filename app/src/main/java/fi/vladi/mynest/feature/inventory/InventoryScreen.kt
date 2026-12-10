@@ -362,7 +362,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         }
         item { Field(text,{text=it},R.string.recognized_text,true) }
         item { OutlinedButton(onClick={receiptOpen=true},enabled=!busy&&!ocrBusy){Text(stringResource(R.string.receipt_category)+" · "+stringResource(R.string.edit))} }
-        if(receipt!=null)item{val imported=stockImports.any{it.documentId==document.id};OutlinedButton(onClick={stockImportOpen=true},enabled=!imported&&!busy&&!ocrBusy){Text(stringResource(if(imported)R.string.s_receipt_imported else R.string.s_from_receipt))}}
+        if(receipt!=null)item{val imported=stockImports.any{it.documentId==document.id||it.documentHash==document.sha256};OutlinedButton(onClick={stockImportOpen=true},enabled=!imported&&!busy&&!ocrBusy){Text(stringResource(if(imported)R.string.s_receipt_imported else R.string.s_from_receipt))}}
         item {
             val updated = if(valid) document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text) else null
             Button(enabled=updated!=null&&!busy&&!ocrBusy,onClick={updated?.let(onSave)}){Text(stringResource(R.string.save))}

@@ -43,7 +43,9 @@ object WarrantyNotifications {
         lock.withLock {
             val now=Instant.now()
             val zone=ZoneId.systemDefault()
-            val entries=NestDatabase.get(context).calendarEntriesFlow().first()
+            val db=NestDatabase.get(context)
+            val entries=db.calendarEntriesFlow().first()
+            val low=lowStockIds(db.stock().products().first(),db.stock().batches().first())
             val mileage=pendingMileageAlerts(entries,now,zone)
             val alerts=(entries.flatMap{alertsBetween(it,now.minusSeconds(86400),now.plusSeconds(86400),zone)}+mileage).distinctBy{it.key}
             val next=alerts.filter{it.at>now}.minOfOrNull{it.at}?:now.plusSeconds(86400)
@@ -53,6 +55,15 @@ object WarrantyNotifications {
             val localized=localizedContext(context)
             manager.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.calendar),NotificationManager.IMPORTANCE_DEFAULT))
             if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return@withLock
+            val stockPrefs=context.getSharedPreferences("stock-delivery",Context.MODE_PRIVATE)
+            val previous=stockPrefs.getStringSet("delivered",emptySet()).orEmpty()
+            val newlyLow=low-previous
+            if(newlyLow.isNotEmpty()){
+                val open=PendingIntent.getActivity(context,103,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                manager.notify(104,NotificationCompat.Builder(localized,CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
+            }
+            stockPrefs.edit().putStringSet("delivered",low).apply()
+            if(low.isEmpty())manager.cancel(104)
             val prefs=context.getSharedPreferences("calendar-delivery",Context.MODE_PRIVATE)
             val activeMileage=mileage.map{it.key}.toSet()
             val delivered=prefs.all.filter{(key,value)->value is Long && (value>=now.minusSeconds(7*86400L).epochSecond || key in activeMileage)}.keys

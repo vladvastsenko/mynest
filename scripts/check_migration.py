@@ -108,10 +108,10 @@ v6.execute("INSERT INTO stock_batches VALUES ('b','p','2026-12-10','2026-12-20',
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_6_7")[1]):
     v6.execute(sql)
 v6.execute("INSERT INTO shopping_items VALUES ('s','Milk','1','L','p',0)")
-v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b')")
+v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b','hash')")
 assert v6.execute("SELECT quantity FROM stock_batches").fetchone()==("2",)
 try:
-    v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b2')")
+    v6.execute("INSERT INTO stock_receipt_imports VALUES ('d:0','d',0,'b2','hash')")
     raise AssertionError("Replay accepted")
 except sqlite3.IntegrityError:
     pass

@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playAccess:PlayAccess
     private lateinit var ads:AdController
     private var calendarLaunch by mutableIntStateOf(0)
+    private var stockLaunch by mutableIntStateOf(0)
     private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
     @Suppress("DEPRECATION")
     private fun consumeShare(intent:Intent?) {
@@ -72,7 +73,7 @@ class MainActivity : AppCompatActivity() {
         sharedFiles=(sharedFiles+uris+clip).filter{it.scheme=="content"}.distinct().take(30)
         intent?.action=Intent.ACTION_MAIN
     }
-    private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
+    private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_stock",false)==true){intent.removeExtra("open_stock");stockLaunch++}; if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent);consumeShare(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -104,7 +105,7 @@ class MainActivity : AppCompatActivity() {
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
                     else {
-                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
+                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
                     }
                 }
@@ -150,7 +151,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,clearShare:()->Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -187,6 +188,10 @@ private sealed interface DatabaseUi {
     val allProducts by remember(ready.db){ready.db.stock().products()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
+    LaunchedEffect(stockLaunch){if(stockLaunch>0){route="supplies";linkedRecord=""}}
+    val stockBatches by remember(ready.db){ready.db.stock().batches()}.collectAsStateWithLifecycle(emptyList())
+    val lowStock=lowStockIds(allProducts,stockBatches)
+    LaunchedEffect(lowStock){WarrantyNotifications.schedule(context)}
     var calendarError by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(calendarEntries) {
         runCatching { WarrantyNotifications.schedule(context) }

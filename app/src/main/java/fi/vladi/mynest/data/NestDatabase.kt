@@ -101,7 +101,8 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS shopping_items (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, quantity TEXT NOT NULL, unit TEXT NOT NULL, productId TEXT, done INTEGER NOT NULL, FOREIGN KEY(productId) REFERENCES stock_products(id) ON UPDATE NO ACTION ON DELETE SET NULL)")
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_shopping_items_productId ON shopping_items(productId)")
-        db.execSQL("CREATE TABLE IF NOT EXISTS stock_receipt_imports (lineKey TEXT NOT NULL PRIMARY KEY, documentId TEXT NOT NULL, position INTEGER NOT NULL, batchId TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS stock_receipt_imports (lineKey TEXT NOT NULL PRIMARY KEY, documentId TEXT NOT NULL, position INTEGER NOT NULL, batchId TEXT NOT NULL, documentHash TEXT NOT NULL)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_receipt_imports_documentId ON stock_receipt_imports(documentId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_receipt_imports_documentHash ON stock_receipt_imports(documentHash)")
     }
 }
