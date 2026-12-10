@@ -1,4 +1,4 @@
-name: MyNest optimized debug APK
+name: MyNest optimized ARM64 debug APK
 on:
   workflow_dispatch:
   push:
