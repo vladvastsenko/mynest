@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
@@ -164,13 +165,15 @@ import java.util.Locale
  val scope=rememberCoroutineScope()
  var importing by remember{mutableStateOf(false)}
  var importFailed by remember{mutableStateOf(false)}
- val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){importing=true;importFailed=false;scope.launch{try{doc=store.import(uri)}catch(e:CancellationException){throw e}catch(_:Exception){importFailed=true}finally{importing=false}}}}
+ val importAttachment:(android.net.Uri)->Unit={uri->if(!importing&&!busy){importing=true;importFailed=false;scope.launch{try{doc=store.import(uri)}catch(e:CancellationException){throw e}catch(_:Exception){importFailed=true}finally{importing=false}}}}
+ val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let(importAttachment)}
  val locked=busy||importing
  val result=runCatching{val d=LocalDate.parse(date);require(d<=LocalDate.now());val c=cur.trim().uppercase(Locale.ROOT);require(java.util.Currency.getInstance(c).defaultFractionDigits in 0..4);CareLog(id,plan.id,plan.title,plan.assetId,d.toString(),notes,parseMoneyMinor(cost,c),c,doc.ifBlank{null})}.getOrNull()
  AlertDialog(onDismissRequest={if(!locked)onClose()},title={Text(stringResource(R.string.v_complete))},text={Column(Modifier.verticalScroll(rememberScrollState())){
   Text(plan.title);CField(date,{date=it},R.string.event_date,!busy);CField(cost,{cost=it},R.string.price,!busy);CField(cur,{cur=it},R.string.currency,!busy);CField(notes,{notes=it},R.string.notes,!busy)
   CSelect(doc,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},R.string.link_document,{doc=it},!locked)
   OutlinedButton(onClick={picker.launch(arrayOf("image/*","application/pdf"))},enabled=!locked){Text(stringResource(R.string.import_document))}
+  GalleryPhotoButton(enabled=!locked,onPhoto=importAttachment)
   if(importing)LinearProgressIndicator(Modifier.fillMaxWidth())
   if(importFailed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
   if(materials.isNotEmpty())Row{Checkbox(consume,{consume=it},enabled=!busy);Text(stringResource(R.string.c_consume))}

@@ -17,6 +17,9 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
+import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
+import fi.vladi.mynest.feature.inventory.readGalleryBytes
+import androidx.compose.ui.platform.LocalContext
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
 import kotlinx.coroutines.*
@@ -24,7 +27,12 @@ import java.time.LocalDate
 import java.util.UUID
 
 internal fun decodeStockCode(bytes:ByteArray):String {
-    val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size)?:error("Invalid image")
+    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+    require(bounds.outWidth>0&&bounds.outHeight>0)
+    var sample=1
+    while(maxOf(bounds.outWidth,bounds.outHeight)/sample>2400)sample*=2
+    val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})?:error("Invalid image")
     try{
         val pixels=IntArray(bitmap.width*bitmap.height)
         bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
@@ -49,16 +57,19 @@ internal fun decodeStockCode(bytes:ByteArray):String {
     fun work(action:suspend()->Unit){if(!busy){busy=true;error=false;scope.launch{
         try{action()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}
     }}}
+    val context=LocalContext.current.applicationContext
+    suspend fun applyCode(bytes:ByteArray){
+        try{
+            val code=withContext(Dispatchers.Default){decodeStockCode(bytes)}
+            val found=dao.byBarcode(code)
+            if(found==null){selected="";prefill=code;mode="edit"}else{selected=found.id;mode=""}
+        }catch(e:CancellationException){throw e}catch(_:Exception){mode="";throw IllegalStateException("Barcode not recognized")}
+        finally{bytes.fill(0)}
+    }
+    val gallery:(android.net.Uri)->Unit={uri->mode="";work{applyCode(readGalleryBytes(context,uri))}}
     BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
     if(mode=="scan"){
-        CapturePhoto(onCancel={mode=""},onCaptured={bytes->work{
-            try{
-                val code=withContext(Dispatchers.Default){decodeStockCode(bytes)}
-                val found=dao.byBarcode(code)
-                if(found==null){selected="";prefill=code;mode="edit"}else{selected=found.id;mode=""}
-            }catch(e:CancellationException){throw e}catch(_:Exception){mode="";throw IllegalStateException("Barcode not recognized")}
-            finally{bytes.fill(0)}
-        }})
+        CapturePhoto(onCancel={mode=""},onGallery=gallery,onCaptured={bytes->work{applyCode(bytes)}})
         return
     }
     if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p->work{dao.saveProduct(p);selected=p.id;prefill="";mode=""}})
@@ -69,7 +80,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
         if(error)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
         if(product==null){
             item{Button(onClick={selected="";prefill="";mode="edit"},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("+ "+stringResource(R.string.add_asset))}}
-            item{OutlinedButton(onClick={mode="scan"},enabled=!busy){Text(stringResource(R.string.s_barcode)+" · "+stringResource(R.string.scan))};SField(search,{search=it},R.string.search)}
+            item{OutlinedButton(onClick={mode="scan"},enabled=!busy){Text(stringResource(R.string.s_barcode)+" · "+stringResource(R.string.scan))};GalleryPhotoButton(enabled=!busy,onPhoto=gallery);SField(search,{search=it},R.string.search)}
             items(products.filter{p->listOf(p.title,p.category,p.location,p.barcode.orEmpty()).any{it.contains(search,true)}},key={it.id}){p->
                 Card(onClick={selected=p.id},modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){
                     Text(p.title,style=MaterialTheme.typography.titleMedium)

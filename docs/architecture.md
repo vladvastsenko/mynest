@@ -59,3 +59,5 @@ A separate encrypted income ledger with dated actual receipts, category, notes a
 
 ## Size optimization (0.7.1)
 Four pinned OCR models (RU/EN/DE/FR) bundled; other 21 use an explicit user download from raw.githubusercontent.com at the existing pinned revision. The app verifies expected SHA-256 and exact bounded length before atomic installation. Recognition never uses the network, and documents are not transmitted. Models can be downloaded from settings before offline use; previous verified cached models remain usable. All UI languages retained. R8/resource shrink enabled for release and opt-in debug; JNI entry points retained. Device validation remains required.
+
+Gallery photos: explicit Android photo picker in documents/scanner, asset and vehicle details, odometer, care completion, expense editor and barcode scan. No blanket media/storage permission. Attachments use existing encrypted DocumentStore and retain original bytes, deduplication and backup behavior; barcode scans are transient and bounded.

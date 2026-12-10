@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
@@ -87,7 +88,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  }
  if(editManual!=null){
   val old=manual.firstOrNull{it.id==editManual}
-  ManualEditor(old,defaultCurrency,categories,docs,links,busy,failed,{editManual=null},{e->work{db.finance().save(e);editManual=null;recordFilter=""}})
+  ManualEditor(db,old,defaultCurrency,categories,docs,links,busy,failed,{editManual=null},{e->work{db.finance().save(e);editManual=null;recordFilter=""}})
  }
  val selectedLabel=all.firstOrNull{it.key==editLabel||it.sourceKeys.contains(editLabel)}?.let{entry->
   val origin=entry.origins.firstOrNull{it.key==editLabel}
@@ -159,23 +160,35 @@ private fun ratio(value:BigInteger,max:BigInteger):Float=if(max.signum()<=0)0f e
   LinearProgressIndicator(progress={ratio(value,max)},modifier=Modifier.fillMaxWidth().height(9.dp))
  }}
 }
-@Composable private fun ManualEditor(old:ManualExpense?,defaultCurrency:String,categories:List<String>,docs:List<NestDocument>,links:Map<String,List<Pair<String,String>>>,busy:Boolean,failed:Boolean,onClose:()->Unit,onSave:(ManualExpense)->Unit){
+@Composable private fun ManualEditor(db:NestDatabase,old:ManualExpense?,defaultCurrency:String,categories:List<String>,docs:List<NestDocument>,links:Map<String,List<Pair<String,String>>>,busy:Boolean,failed:Boolean,onClose:()->Unit,onSave:(ManualExpense)->Unit){
  val id=rememberSaveable{old?.id?:UUID.randomUUID().toString()}
  var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var date by rememberSaveable{mutableStateOf(old?.date?:LocalDate.now().toString())}
  var cur by rememberSaveable{mutableStateOf(old?.currency?:defaultCurrency)};var amount by rememberSaveable{mutableStateOf(old?.let{formatMoneyMinor(it.minor,it.currency)}.orEmpty())}
  var category by rememberSaveable{mutableStateOf(old?.category?:"personal")};var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())}
  var doc by rememberSaveable{mutableStateOf(old?.documentId.orEmpty())};var module by rememberSaveable{mutableStateOf(old?.module.orEmpty())};var record by rememberSaveable{mutableStateOf(old?.recordId.orEmpty())}
+ val context=LocalContext.current.applicationContext
+ val store=remember(db){DocumentStore(context,db)}
+ val scope=rememberCoroutineScope()
+ var importing by remember{mutableStateOf(false)}
+ var importFailed by remember{mutableStateOf(false)}
+ val locked=busy||importing
  val result=runCatching{val c=cur.trim().uppercase(Locale.ROOT);validateExpenseCurrency(c);require(title.isNotBlank()&&validExpenseCategory(category));val d=LocalDate.parse(date);require(d<=LocalDate.now());require(module.isBlank()==record.isBlank());ManualExpense(id,title.trim(),d.toString(),c,parseMoneyMinor(amount,c)?:error("Amount required"),category,notes,doc.ifBlank{null},module,record)}.getOrNull()
- AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text(stringResource(R.string.expenses))},text={Column(Modifier.verticalScroll(rememberScrollState())){
-  FinanceField(title,{title=it},R.string.item_title,!busy);FinanceField(date,{date=it},R.string.event_date,!busy);Text("YYYY-MM-DD")
-  FinanceField(amount,{amount=it},R.string.price,!busy);FinanceField(cur,{cur=it},R.string.currency,!busy)
-  CategoryEditor(category,{category=it},categories,enabled=!busy);FinanceField(notes,{notes=it},R.string.notes,!busy)
-  FinanceChoice(doc,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},R.string.link_document,{doc=it},!busy)
+ AlertDialog(onDismissRequest={if(!locked)onClose()},title={Text(stringResource(R.string.expenses))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+  FinanceField(title,{title=it},R.string.item_title,!locked);FinanceField(date,{date=it},R.string.event_date,!locked);Text("YYYY-MM-DD")
+  FinanceField(amount,{amount=it},R.string.price,!locked);FinanceField(cur,{cur=it},R.string.currency,!locked)
+  CategoryEditor(category,{category=it},categories,enabled=!locked);FinanceField(notes,{notes=it},R.string.notes,!locked)
+  FinanceChoice(doc,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},R.string.link_document,{doc=it},!locked)
+  GalleryPhotoButton(enabled=!locked,onPhoto={uri->
+   importing=true;importFailed=false
+   scope.launch{try{doc=store.import(uri)}catch(e:CancellationException){throw e}catch(_:Exception){importFailed=true}finally{importing=false}}
+  })
+  if(importing)LinearProgressIndicator(Modifier.fillMaxWidth())
+  if(importFailed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
   Text(stringResource(R.string.f_receipt_priority),style=MaterialTheme.typography.bodySmall)
-  FinanceChoice(module,listOf("" to stringResource(R.string.no_link))+links.keys.map{it to if(it=="calendar")stringResource(R.string.calendar)else categoryName(it)},R.string.link_record,{module=it;record=""},!busy)
-  if(module.isNotBlank())FinanceChoice(record,links[module].orEmpty(),R.string.link_record,{record=it},!busy)
+  FinanceChoice(module,listOf("" to stringResource(R.string.no_link))+links.keys.map{it to if(it=="calendar")stringResource(R.string.calendar)else categoryName(it)},R.string.link_record,{module=it;record=""},!locked)
+  if(module.isNotBlank())FinanceChoice(record,links[module].orEmpty(),R.string.link_record,{record=it},!locked)
   if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
- }},confirmButton={TextButton(enabled=result!=null&&!busy,onClick={result?.let(onSave)}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text(stringResource(R.string.back))}})
+ }},confirmButton={TextButton(enabled=result!=null&&!locked,onClick={result?.let(onSave)}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!locked,onClick=onClose){Text(stringResource(R.string.back))}})
 }
 @Composable private fun LabelEditor(entry:ExpenseEntry,labels:List<ExpenseLabel>,categories:List<String>,receipts:List<Receipt>,docs:List<NestDocument>,busy:Boolean,failed:Boolean,onClose:()->Unit,onSave:(ExpenseLabel)->Unit,onReset:(String)->Unit){
  val old=labels.firstOrNull{it.sourceKey==entry.key}

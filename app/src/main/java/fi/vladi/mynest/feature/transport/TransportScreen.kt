@@ -24,6 +24,9 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
+import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -65,6 +68,10 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         val id=selected
         if(uri!=null&&id.isNotBlank())work{val doc=store.import(uri);dao.link(VehicleDocument(id,doc))}
     }
+    val importGallery:(android.net.Uri)->Unit={uri->
+        val id=selected
+        if(id.isNotBlank())work{val doc=store.import(uri);dao.link(VehicleDocument(id,doc));mode=""}
+    }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
         val v=vehicle
         if(uri!=null&&v!=null)work{exportVehicle(context,v,logs.filter{it.vehicleId==v.id},plans.filter{it.vehicleId==v.id},docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||logs.any{it.vehicleId==v.id&&it.documentId==d.id}},uri,receipts)}
@@ -88,7 +95,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         if(mode=="plan")PlanEditor(v,schedule.firstOrNull{it.id==editId},onClose={mode=""},onSave={p->work{dao.savePlan(p);mode=""}})
         if(mode=="link")ChoiceDialog(R.string.link_document,docs.filterNot{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}}.map{it.id to it.title},onClose={mode=""},onChoose={id->work{dao.link(VehicleDocument(v.id,id));mode=""}})
         if(mode=="camera"){
-            CapturePhoto(onCancel={mode=""},onCaptured={bytes->work{
+            CapturePhoto(onCancel={mode=""},onGallery=importGallery,onCaptured={bytes->work{
                 try{val id=store.importBytes(bytes,"MyNest-"+UUID.randomUUID()+".jpg");dao.link(VehicleDocument(v.id,id));mode=""}finally{bytes.fill(0)}
             }})
             return
@@ -138,7 +145,8 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
             }
             item{Text(stringResource(R.string.documents),style=MaterialTheme.typography.titleLarge)
                 OutlinedButton(onClick={importer.launch(arrayOf("image/*","application/pdf"))},enabled=!busy){Text(stringResource(R.string.import_document))}
-                OutlinedButton(onClick={mode="camera"},enabled=!busy){Text(stringResource(R.string.take_photo))}
+                GalleryPhotoButton(enabled=!busy,onPhoto=importGallery)
+                 OutlinedButton(onClick={mode="camera"},enabled=!busy){Text(stringResource(R.string.take_photo))}
                 OutlinedButton(onClick={mode="link"},enabled=!busy){Text(stringResource(R.string.link_document))}
             }
             items(linked,key={it.id}){d->Row{TextButton(onClick={onOpenDocument(d.id)},modifier=Modifier.weight(1f)){Text(d.title)};if(links.any{it.vehicleId==v.id&&it.documentId==d.id})TextButton(onClick={deleteType="link";deleteId=d.id},enabled=!busy){Text(stringResource(R.string.unlink_document))}}}
@@ -220,10 +228,28 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         raw=text
         odometerPhotoCandidate(raw,localized.getString(R.string.v_mileage).substringBefore(" (")).takeIf{it.isNotBlank()}?.let{km=it}
     }
+    val modelStore=remember(context){OcrModelStore(context)}
+    var modelReady by remember(language){mutableStateOf(false)}
+    var modelDownloading by remember{mutableStateOf(false)}
+    LaunchedEffect(language){modelReady=withContext(Dispatchers.IO){modelStore.available(language)}}
+    val galleryImport:(android.net.Uri)->Unit={uri->
+        cameraOpen=false;ocrOpen=true;busy=true;failed=false;raw=""
+        scope.launch{
+            try{
+                val id=store.import(uri)
+                document=id
+                if(modelStore.available(language)){
+                    val image=store.preview(store.metadata(id),maxSide=2400)
+                    try{applyCandidate(LocalOcr(context).recognize(image,language))}finally{image.recycle()}
+                }
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}
+            finally{busy=false}
+        }
+    }
     if(cameraOpen){
         Dialog(onDismissRequest={cameraOpen=false},properties=DialogProperties(usePlatformDefaultWidth=false)){
             Surface(Modifier.fillMaxSize().safeDrawingPadding()){
-                CapturePhoto(onCancel={cameraOpen=false},onCaptured={bytes->
+                CapturePhoto(onCancel={cameraOpen=false},onGallery=galleryImport,onCaptured={bytes->
                     cameraOpen=false;ocrOpen=true;busy=true;failed=false
                     scope.launch{
                         try{
@@ -231,7 +257,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
                             document=id
                             val doc=store.metadata(id)
                             val image=store.preview(doc,maxSide=2400)
-                            try{applyCandidate(LocalOcr(context).recognize(image,language))}finally{image.recycle()}
+                            try{if(modelStore.available(language))applyCandidate(LocalOcr(context).recognize(image,language))}finally{image.recycle()}
                         }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}
                         finally{bytes.fill(0);busy=false}
                     }
@@ -256,13 +282,23 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         OutlinedButton(onClick={docOpen=true}){Text(docs.firstOrNull{it.id==document}?.title?:stringResource(R.string.link_document))}
         if(result==null)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)
         val doc=docs.firstOrNull{it.id==document}
-        TextButton(onClick={languageOpen=true}){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==language}.label)}
-        OutlinedButton(onClick={cameraOpen=true},enabled=!busy){Text(stringResource(R.string.take_photo)+" · "+stringResource(R.string.v_mileage))}
+        TextButton(onClick={languageOpen=true},enabled=!busy&&!modelDownloading){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==language}.label)}
+        if(!modelReady){
+            Text(stringResource(R.string.ocr_model_notice),style=MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick={
+                modelDownloading=true;failed=false
+                scope.launch{try{modelStore.download(language);modelReady=true}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{modelDownloading=false}}
+            },enabled=!busy&&!modelDownloading){Text(stringResource(R.string.ocr_model_download))}
+        }
+        if(modelDownloading)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(failed&&!ocrOpen)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        GalleryPhotoButton(enabled=!busy&&!modelDownloading,onPhoto=galleryImport)
+        OutlinedButton(onClick={cameraOpen=true},enabled=!busy&&!modelDownloading){Text(stringResource(R.string.take_photo)+" · "+stringResource(R.string.v_mileage))}
         if(doc!=null)OutlinedButton(onClick={
             ocrOpen=true;busy=true;failed=false
             scope.launch{try{
                 applyCandidate(doc.recognizedText.ifBlank{val image=store.preview(doc,maxSide=2400);try{LocalOcr(context).recognize(image,language)}finally{image.recycle()}})
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}finally{busy=false}}
-        },enabled=!busy){Text(stringResource(R.string.recognize_text))}
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!busy){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})
+        },enabled=!busy&&!modelDownloading&&modelReady){Text(stringResource(R.string.recognize_text))}
+    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!busy&&!modelDownloading){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy&&!modelDownloading){Text(stringResource(R.string.back))}})
 }

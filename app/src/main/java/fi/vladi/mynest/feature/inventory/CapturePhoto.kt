@@ -30,7 +30,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-@Composable internal fun CapturePhoto(onCancel:()->Unit,onCaptured:(ByteArray)->Unit) {
+@Composable internal fun CapturePhoto(onCancel:()->Unit,onGallery:((android.net.Uri)->Unit)?=null,onCaptured:(ByteArray)->Unit) {
     val context=LocalContext.current
     val owner=LocalLifecycleOwner.current
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) }
@@ -97,6 +97,7 @@ import java.util.concurrent.atomic.AtomicBoolean
                 override fun onError(exception:ImageCaptureException){main.execute{busy=false;error=true}}
             })
         },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.take_photo))}
+        if(onGallery!=null)GalleryPhotoButton(enabled=!busy,modifier=Modifier.fillMaxWidth(),onPhoto=onGallery)
         OutlinedButton(onClick=onCancel,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.back))}
     }
 }

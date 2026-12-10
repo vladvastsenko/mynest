@@ -65,6 +65,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) perform { selectedDoc = store.import(uri, selectedAsset); editing = false }
     }
+    val importGallery: (android.net.Uri)->Unit = { uri ->
+        val target=selectedAsset
+        perform { selectedDoc=store.import(uri,target); editing=false }
+    }
     val reportContext = LocalContext.current
     val exportReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) perform { exportInventory(reportContext, dao, assets, uri,store) }
@@ -80,7 +84,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }
     Column(modifier.fillMaxSize()) {
         if(camera) {
-            CapturePhoto(onCancel={camera=false},onCaptured={ bytes ->
+            CapturePhoto(onCancel={camera=false},onGallery={uri->camera=false;importGallery(uri)},onCaptured={ bytes ->
                 camera=false
                 perform {
                     try { selectedDoc=store.importBytes(bytes,"MyNest-"+UUID.randomUUID()+".jpg",selectedAsset) }
@@ -117,6 +121,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onDelete = { perform { dao.deleteAsset(asset.id); selectedAsset = null } },
                 onImport = { importFile.launch(arrayOf("image/*","application/pdf")) },
                 onCamera = { camera=true },
+                onGallery = importGallery,
                 onDocument = { selectedDoc = it.id },
                 onLink = { doc -> perform { dao.link(AssetDocument(asset.id, doc.id)) } },
                 onUnlink = { doc -> perform { dao.unlink(asset.id, doc.id) } },
@@ -142,6 +147,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Button(onClick = { importFile.launch(arrayOf("image/*","application/pdf")) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_document)) } }
+                item { GalleryPhotoButton(enabled=!busy,modifier=Modifier.fillMaxWidth(),onPhoto=importGallery) }
                 item { OutlinedButton(onClick={camera=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.take_photo))} }
                 item { Field(search, { search = it }, R.string.search) }
                 if (documents.isEmpty()) item { Text(stringResource(R.string.empty_documents)) }
@@ -200,7 +206,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
 }
 
 @Composable private fun AssetDetail(asset: Asset, dao: InventoryDao, store: DocumentStore, allDocuments: List<NestDocument>, busy: Boolean,
-    onBack: ()->Unit,onEdit: ()->Unit,onDelete: ()->Unit,onImport: ()->Unit,onCamera: ()->Unit,onDocument:(NestDocument)->Unit,onLink:(NestDocument)->Unit,onUnlink:(NestDocument)->Unit,onWarranty:(Warranty)->Unit,onDeleteWarranty:(String)->Unit) {
+    onBack: ()->Unit,onEdit: ()->Unit,onDelete: ()->Unit,onImport: ()->Unit,onCamera: ()->Unit,onGallery:(android.net.Uri)->Unit,onDocument:(NestDocument)->Unit,onLink:(NestDocument)->Unit,onUnlink:(NestDocument)->Unit,onWarranty:(Warranty)->Unit,onDeleteWarranty:(String)->Unit) {
     val docs by remember(asset.id,dao){dao.documentsFor(asset.id)}.collectAsStateWithLifecycle(emptyList())
     val warranties by remember(asset.id,dao){dao.warranties(asset.id)}.collectAsStateWithLifecycle(emptyList())
     var addWarranty by rememberSaveable { mutableStateOf(false) }
@@ -231,6 +237,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         item { OutlinedButton(onClick={warrantyId=null;addWarranty=true},enabled=!busy){Text(stringResource(R.string.add_warranty))} }
         item { Text(stringResource(R.string.documents),style=MaterialTheme.typography.titleLarge) }
         item { Button(onClick=onImport,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.import_document))} }
+        item { GalleryPhotoButton(enabled=!busy,modifier=Modifier.fillMaxWidth(),onPhoto=onGallery) }
         item { OutlinedButton(onClick=onCamera,enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.take_photo))} }
         item { OutlinedButton(onClick={linkDialog=true},enabled=!busy){Text(stringResource(R.string.link_document))} }
         items(docs,key={it.id}) { d ->
