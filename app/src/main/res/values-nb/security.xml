@@ -2,23 +2,12 @@
     <string name="sec_title">Sikkerhet og sikkerhetskopier</string>
     <string name="sec_access">Tilgangsbeskyttelse</string>
     <string name="sec_locked">MyNest er låst</string>
-    <string name="sec_pin">PIN-kode</string>
-    <string name="sec_new_pin">Ny PIN</string>
     <string name="sec_confirm">Bekreft</string>
-    <string name="sec_wait">Prøv igjen om %1$d s.</string>
-    <string name="sec_wrong_pin">Autentisering mislyktes.</string>
+    <string name="sec_auth_failed">Autentisering mislyktes.</string>
     <string name="sec_unlock">Lås opp</string>
-    <string name="sec_biometric">Biometrisk opplåsing</string>
-    <string name="sec_forgot">Glemt PIN? Tilbakestill appen</string>
-    <string name="sec_pin_hint">Bruk 6–12 sifre. Behold et eget passord for sikkerhetskopien.</string>
-    <string name="sec_change_pin">Endre PIN</string>
-    <string name="sec_set_pin">Angi PIN</string>
-    <string name="sec_disable_pin">Fjern PIN</string>
-    <string name="sec_disable_bio">Deaktiver biometri</string>
     <string name="sec_lock_now">Lås nå</string>
     <string name="sec_auto_lock">Låses ved oppstart og etter 60 sekunder i bakgrunnen. Ulagrede utkast kan gå tapt.</string>
     <string name="sec_backup">Krypterte sikkerhetskopier</string>
-    <string name="sec_backup_hint">Alle poster, dokumenter, bilder og innstillinger er inkludert. PIN, enhetsnøkler og kjøpsstatus kopieres ikke.</string>
     <string name="sec_create_backup">Opprett sikkerhetskopi</string>
     <string name="sec_restore">Gjenopprett sikkerhetskopi</string>
     <string name="sec_password">Passord for sikkerhetskopi</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Sikkerhetskopiering mislyktes. Ikke bruk den ufullstendige filen.</string>
     <string name="sec_delete_all">Slett alle lokale data</string>
     <string name="sec_delete_warning">Sletter MyNest-data og innstillinger permanent på enheten. Eksterne kopier og Google Play-abonnementer slettes eller avsluttes ikke.</string>
+    <string name="sec_biometric">Biometrisk beskyttelse</string>
+    <string name="sec_device_hint">Bruk Android-biometri eller enhetens skjermlås. Konfigurer først en sikker skjermlås.</string>
+    <string name="sec_device_unlock">Bruk skjermlås</string>
+    <string name="sec_backup_hint">Alle poster, dokumenter, bilder og innstillinger er inkludert. Enhetsautentisering og kjøpsstatus kopieres ikke.</string>
 </resources>

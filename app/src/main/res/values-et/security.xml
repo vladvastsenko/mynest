@@ -2,23 +2,12 @@
     <string name="sec_title">Turvalisus ja varukoopiad</string>
     <string name="sec_access">Juurdepääsu kaitse</string>
     <string name="sec_locked">MyNest on lukus</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Uus PIN</string>
     <string name="sec_confirm">Kinnita</string>
-    <string name="sec_wait">Proovi uuesti %1$d s pärast.</string>
-    <string name="sec_wrong_pin">Autentimine ebaõnnestus.</string>
+    <string name="sec_auth_failed">Autentimine ebaõnnestus.</string>
     <string name="sec_unlock">Ava</string>
-    <string name="sec_biometric">Biomeetriline avamine</string>
-    <string name="sec_forgot">Unustasid PINi? Lähtesta rakendus</string>
-    <string name="sec_pin_hint">Kasuta 6–12 numbrit. Hoia eraldi varukoopia parool.</string>
-    <string name="sec_change_pin">Muuda PINi</string>
-    <string name="sec_set_pin">Määra PIN</string>
-    <string name="sec_disable_pin">Eemalda PIN</string>
-    <string name="sec_disable_bio">Keela biomeetria</string>
     <string name="sec_lock_now">Lukusta kohe</string>
     <string name="sec_auto_lock">Lukustub käivitamisel ja 60 sekundi järel taustal. Salvestamata mustandid võivad kaduda.</string>
     <string name="sec_backup">Krüptitud varukoopiad</string>
-    <string name="sec_backup_hint">Sisaldab kõiki kirjeid, dokumente, fotosid ja seadeid. PINi, seadme võtmeid ega ostuolekut ei kopeerita.</string>
     <string name="sec_create_backup">Loo varukoopia</string>
     <string name="sec_restore">Taasta varukoopia</string>
     <string name="sec_password">Varukoopia parool</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Varundamine ebaõnnestus. Ära kasuta poolikut faili.</string>
     <string name="sec_delete_all">Kustuta kõik kohalikud andmed</string>
     <string name="sec_delete_warning">Kustutab jäädavalt MyNesti andmed ja seaded seadmest. Väliseid koopiaid ega Google Play tellimusi ei kustutata ega tühistata.</string>
+    <string name="sec_biometric">Biomeetriline kaitse</string>
+    <string name="sec_device_hint">Kasuta Androidi biomeetriat või seadme ekraanilukku. Seadista esmalt turvaline ekraanilukk.</string>
+    <string name="sec_device_unlock">Kasuta ekraanilukku</string>
+    <string name="sec_backup_hint">Sisaldab kõiki kirjeid, dokumente, fotosid ja seadeid. Seadme autentimist ega ostuolekut ei kopeerita.</string>
 </resources>

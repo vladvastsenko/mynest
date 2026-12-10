@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent);consumeShare(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        appLock=AppLock(applicationContext);locked=appLock.enabled;updateSecureWindow()
+        appLock=AppLock(this);locked=appLock.enabled;updateSecureWindow()
         consumeCalendarIntent(intent)
         sharedFiles=savedInstanceState?.getStringArrayList("pending_share")?.map(Uri::parse).orEmpty()
         if(sharedFiles.isEmpty())consumeShare(intent)
@@ -132,10 +132,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
     private fun updateSecureWindow(){if(appLock.enabled||locked)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)}
-    private fun lockNow(){if(appLock.enabled){locked=true;ads.enable(false);updateSecureWindow()}}
-    override fun onStop(){stoppedAt=SystemClock.elapsedRealtime();if(::appLock.isInitialized&&appLock.enabled&&getSystemService(KeyguardManager::class.java).isKeyguardLocked)lockNow();super.onStop()}
-    override fun onResume(){super.onResume();if(::appLock.isInitialized&&appLock.enabled&&stoppedAt?.let{SystemClock.elapsedRealtime()-it>=LOCK_AFTER_MS}==true)lockNow();stoppedAt=null}
-    override fun onDestroy(){if(screenReceiverRegistered){unregisterReceiver(screenOff);screenReceiverRegistered=false};if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
+    private fun lockNow(){appLock.cancelAuthentication();if(appLock.enabled){locked=true;ads.enable(false);updateSecureWindow()}}
+    override fun onStop(){stoppedAt=SystemClock.elapsedRealtime();if(::appLock.isInitialized&&shouldAutoLock(appLock.enabled,getSystemService(KeyguardManager::class.java).isKeyguardLocked,0))lockNow();super.onStop()}
+    override fun onResume(){super.onResume();if(::appLock.isInitialized&&shouldAutoLock(appLock.enabled,false,stoppedAt?.let{SystemClock.elapsedRealtime()-it}?:0))lockNow();stoppedAt=null}
+    override fun onDestroy(){if(::appLock.isInitialized)appLock.cancelAuthentication();if(screenReceiverRegistered){unregisterReceiver(screenOff);screenReceiverRegistered=false};if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
     override fun onSaveInstanceState(outState:Bundle){outState.putStringArrayList("pending_share",ArrayList(sharedFiles.map{it.toString()}));super.onSaveInstanceState(outState)}
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
 }

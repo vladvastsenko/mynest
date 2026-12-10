@@ -2,23 +2,12 @@
     <string name="sec_title">Security and backups</string>
     <string name="sec_access">Access protection</string>
     <string name="sec_locked">MyNest is locked</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">New PIN</string>
     <string name="sec_confirm">Confirm</string>
-    <string name="sec_wait">Try again in %1$d s.</string>
-    <string name="sec_wrong_pin">Authentication failed.</string>
+    <string name="sec_auth_failed">Authentication failed.</string>
     <string name="sec_unlock">Unlock</string>
-    <string name="sec_biometric">Biometric unlock</string>
-    <string name="sec_forgot">Forgot PIN? Reset app</string>
-    <string name="sec_pin_hint">Use 6–12 digits. Keep a separate backup password.</string>
-    <string name="sec_change_pin">Change PIN</string>
-    <string name="sec_set_pin">Set PIN</string>
-    <string name="sec_disable_pin">Remove PIN</string>
-    <string name="sec_disable_bio">Disable biometrics</string>
     <string name="sec_lock_now">Lock now</string>
     <string name="sec_auto_lock">Locks at startup and after 60 seconds in the background. Unsaved drafts may be lost.</string>
     <string name="sec_backup">Encrypted backups</string>
-    <string name="sec_backup_hint">All records, documents, photos and settings are included. PIN, device keys and purchase status are not copied.</string>
     <string name="sec_create_backup">Create backup</string>
     <string name="sec_restore">Restore backup</string>
     <string name="sec_password">Backup password</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Backup failed. Do not rely on the incomplete file.</string>
     <string name="sec_delete_all">Delete all local data</string>
     <string name="sec_delete_warning">Permanently clears MyNest data and settings on this device. External copies and Google Play subscriptions are not deleted or cancelled.</string>
+    <string name="sec_biometric">Biometric protection</string>
+    <string name="sec_device_hint">Use Android biometrics or your device screen lock. Set up a secure screen lock first.</string>
+    <string name="sec_device_unlock">Use device screen lock</string>
+    <string name="sec_backup_hint">Includes all records, documents, photos and settings. Device authentication and purchase status are not copied.</string>
 </resources>

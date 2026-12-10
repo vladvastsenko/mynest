@@ -4,7 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.*
 class SecurityRulesTest{
- @Test fun pinAndDelay(){assertFalse(validPin("1234".toCharArray()));assertTrue(validPin("123456".toCharArray()));assertFalse(validPin("12345a".toCharArray()));assertEquals(0L,pinDelayMillis(4));assertEquals(30000L,pinDelayMillis(5));assertEquals(900000L,pinDelayMillis(30))}
+ @Test fun protectionDefaultsAndLegacyMigration(){
+  assertFalse(protectionEnabled(false,false));assertTrue(protectionEnabled(true,false));assertTrue(protectionEnabled(false,true))
+ }
+ @Test fun platformAuthenticationPolicy(){
+  for(api in 26..29)assertFalse(combinedDeviceAuthentication(api))
+  for(api in 30..36)assertTrue(combinedDeviceAuthentication(api))
+ }
+ @Test fun automaticLockPolicy(){
+  assertFalse(shouldAutoLock(false,true,100000));assertFalse(shouldAutoLock(true,false,59999))
+  assertTrue(shouldAutoLock(true,false,60000));assertTrue(shouldAutoLock(true,true,0))
+ }
  @Test fun encryptedFramesRoundTripAndTamper(){
   val password="long test password".toCharArray()
   val data=ByteArray(150000){(it%251).toByte()}

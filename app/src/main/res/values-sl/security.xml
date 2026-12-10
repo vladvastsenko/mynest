@@ -2,23 +2,12 @@
     <string name="sec_title">Varnost in varnostne kopije</string>
     <string name="sec_access">Zaščita dostopa</string>
     <string name="sec_locked">MyNest je zaklenjen</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Nov PIN</string>
     <string name="sec_confirm">Potrdi</string>
-    <string name="sec_wait">Poskusite znova čez %1$d s.</string>
-    <string name="sec_wrong_pin">Preverjanje pristnosti ni uspelo.</string>
+    <string name="sec_auth_failed">Preverjanje pristnosti ni uspelo.</string>
     <string name="sec_unlock">Odkleni</string>
-    <string name="sec_biometric">Biometrično odklepanje</string>
-    <string name="sec_forgot">Pozabljen PIN? Ponastavite aplikacijo</string>
-    <string name="sec_pin_hint">Uporabite 6–12 številk. Shranite ločeno geslo kopije.</string>
-    <string name="sec_change_pin">Spremeni PIN</string>
-    <string name="sec_set_pin">Nastavi PIN</string>
-    <string name="sec_disable_pin">Odstrani PIN</string>
-    <string name="sec_disable_bio">Izklopi biometrijo</string>
     <string name="sec_lock_now">Zakleni zdaj</string>
     <string name="sec_auto_lock">Zaklene se ob zagonu in po 60 sekundah v ozadju. Neshranjeni osnutki se lahko izgubijo.</string>
     <string name="sec_backup">Šifrirane varnostne kopije</string>
-    <string name="sec_backup_hint">Vključuje vse zapise, dokumente, fotografije in nastavitve. PIN, ključi naprave in stanje nakupa se ne kopirajo.</string>
     <string name="sec_create_backup">Ustvari kopijo</string>
     <string name="sec_restore">Obnovi kopijo</string>
     <string name="sec_password">Geslo varnostne kopije</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Kopiranje ni uspelo. Ne uporabljajte nepopolne datoteke.</string>
     <string name="sec_delete_all">Izbriši vse lokalne podatke</string>
     <string name="sec_delete_warning">Trajno izbriše podatke in nastavitve MyNest iz naprave. Zunanje kopije in naročnine Google Play niso izbrisane ali preklicane.</string>
+    <string name="sec_biometric">Biometrična zaščita</string>
+    <string name="sec_device_hint">Uporabite biometrijo Androida ali zaklepanje zaslona naprave. Najprej nastavite varno zaklepanje zaslona.</string>
+    <string name="sec_device_unlock">Uporabi zaklepanje zaslona</string>
+    <string name="sec_backup_hint">Vključuje vse zapise, dokumente, fotografije in nastavitve. Preverjanje pristnosti naprave in stanje nakupa se ne kopirata.</string>
 </resources>

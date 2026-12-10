@@ -2,23 +2,12 @@
     <string name="sec_title">Zabezpečení a zálohy</string>
     <string name="sec_access">Ochrana přístupu</string>
     <string name="sec_locked">MyNest je uzamčen</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Nový PIN</string>
     <string name="sec_confirm">Potvrdit</string>
-    <string name="sec_wait">Zkuste znovu za %1$d s.</string>
-    <string name="sec_wrong_pin">Ověření se nezdařilo.</string>
+    <string name="sec_auth_failed">Ověření se nezdařilo.</string>
     <string name="sec_unlock">Odemknout</string>
-    <string name="sec_biometric">Biometrické odemknutí</string>
-    <string name="sec_forgot">Zapomenutý PIN? Resetovat aplikaci</string>
-    <string name="sec_pin_hint">Použijte 6–12 číslic. Uchovejte samostatné heslo zálohy.</string>
-    <string name="sec_change_pin">Změnit PIN</string>
-    <string name="sec_set_pin">Nastavit PIN</string>
-    <string name="sec_disable_pin">Odebrat PIN</string>
-    <string name="sec_disable_bio">Vypnout biometrii</string>
     <string name="sec_lock_now">Uzamknout nyní</string>
     <string name="sec_auto_lock">Uzamkne se při spuštění a po 60 sekundách na pozadí. Neuložené koncepty mohou být ztraceny.</string>
     <string name="sec_backup">Šifrované zálohy</string>
-    <string name="sec_backup_hint">Obsahuje všechny záznamy, dokumenty, fotografie a nastavení. PIN, klíče zařízení a stav nákupu se nekopírují.</string>
     <string name="sec_create_backup">Vytvořit zálohu</string>
     <string name="sec_restore">Obnovit zálohu</string>
     <string name="sec_password">Heslo zálohy</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Zálohování se nezdařilo. Nepoužívejte neúplný soubor.</string>
     <string name="sec_delete_all">Smazat všechna místní data</string>
     <string name="sec_delete_warning">Trvale smaže data a nastavení MyNest v zařízení. Externí kopie ani předplatná Google Play se nemažou ani neruší.</string>
+    <string name="sec_biometric">Biometrická ochrana</string>
+    <string name="sec_device_hint">Použijte biometrii Androidu nebo zámek obrazovky zařízení. Nejprve nastavte bezpečný zámek obrazovky.</string>
+    <string name="sec_device_unlock">Použít zámek obrazovky</string>
+    <string name="sec_backup_hint">Obsahuje všechny záznamy, dokumenty, fotografie a nastavení. Ověření zařízení a stav nákupu se nekopírují.</string>
 </resources>

@@ -10,4 +10,4 @@ Free requires validated internet and shows Google AdMob ads when consent permits
 
 CI: resource, JVM, migration, duplicate-class, merged-manifest and native alignment checks. Gradle 8.13, JDK 17. APK/AAB builds require explicit instruction. User data and signing secrets must never be committed.
 
-Security: optional PIN and strong biometric app lock, portable password-encrypted .mynest backup of all modules and settings, transactional restore and local data reset. No biometric templates or purchase credentials are exported. See docs/architecture.md and docs/play-readiness.md for limitations and release gates.
+Security: optional strong biometric app lock with Android screen-lock fallback, portable password-encrypted .mynest backup of all modules and settings, transactional restore and local data reset. No biometric templates or purchase credentials are exported. See docs/architecture.md and docs/play-readiness.md for limitations and release gates.

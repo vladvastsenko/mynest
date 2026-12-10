@@ -2,23 +2,12 @@
     <string name="sec_title">Безопасность и резервные копии</string>
     <string name="sec_access">Защита доступа</string>
     <string name="sec_locked">MyNest заблокирован</string>
-    <string name="sec_pin">PIN-код</string>
-    <string name="sec_new_pin">Новый PIN-код</string>
     <string name="sec_confirm">Подтверждение</string>
-    <string name="sec_wait">Повторите через %1$d с.</string>
-    <string name="sec_wrong_pin">Не удалось подтвердить доступ.</string>
+    <string name="sec_auth_failed">Не удалось подтвердить доступ.</string>
     <string name="sec_unlock">Разблокировать</string>
-    <string name="sec_biometric">Биометрическая разблокировка</string>
-    <string name="sec_forgot">Забыли PIN? Сбросить приложение</string>
-    <string name="sec_pin_hint">Используйте 6–12 цифр. Храните отдельный пароль резервной копии.</string>
-    <string name="sec_change_pin">Изменить PIN</string>
-    <string name="sec_set_pin">Установить PIN</string>
-    <string name="sec_disable_pin">Удалить PIN</string>
-    <string name="sec_disable_bio">Отключить биометрию</string>
     <string name="sec_lock_now">Заблокировать сейчас</string>
     <string name="sec_auto_lock">Блокировка при запуске и после 60 секунд в фоне. Несохранённые черновики могут быть потеряны.</string>
     <string name="sec_backup">Зашифрованные резервные копии</string>
-    <string name="sec_backup_hint">Включены все записи, документы, фотографии и настройки. PIN, ключи устройства и статус покупки не копируются.</string>
     <string name="sec_create_backup">Создать резервную копию</string>
     <string name="sec_restore">Восстановить резервную копию</string>
     <string name="sec_password">Пароль резервной копии</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Ошибка резервирования. Не используйте неполный файл.</string>
     <string name="sec_delete_all">Удалить все локальные данные</string>
     <string name="sec_delete_warning">Безвозвратно удаляет данные и настройки MyNest на этом устройстве. Внешние копии не удаляются, подписка Google Play не отменяется.</string>
+    <string name="sec_biometric">Биометрическая защита</string>
+    <string name="sec_device_hint">Используйте биометрию Android или системную блокировку экрана. Сначала настройте защищённую блокировку устройства.</string>
+    <string name="sec_device_unlock">Использовать блокировку экрана</string>
+    <string name="sec_backup_hint">Включены все записи, документы, фотографии и настройки. Защита доступа устройства и статус покупки не копируются.</string>
 </resources>

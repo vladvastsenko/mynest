@@ -2,23 +2,12 @@
     <string name="sec_title">Sicurezza e backup</string>
     <string name="sec_access">Protezione accesso</string>
     <string name="sec_locked">MyNest è bloccato</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Nuovo PIN</string>
     <string name="sec_confirm">Conferma</string>
-    <string name="sec_wait">Riprova tra %1$d s.</string>
-    <string name="sec_wrong_pin">Autenticazione non riuscita.</string>
+    <string name="sec_auth_failed">Autenticazione non riuscita.</string>
     <string name="sec_unlock">Sblocca</string>
-    <string name="sec_biometric">Sblocco biometrico</string>
-    <string name="sec_forgot">PIN dimenticato? Ripristina app</string>
-    <string name="sec_pin_hint">Usa 6–12 cifre. Conserva una password di backup separata.</string>
-    <string name="sec_change_pin">Cambia PIN</string>
-    <string name="sec_set_pin">Imposta PIN</string>
-    <string name="sec_disable_pin">Rimuovi PIN</string>
-    <string name="sec_disable_bio">Disattiva biometria</string>
     <string name="sec_lock_now">Blocca ora</string>
     <string name="sec_auto_lock">Si blocca all’avvio e dopo 60 secondi in background. Le bozze non salvate possono andare perse.</string>
     <string name="sec_backup">Backup cifrati</string>
-    <string name="sec_backup_hint">Include tutti i registri, documenti, foto e impostazioni. PIN, chiavi del dispositivo e stato di acquisto non vengono copiati.</string>
     <string name="sec_create_backup">Crea backup</string>
     <string name="sec_restore">Ripristina backup</string>
     <string name="sec_password">Password del backup</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Backup non riuscito. Non usare il file incompleto.</string>
     <string name="sec_delete_all">Elimina tutti i dati locali</string>
     <string name="sec_delete_warning">Elimina definitivamente dati e impostazioni MyNest dal dispositivo. Le copie esterne e gli abbonamenti Google Play non vengono eliminati o annullati.</string>
+    <string name="sec_biometric">Protezione biometrica</string>
+    <string name="sec_device_hint">Usa la biometria Android o il blocco schermo del dispositivo. Configura prima un blocco sicuro.</string>
+    <string name="sec_device_unlock">Usa blocco schermo</string>
+    <string name="sec_backup_hint">Include tutti i registri, documenti, foto e impostazioni. Autenticazione del dispositivo e stato di acquisto non vengono copiati.</string>
 </resources>

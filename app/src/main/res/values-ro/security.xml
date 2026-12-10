@@ -2,23 +2,12 @@
     <string name="sec_title">Securitate și copii de rezervă</string>
     <string name="sec_access">Protecția accesului</string>
     <string name="sec_locked">MyNest este blocat</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">PIN nou</string>
     <string name="sec_confirm">Confirmă</string>
-    <string name="sec_wait">Încearcă din nou în %1$d s.</string>
-    <string name="sec_wrong_pin">Autentificare eșuată.</string>
+    <string name="sec_auth_failed">Autentificare eșuată.</string>
     <string name="sec_unlock">Deblochează</string>
-    <string name="sec_biometric">Deblocare biometrică</string>
-    <string name="sec_forgot">Ai uitat PIN-ul? Resetează aplicația</string>
-    <string name="sec_pin_hint">Utilizează 6–12 cifre. Păstrează o parolă separată pentru backup.</string>
-    <string name="sec_change_pin">Schimbă PIN-ul</string>
-    <string name="sec_set_pin">Setează PIN-ul</string>
-    <string name="sec_disable_pin">Elimină PIN-ul</string>
-    <string name="sec_disable_bio">Dezactivează biometria</string>
     <string name="sec_lock_now">Blochează acum</string>
     <string name="sec_auto_lock">Se blochează la pornire și după 60 de secunde în fundal. Ciornele nesalvate se pot pierde.</string>
     <string name="sec_backup">Copii de rezervă criptate</string>
-    <string name="sec_backup_hint">Include toate înregistrările, documentele, fotografiile și setările. PIN-ul, cheile dispozitivului și starea achiziției nu sunt copiate.</string>
     <string name="sec_create_backup">Creează backup</string>
     <string name="sec_restore">Restabilește backup</string>
     <string name="sec_password">Parolă backup</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Backup eșuat. Nu utiliza fișierul incomplet.</string>
     <string name="sec_delete_all">Șterge toate datele locale</string>
     <string name="sec_delete_warning">Șterge permanent datele și setările MyNest de pe dispozitiv. Copiile externe și abonamentele Google Play nu sunt șterse sau anulate.</string>
+    <string name="sec_biometric">Protecție biometrică</string>
+    <string name="sec_device_hint">Utilizează biometria Android sau blocarea ecranului dispozitivului. Configurează mai întâi o blocare sigură.</string>
+    <string name="sec_device_unlock">Utilizează blocarea ecranului</string>
+    <string name="sec_backup_hint">Include toate înregistrările, documentele, fotografiile și setările. Autentificarea dispozitivului și starea achiziției nu sunt copiate.</string>
 </resources>

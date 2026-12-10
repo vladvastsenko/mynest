@@ -2,23 +2,12 @@
     <string name="sec_title">Ασφάλεια και αντίγραφα ασφαλείας</string>
     <string name="sec_access">Προστασία πρόσβασης</string>
     <string name="sec_locked">Το MyNest είναι κλειδωμένο</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Νέο PIN</string>
     <string name="sec_confirm">Επιβεβαίωση</string>
-    <string name="sec_wait">Δοκιμάστε ξανά σε %1$d δ.</string>
-    <string name="sec_wrong_pin">Αποτυχία ελέγχου ταυτότητας.</string>
+    <string name="sec_auth_failed">Αποτυχία ελέγχου ταυτότητας.</string>
     <string name="sec_unlock">Ξεκλείδωμα</string>
-    <string name="sec_biometric">Βιομετρικό ξεκλείδωμα</string>
-    <string name="sec_forgot">Ξεχάσατε το PIN; Επαναφορά εφαρμογής</string>
-    <string name="sec_pin_hint">Χρησιμοποιήστε 6–12 ψηφία. Κρατήστε χωριστό κωδικό αντιγράφου.</string>
-    <string name="sec_change_pin">Αλλαγή PIN</string>
-    <string name="sec_set_pin">Ορισμός PIN</string>
-    <string name="sec_disable_pin">Κατάργηση PIN</string>
-    <string name="sec_disable_bio">Απενεργοποίηση βιομετρίας</string>
     <string name="sec_lock_now">Κλείδωμα τώρα</string>
     <string name="sec_auto_lock">Κλειδώνει στην εκκίνηση και μετά από 60 δευτερόλεπτα στο παρασκήνιο. Μη αποθηκευμένα πρόχειρα μπορεί να χαθούν.</string>
     <string name="sec_backup">Κρυπτογραφημένα αντίγραφα</string>
-    <string name="sec_backup_hint">Περιλαμβάνονται όλες οι εγγραφές, έγγραφα, φωτογραφίες και ρυθμίσεις. PIN, κλειδιά συσκευής και κατάσταση αγοράς δεν αντιγράφονται.</string>
     <string name="sec_create_backup">Δημιουργία αντιγράφου</string>
     <string name="sec_restore">Επαναφορά αντιγράφου</string>
     <string name="sec_password">Κωδικός αντιγράφου</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Αποτυχία αντιγράφου. Μην χρησιμοποιήσετε το ελλιπές αρχείο.</string>
     <string name="sec_delete_all">Διαγραφή όλων των τοπικών δεδομένων</string>
     <string name="sec_delete_warning">Διαγράφει οριστικά δεδομένα και ρυθμίσεις MyNest από τη συσκευή. Εξωτερικά αντίγραφα και συνδρομές Google Play δεν διαγράφονται ούτε ακυρώνονται.</string>
+    <string name="sec_biometric">Βιομετρική προστασία</string>
+    <string name="sec_device_hint">Χρησιμοποιήστε τα βιομετρικά στοιχεία Android ή το κλείδωμα οθόνης της συσκευής. Ρυθμίστε πρώτα ασφαλές κλείδωμα οθόνης.</string>
+    <string name="sec_device_unlock">Χρήση κλειδώματος οθόνης</string>
+    <string name="sec_backup_hint">Περιλαμβάνονται όλες οι εγγραφές, έγγραφα, φωτογραφίες και ρυθμίσεις. Η πιστοποίηση συσκευής και η κατάσταση αγοράς δεν αντιγράφονται.</string>
 </resources>

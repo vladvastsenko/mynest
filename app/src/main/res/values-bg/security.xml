@@ -2,23 +2,12 @@
     <string name="sec_title">Сигурност и архивиране</string>
     <string name="sec_access">Защита на достъпа</string>
     <string name="sec_locked">MyNest е заключен</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Нов PIN</string>
     <string name="sec_confirm">Потвърди</string>
-    <string name="sec_wait">Опитайте след %1$d сек.</string>
-    <string name="sec_wrong_pin">Неуспешно удостоверяване.</string>
+    <string name="sec_auth_failed">Неуспешно удостоверяване.</string>
     <string name="sec_unlock">Отключи</string>
-    <string name="sec_biometric">Биометрично отключване</string>
-    <string name="sec_forgot">Забравен PIN? Нулирайте приложението</string>
-    <string name="sec_pin_hint">Използвайте 6–12 цифри. Пазете отделна парола за архива.</string>
-    <string name="sec_change_pin">Промени PIN</string>
-    <string name="sec_set_pin">Задай PIN</string>
-    <string name="sec_disable_pin">Премахни PIN</string>
-    <string name="sec_disable_bio">Изключи биометрията</string>
     <string name="sec_lock_now">Заключи сега</string>
     <string name="sec_auto_lock">Заключва при стартиране и след 60 секунди във фон. Незапазените чернови може да се загубят.</string>
     <string name="sec_backup">Криптирани архиви</string>
-    <string name="sec_backup_hint">Включва всички записи, документи, снимки и настройки. PIN, ключовете на устройството и статусът на покупката не се копират.</string>
     <string name="sec_create_backup">Създай архив</string>
     <string name="sec_restore">Възстанови архив</string>
     <string name="sec_password">Парола за архив</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Неуспешно архивиране. Не използвайте непълния файл.</string>
     <string name="sec_delete_all">Изтрий всички локални данни</string>
     <string name="sec_delete_warning">Изтрива необратимо данните и настройките на MyNest от устройството. Външните копия и абонаментите в Google Play не се изтриват или отменят.</string>
+    <string name="sec_biometric">Биометрична защита</string>
+    <string name="sec_device_hint">Използвайте биометрията на Android или заключването на екрана на устройството. Първо настройте сигурно заключване.</string>
+    <string name="sec_device_unlock">Използвай заключването на екрана</string>
+    <string name="sec_backup_hint">Включва всички записи, документи, снимки и настройки. Удостоверяването на устройството и статусът на покупката не се копират.</string>
 </resources>

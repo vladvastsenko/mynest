@@ -2,23 +2,12 @@
     <string name="sec_title">Sicherheit und Sicherungen</string>
     <string name="sec_access">Zugriffsschutz</string>
     <string name="sec_locked">MyNest ist gesperrt</string>
-    <string name="sec_pin">PIN</string>
-    <string name="sec_new_pin">Neue PIN</string>
     <string name="sec_confirm">Bestätigen</string>
-    <string name="sec_wait">Erneut versuchen in %1$d s.</string>
-    <string name="sec_wrong_pin">Authentifizierung fehlgeschlagen.</string>
+    <string name="sec_auth_failed">Authentifizierung fehlgeschlagen.</string>
     <string name="sec_unlock">Entsperren</string>
-    <string name="sec_biometric">Biometrisch entsperren</string>
-    <string name="sec_forgot">PIN vergessen? App zurücksetzen</string>
-    <string name="sec_pin_hint">6–12 Ziffern verwenden. Separates Sicherungspasswort aufbewahren.</string>
-    <string name="sec_change_pin">PIN ändern</string>
-    <string name="sec_set_pin">PIN festlegen</string>
-    <string name="sec_disable_pin">PIN entfernen</string>
-    <string name="sec_disable_bio">Biometrie deaktivieren</string>
     <string name="sec_lock_now">Jetzt sperren</string>
     <string name="sec_auto_lock">Sperrt beim Start und nach 60 Sekunden im Hintergrund. Ungespeicherte Entwürfe können verloren gehen.</string>
     <string name="sec_backup">Verschlüsselte Sicherungen</string>
-    <string name="sec_backup_hint">Alle Einträge, Dokumente, Fotos und Einstellungen sind enthalten. PIN, Geräteschlüssel und Kaufstatus werden nicht kopiert.</string>
     <string name="sec_create_backup">Sicherung erstellen</string>
     <string name="sec_restore">Sicherung wiederherstellen</string>
     <string name="sec_password">Sicherungspasswort</string>
@@ -31,4 +20,8 @@
     <string name="sec_backup_failed">Sicherung fehlgeschlagen. Unvollständige Datei nicht verwenden.</string>
     <string name="sec_delete_all">Alle lokalen Daten löschen</string>
     <string name="sec_delete_warning">Löscht MyNest-Daten und Einstellungen auf dem Gerät dauerhaft. Externe Kopien und Google-Play-Abos werden nicht gelöscht oder gekündigt.</string>
+    <string name="sec_biometric">Biometrischer Schutz</string>
+    <string name="sec_device_hint">Android-Biometrie oder Gerätesperre verwenden. Zuerst eine sichere Bildschirmsperre einrichten.</string>
+    <string name="sec_device_unlock">Bildschirmsperre verwenden</string>
+    <string name="sec_backup_hint">Alle Einträge, Dokumente, Fotos und Einstellungen sind enthalten. Geräteauthentifizierung und Kaufstatus werden nicht kopiert.</string>
 </resources>
