@@ -1,0 +1,6 @@
+<resources>
+    <string name="c_templates">Πρότυπα</string>
+    <string name="c_cleaning">Καθαρισμός</string>
+    <string name="c_seasonal">Εποχιακές εργασίες</string>
+    <string name="c_check">Περιοδικός έλεγχος</string>
+</resources>

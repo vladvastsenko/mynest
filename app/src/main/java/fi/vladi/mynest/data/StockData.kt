@@ -39,7 +39,7 @@ data class StockMovement(@PrimaryKey val id:String=UUID.randomUUID().toString(),
     }
     @Transaction suspend fun consume(id:String,quantity:String,date:String){
         LocalDate.parse(date)
-        val batches=lots(id)
+        val batches=lots(id).filter{it.received<=date}
         val allocation=allocateStock(batches.map{StockLot(it.id,it.expires,it.received,it.quantity)},stockAmount(quantity))
         for((batchId,amount) in allocation){
             val b=batches.first{it.id==batchId};val q=stockAmount(amount)

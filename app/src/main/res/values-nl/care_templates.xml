@@ -1,0 +1,6 @@
+<resources>
+    <string name="c_templates">Sjablonen</string>
+    <string name="c_cleaning">Schoonmaken</string>
+    <string name="c_seasonal">Seizoenswerk</string>
+    <string name="c_check">Periodieke controle</string>
+</resources>

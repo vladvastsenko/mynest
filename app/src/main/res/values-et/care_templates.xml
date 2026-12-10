@@ -1,0 +1,6 @@
+<resources>
+    <string name="c_templates">Mallid</string>
+    <string name="c_cleaning">Puhastamine</string>
+    <string name="c_seasonal">Hooajatööd</string>
+    <string name="c_check">Korrapärane kontroll</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="c_templates">Vorlagen</string>
+    <string name="c_cleaning">Reinigung</string>
+    <string name="c_seasonal">Saisonarbeiten</string>
+    <string name="c_check">Regelmäßige Prüfung</string>
+</resources>

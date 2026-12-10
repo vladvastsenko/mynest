@@ -1,0 +1,6 @@
+<resources>
+    <string name="c_templates">Skabeloner</string>
+    <string name="c_cleaning">Rengøring</string>
+    <string name="c_seasonal">Sæsonarbejde</string>
+    <string name="c_check">Periodisk kontrol</string>
+</resources>
