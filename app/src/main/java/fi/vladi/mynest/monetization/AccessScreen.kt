@@ -3,6 +3,12 @@ package fi.vladi.mynest.monetization
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import androidx.compose.ui.platform.LocalConfiguration
+import java.time.Period
+import java.util.Locale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,7 +22,17 @@ import androidx.compose.ui.window.DialogProperties
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.AccessMode
 
+private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
+    val period=Period.parse(raw).multipliedBy(cycles.coerceAtLeast(1))
+    val measures=mutableListOf<Measure>()
+    if(period.years!=0)measures.add(Measure(period.years,MeasureUnit.YEAR))
+    if(period.months!=0)measures.add(Measure(period.months,MeasureUnit.MONTH))
+    if(period.days!=0)measures.add(Measure(period.days,MeasureUnit.DAY))
+    MeasureFormat.getInstance(locale,MeasureFormat.FormatWidth.WIDE).formatMeasures(*measures.toTypedArray())
+}.getOrDefault(raw)
 @Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,onClose:()->Unit){
+    val locale=LocalConfiguration.current.locales[0]
+    var showPrivacy by remember{mutableStateOf(false)}
     Dialog(onDismissRequest={if(!blocked)onClose()},properties=DialogProperties(dismissOnBackPress=!blocked,dismissOnClickOutside=false,usePlatformDefaultWidth=false)){
         Surface(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp),shape=MaterialTheme.shapes.large){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -30,14 +46,16 @@ import fi.vladi.mynest.core.AccessMode
                 if(state.mode!=AccessMode.PREMIUM)state.offers.forEach{offer->
                     Card{Column(Modifier.padding(12.dp)){
                         if(offer.trial)Text(stringResource(R.string.trial_offer))
-                        offer.phases.forEach{Text(it)}
+                        offer.phases.forEach{phase->Text(phase.price+" / "+periodLabel(phase.period,locale,phase.cycles))}
                         Button(onClick={access.buy(activity,offer.token)},enabled=!state.busy&&!state.pending&&state.mode==AccessMode.FREE_ONLINE){Text(stringResource(R.string.subscribe))}
                     }}
                 }
                 Text(stringResource(R.string.subscription_terms),style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={access.refresh()},enabled=!state.busy){Text(stringResource(R.string.restore_purchase))}
                 OutlinedButton(onClick={runCatching{activity.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/account/subscriptions?sku=mynest_premium&package=fi.vladi.mynest")))}}){Text(stringResource(R.string.manage_subscription))}
-                if(ads.privacyRequired&&state.mode!=AccessMode.PREMIUM)TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}
+                TextButton(onClick={showPrivacy=!showPrivacy}){Text(stringResource(R.string.privacy_title))}
+                if(showPrivacy){Text(stringResource(R.string.privacy_household));Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.privacy_permissions));Text(stringResource(R.string.privacy_delete))}
+                if(ads.privacyRequired&&state.mode==AccessMode.FREE_ONLINE)TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}
                 if(blocked)TextButton(onClick={activity.finish()}){Text(stringResource(R.string.back))}
                 else TextButton(onClick=onClose){Text(stringResource(R.string.back))}
             }

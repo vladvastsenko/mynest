@@ -14,7 +14,8 @@ import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 
-internal data class PlanOffer(val token:String,val phases:List<String>,val trial:Boolean)
+internal data class PricePhase(val price:String,val period:String,val cycles:Int)
+internal data class PlanOffer(val token:String,val phases:List<PricePhase>,val trial:Boolean)
 internal data class AccessState(val mode:AccessMode=AccessMode.FREE_OFFLINE,val checked:Boolean=false,val busy:Boolean=false,val error:Boolean=false,val pending:Boolean=false,val offers:List<PlanOffer> = emptyList())
 internal fun hasInternet(context:Context):Boolean {
     val cm=context.getSystemService(ConnectivityManager::class.java)
@@ -36,7 +37,8 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         if(closed)return
         val old=mutable.value
         val mode=accessMode(hasInternet(context),cache.valid())
-        mutable.value=old.copy(mode=mode)
+        val recheck=(old.mode==AccessMode.PREMIUM && mode!=AccessMode.PREMIUM)||(old.mode==AccessMode.FREE_OFFLINE && mode==AccessMode.FREE_ONLINE)
+        mutable.value=old.copy(mode=mode,checked=if(recheck)false else old.checked)
     }
     fun refresh(){
         tick()
@@ -67,8 +69,9 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
             if(active==null){
                 // Only an authoritative successful query may revoke an existing lease.
                 cache.revoke()
+                tick()
                 mutable.value=mutable.value.copy(checked=true,pending=pending,busy=false,error=candidates.any{it.purchaseState==Purchase.PurchaseState.PURCHASED})
-                tick();loadOffers()
+                loadOffers()
             }else if(active.isAcknowledged){
                 finishGrant(pending);loadOffers()
             }else{
@@ -97,14 +100,14 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
             if(closed)return@queryProductDetailsAsync
             details=response.productDetailsList.firstOrNull()
             val offers=details?.subscriptionOfferDetails.orEmpty().filter{it.basePlanId=="monthly"}.map{offer->
-                PlanOffer(offer.offerToken,offer.pricingPhases.pricingPhaseList.map{it.formattedPrice+" · "+it.billingPeriod},offer.pricingPhases.pricingPhaseList.any{it.priceAmountMicros==0L})
+                PlanOffer(offer.offerToken,offer.pricingPhases.pricingPhaseList.map{PricePhase(it.formattedPrice,it.billingPeriod,it.billingCycleCount)},offer.pricingPhases.pricingPhaseList.any{it.priceAmountMicros==0L})
             }
             mutable.value=mutable.value.copy(offers=offers,error=mutable.value.error||result.responseCode!=BillingClient.BillingResponseCode.OK)
         }
     }
     fun buy(activity:Activity,token:String){
         val p=details?:return
-        if(!hasInternet(context)||mutable.value.mode==AccessMode.PREMIUM||!client.isReady)return
+        if(!hasInternet(context)||mutable.value.mode==AccessMode.PREMIUM||!client.isReady||BuildConfig.PLAY_LICENSE_KEY.isBlank()){mutable.value=mutable.value.copy(error=true);return}
         if(mutable.value.offers.none{it.token==token})return
         val params=BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(p).setOfferToken(token).build()
         val result=client.launchBillingFlow(activity,BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(params)).build())

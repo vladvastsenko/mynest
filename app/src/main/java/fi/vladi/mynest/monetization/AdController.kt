@@ -35,7 +35,7 @@ internal class AdController(private val activity:Activity){
                 privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity){if(allowed&&g==generation)activate()}
             }
-        },{if(allowed&&g==generation)activate()})
+        },{if(allowed&&g==generation){privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;activate()}})
     }
     private fun activate(){
         if(!allowed||!consent.canRequestAds()||activity.isDestroyed)return
@@ -48,7 +48,7 @@ internal class AdController(private val activity:Activity){
     }
     fun privacy(){
         if(!allowed||activity.isDestroyed||!privacyRequired)return
-        ready=false;interstitial=null
+        ready=false;interstitial=null;generation++;loading=false
         UserMessagingPlatform.showPrivacyOptionsForm(activity){
             if(allowed){privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;activate()}
         }

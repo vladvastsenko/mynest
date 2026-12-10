@@ -90,9 +90,10 @@ class MainActivity : AppCompatActivity() {
                 if(online&&(!wasOnline||now-lastRefresh>=300_000)){playAccess.refresh();lastRefresh=now};wasOnline=online;delay(3000)
             }}
             DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
-            LaunchedEffect(access.mode,access.checked){ads.enable(access.mode==AccessMode.FREE_ONLINE&&access.checked)}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
+            LaunchedEffect(access.mode,access.checked,s?.onboarded){ads.enable(s?.onboarded==true&&access.mode==AccessMode.FREE_ONLINE&&access.checked)}
+            LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
             val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
             MaterialTheme(colorScheme = if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))) {
@@ -102,8 +103,7 @@ class MainActivity : AppCompatActivity() {
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
                     else {
-                        if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true
-                        if(admitted)NestHome(s,prefs,::changeLanguage,calendarLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
+                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
                     }
                 }
