@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -65,7 +66,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 Text(stringResource(R.string.calendar),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
                 TextButton(onClick={dayText=today.toString();monthText=YearMonth.from(today).toString()}){Text(stringResource(R.string.event_today))}
                 IconButton(onClick=onNotifications){Icon(Icons.Outlined.Notifications,stringResource(R.string.notification_settings))}
-                IconButton(onClick={adding=true}){Icon(Icons.Outlined.Add,stringResource(R.string.add_event))}
+                IconButton(onClick={editorId=null;adding=true}){Icon(Icons.Outlined.Add,stringResource(R.string.add_event))}
             }
             if(events.isNotEmpty()||!compact) {
                 Text(selectedLabel,style=MaterialTheme.typography.labelLarge)
@@ -94,7 +95,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 Row {
                     week.forEach{ date ->
                         if(date==null)Spacer(Modifier.weight(1f).height(44.dp))
-                        else Surface(onClick={dayText=date.toString()},modifier=Modifier.weight(1f).height(44.dp).padding(1.dp),
+                        else Surface(onClick={dayText=date.toString();editorId=null;adding=true},modifier=Modifier.weight(1f).height(44.dp).padding(1.dp),
                             color=if(date==day)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,shape=MaterialTheme.shapes.small) {
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
                                 Text(date.dayOfMonth.toString(),color=if(date==today)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.bodyMedium)
@@ -161,13 +162,16 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={entry?.let{onDelete(it.id)}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={confirm=false}){Text(stringResource(R.string.back))}})
     AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(if(entry==null)R.string.add_event else R.string.edit))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick={menu="module"},enabled=!automatic,modifier=Modifier.fillMaxWidth()){
+                    Text(stringResource(moduleLabels.getValue(module)),modifier=Modifier.weight(1f))
+                    Icon(Icons.Outlined.ArrowDropDown,contentDescription=null)
+                }
+                DropdownMenu(expanded=menu=="module",onDismissRequest={menu=""}){calendarModules.forEach{m->DropdownMenuItem(text={Text(stringResource(moduleLabels.getValue(m)))},onClick={module=m;record="";menu=""})}}
+            }
             OutlinedTextField(title,{title=it},enabled=!automatic,label={Text(stringResource(R.string.item_title))})
             OutlinedButton(onClick={dateOpen=true},enabled=!automatic,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.event_date)+": "+LocalDate.parse(date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)))}
             OutlinedButton(onClick={timeOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.event_time)+": "+time)}
-            Box {
-                OutlinedButton(onClick={menu="module"},enabled=!automatic){Text(stringResource(moduleLabels.getValue(module)))}
-                DropdownMenu(expanded=menu=="module",onDismissRequest={menu=""}){calendarModules.forEach{m->DropdownMenuItem(text={Text(stringResource(moduleLabels.getValue(m)))},onClick={module=m;record="";menu=""})}}
-            }
             if(records.isNotEmpty()&&!automatic)Box{
                 OutlinedButton(onClick={menu="record"}){Text(records.firstOrNull{it.first==record}?.second?:stringResource(R.string.link_record))}
                 DropdownMenu(expanded=menu=="record",onDismissRequest={menu=""}){
