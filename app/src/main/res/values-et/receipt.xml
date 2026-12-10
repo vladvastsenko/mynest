@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Kokku</string>
+    <string name="receipt_quantity">Kogus</string>
+    <string name="receipt_unit_price">Ühikuhind</string>
+    <string name="receipt_review">Kontrolli tuvastatud väärtusi ja eemalda liigsed read. Tundmatud väärtused võivad jääda tühjaks.</string>
+    <string name="receipt_mismatch">Ridade summad ei ühti kogusummaga. Kontrolli allahindlusi, makse ja muid tasusid.</string>
+</resources>

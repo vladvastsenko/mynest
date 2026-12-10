@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Totaal</string>
+    <string name="receipt_quantity">Aantal</string>
+    <string name="receipt_unit_price">Eenheidsprijs</string>
+    <string name="receipt_review">Controleer herkende waarden en verwijder overbodige regels. Onbekende waarden mogen leeg blijven.</string>
+    <string name="receipt_mismatch">Regelbedragen komen niet overeen met het totaal. Controleer kortingen, belastingen en kosten.</string>
+</resources>

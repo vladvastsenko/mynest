@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">I alt</string>
+    <string name="receipt_quantity">Antal</string>
+    <string name="receipt_unit_price">Enhedspris</string>
+    <string name="receipt_review">Kontrollér genkendte værdier og fjern overflødige linjer. Ukendte værdier kan stå tomme.</string>
+    <string name="receipt_mismatch">Linjesummerne stemmer ikke med totalen. Kontrollér rabatter, skatter og gebyrer.</string>
+</resources>

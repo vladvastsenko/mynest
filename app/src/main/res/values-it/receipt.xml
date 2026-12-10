@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Totale</string>
+    <string name="receipt_quantity">Quantità</string>
+    <string name="receipt_unit_price">Prezzo unitario</string>
+    <string name="receipt_review">Verifica i valori riconosciuti e rimuovi le righe superflue. I valori sconosciuti possono restare vuoti.</string>
+    <string name="receipt_mismatch">Gli importi non coincidono con il totale. Verifica sconti, imposte e costi.</string>
+</resources>

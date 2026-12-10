@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Totalt</string>
+    <string name="receipt_quantity">Antal</string>
+    <string name="receipt_unit_price">Enhetspris</string>
+    <string name="receipt_review">Kontrollera identifierade värden och ta bort överflödiga rader. Okända värden kan lämnas tomma.</string>
+    <string name="receipt_mismatch">Radsummorna stämmer inte med totalen. Kontrollera rabatter, skatter och avgifter.</string>
+</resources>

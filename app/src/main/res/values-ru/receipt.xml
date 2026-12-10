@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Итого</string>
+    <string name="receipt_quantity">Количество</string>
+    <string name="receipt_unit_price">Цена за единицу</string>
+    <string name="receipt_review">Проверьте распознанные значения и удалите лишние строки. Неизвестные значения можно оставить пустыми.</string>
+    <string name="receipt_mismatch">Сумма позиций не совпадает с итогом. Проверьте скидки, налоги и другие начисления.</string>
+</resources>

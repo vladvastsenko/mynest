@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Kopā</string>
+    <string name="receipt_quantity">Daudzums</string>
+    <string name="receipt_unit_price">Vienības cena</string>
+    <string name="receipt_review">Pārbaudiet atpazītās vērtības un noņemiet liekās rindas. Nezināmās vērtības var atstāt tukšas.</string>
+    <string name="receipt_mismatch">Rindu summas neatbilst kopsummai. Pārbaudiet atlaides, nodokļus un maksas.</string>
+</resources>

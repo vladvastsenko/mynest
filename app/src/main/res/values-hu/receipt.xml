@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Összesen</string>
+    <string name="receipt_quantity">Mennyiség</string>
+    <string name="receipt_unit_price">Egységár</string>
+    <string name="receipt_review">Ellenőrizze a felismert értékeket és törölje a felesleges sorokat. Az ismeretlen értékek üresen maradhatnak.</string>
+    <string name="receipt_mismatch">A tételek összege nem egyezik a végösszeggel. Ellenőrizze a kedvezményeket, adókat és díjakat.</string>
+</resources>

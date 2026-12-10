@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Razem</string>
+    <string name="receipt_quantity">Ilość</string>
+    <string name="receipt_unit_price">Cena jednostkowa</string>
+    <string name="receipt_review">Sprawdź rozpoznane wartości i usuń zbędne wiersze. Nieznane wartości mogą pozostać puste.</string>
+    <string name="receipt_mismatch">Kwoty pozycji nie są zgodne z sumą. Sprawdź rabaty, podatki i opłaty.</string>
+</resources>

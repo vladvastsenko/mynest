@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Общо</string>
+    <string name="receipt_quantity">Количество</string>
+    <string name="receipt_unit_price">Единична цена</string>
+    <string name="receipt_review">Проверете разпознатите стойности и премахнете излишните редове. Неизвестните стойности може да останат празни.</string>
+    <string name="receipt_mismatch">Сумите по редовете не съвпадат с общата сума. Проверете отстъпките, данъците и таксите.</string>
+</resources>

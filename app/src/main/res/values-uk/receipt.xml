@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Разом</string>
+    <string name="receipt_quantity">Кількість</string>
+    <string name="receipt_unit_price">Ціна за одиницю</string>
+    <string name="receipt_review">Перевірте розпізнані значення та видаліть зайві рядки. Невідомі значення можна залишити порожніми.</string>
+    <string name="receipt_mismatch">Сума позицій не збігається з підсумком. Перевірте знижки, податки та інші нарахування.</string>
+</resources>

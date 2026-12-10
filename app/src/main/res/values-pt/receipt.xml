@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Total</string>
+    <string name="receipt_quantity">Quantidade</string>
+    <string name="receipt_unit_price">Preço unitário</string>
+    <string name="receipt_review">Verifique os valores reconhecidos e remova as linhas desnecessárias. Os valores desconhecidos podem ficar vazios.</string>
+    <string name="receipt_mismatch">Os valores das linhas não correspondem ao total. Verifique descontos, impostos e encargos.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Spolu</string>
+    <string name="receipt_quantity">Množstvo</string>
+    <string name="receipt_unit_price">Jednotková cena</string>
+    <string name="receipt_review">Skontrolujte rozpoznané hodnoty a odstráňte nepotrebné riadky. Neznáme hodnoty môžu zostať prázdne.</string>
+    <string name="receipt_mismatch">Sumy položiek nezodpovedajú celkovej sume. Skontrolujte zľavy, dane a poplatky.</string>
+</resources>

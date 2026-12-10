@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Iš viso</string>
+    <string name="receipt_quantity">Kiekis</string>
+    <string name="receipt_unit_price">Vieneto kaina</string>
+    <string name="receipt_review">Patikrinkite atpažintas reikšmes ir pašalinkite nereikalingas eilutes. Nežinomos reikšmės gali likti tuščios.</string>
+    <string name="receipt_mismatch">Eilučių sumos nesutampa su bendra suma. Patikrinkite nuolaidas, mokesčius ir išlaidas.</string>
+</resources>

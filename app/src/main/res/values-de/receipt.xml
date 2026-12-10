@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Gesamt</string>
+    <string name="receipt_quantity">Menge</string>
+    <string name="receipt_unit_price">Einzelpreis</string>
+    <string name="receipt_review">Prüfen Sie erkannte Werte und entfernen Sie überflüssige Zeilen. Unbekannte Werte dürfen leer bleiben.</string>
+    <string name="receipt_mismatch">Zeilenbeträge stimmen nicht mit der Gesamtsumme überein. Prüfen Sie Rabatte, Steuern und Gebühren.</string>
+</resources>

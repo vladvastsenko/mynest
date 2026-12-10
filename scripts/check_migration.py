@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v3 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v4 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(3)
+fresh=database(4)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->3, preserved household and shared-document deletion semantics verified")
+print("Migration 1->4, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -49,7 +49,7 @@ v2.execute("INSERT INTO assets VALUES ('a','Existing asset','','','','','', '',N
 v2.execute("INSERT INTO warranties VALUES ('w','a',12,'2027-01-01',30,'')")
 v2.execute("INSERT INTO documents VALUES ('d','Existing PDF','application/pdf','hash',1,'insurance','','2027-01-01','')")
 v2.execute("INSERT INTO asset_documents VALUES ('a','d')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_2_3")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_2_3")[1].split("val MIGRATION_3_4")[0]):
     v2.execute(sql)
 assert v2.execute("SELECT title FROM assets").fetchone()==("Existing asset",)
 assert v2.execute("SELECT title FROM documents").fetchone()==("Existing PDF",)
@@ -59,3 +59,15 @@ v2.execute("INSERT INTO calendar_events VALUES ('e','Appointment','2026-12-10','
 assert v2.execute("SELECT reminders FROM calendar_events").fetchone()==("0,60",)
 assert not v2.execute("PRAGMA foreign_key_check").fetchall()
 print("Direct migration 2->3 preserves assets, documents, warranty and links; calendar inserts verified")
+
+v3=database(3)
+v3.execute("INSERT INTO documents VALUES ('d','Receipt','image/jpeg','hash',1,'receipt','','','')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_3_4")[1]):
+    v3.execute(sql)
+v3.execute("INSERT INTO receipts VALUES ('d','Store','2026-12-10','EUR',350)")
+v3.execute("INSERT INTO receipt_lines VALUES ('d',0,'Milk','2',175,350)")
+assert v3.execute("SELECT totalMinor FROM receipts").fetchone()==(350,)
+v3.execute("DELETE FROM documents WHERE id='d'")
+assert v3.execute("SELECT count(*) FROM receipts").fetchone()==(0,)
+assert v3.execute("SELECT count(*) FROM receipt_lines").fetchone()==(0,)
+print("Migration 3->4 and receipt/document deletion semantics verified")

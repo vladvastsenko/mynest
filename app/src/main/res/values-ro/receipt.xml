@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Total</string>
+    <string name="receipt_quantity">Cantitate</string>
+    <string name="receipt_unit_price">Preț unitar</string>
+    <string name="receipt_review">Verifică valorile recunoscute și elimină rândurile inutile. Valorile necunoscute pot rămâne necompletate.</string>
+    <string name="receipt_mismatch">Sumele pozițiilor nu corespund totalului. Verifică reducerile, taxele și comisioanele.</string>
+</resources>

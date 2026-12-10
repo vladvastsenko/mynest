@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Σύνολο</string>
+    <string name="receipt_quantity">Ποσότητα</string>
+    <string name="receipt_unit_price">Τιμή μονάδας</string>
+    <string name="receipt_review">Ελέγξτε τις αναγνωρισμένες τιμές και αφαιρέστε περιττές γραμμές. Οι άγνωστες τιμές μπορούν να μείνουν κενές.</string>
+    <string name="receipt_mismatch">Τα ποσά γραμμών δεν συμφωνούν με το σύνολο. Ελέγξτε εκπτώσεις, φόρους και χρεώσεις.</string>
+</resources>

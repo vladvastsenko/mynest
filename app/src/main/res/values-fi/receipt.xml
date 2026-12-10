@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Yhteensä</string>
+    <string name="receipt_quantity">Määrä</string>
+    <string name="receipt_unit_price">Yksikköhinta</string>
+    <string name="receipt_review">Tarkista tunnistetut arvot ja poista muut kuin ostorivit. Tuntemattomat arvot voi jättää tyhjiksi.</string>
+    <string name="receipt_mismatch">Rivisummat eivät vastaa yhteissummaa. Tarkista alennukset, verot ja muut maksut.</string>
+</resources>

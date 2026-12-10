@@ -1,0 +1,7 @@
+<resources>
+    <string name="receipt_total">Ukupno</string>
+    <string name="receipt_quantity">Količina</string>
+    <string name="receipt_unit_price">Jedinična cijena</string>
+    <string name="receipt_review">Provjerite prepoznate vrijednosti i uklonite suvišne retke. Nepoznate vrijednosti mogu ostati prazne.</string>
+    <string name="receipt_mismatch">Iznosi stavki ne odgovaraju ukupnom iznosu. Provjerite popuste, poreze i naknade.</string>
+</resources>
