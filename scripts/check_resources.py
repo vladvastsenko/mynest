@@ -24,6 +24,12 @@ assert found == expected, found
 assert {e.attrib[ns+"name"] for e in ET.parse(root/"xml/locales_config.xml").getroot()} == expected
 code = "\n".join(p.read_text(encoding="utf-8") for p in Path("app/src/main/java").rglob("*.kt"))
 assert set(re.findall(r"(?<!android\.)R\.string\.(\w+)",code)) <= set(base)
+# A narrow source guard: network SDK imports belong only to the monetization package.
+for path in Path("app/src/main/java").rglob("*.kt"):
+    if "monetization" in path.parts:
+        continue
+    source = path.read_text(encoding="utf-8")
+    assert not re.search(r"^\s*import\s+(?:com\.google\.android\.gms\.ads|com\.google\.android\.ump|com\.android\.billingclient|okhttp3|retrofit2|java\.net\.(?:URL|HttpURLConnection|Socket)|android\.webkit\.WebView)\b", source, re.M), path
 manifest = ET.parse("app/src/main/AndroidManifest.xml").getroot()
 assert manifest.find("application").attrib[ns+"allowBackup"] == "false"
 assert any(e.attrib.get(ns+"name") == "android.permission.INTERNET" for e in manifest.findall("uses-permission"))
