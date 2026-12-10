@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Polityka prywatności</string>
+    <string name="privacy_local">MyNest zapisuje wpisy, zdjęcia i dokumenty w zaszyfrowanej bazie na urządzeniu. Bez konta, reklam, analityki i przesyłania do dewelopera.</string>
+    <string name="privacy_permissions">Aparat służy do zdjęć i skanowania, powiadomienia do przypomnień. Pliki wybierane są przez Androida. Eksportowane lub udostępniane pliki mogą być niezaszyfrowane i obsługuje je wybrany odbiorca.</string>
+    <string name="privacy_delete">Wpisy pozostają do usunięcia. Wyczyść pamięć aplikacji lub odinstaluj ją, aby usunąć dane lokalne. Kopie eksportowane usuń osobno. Automatyczna kopia Androida jest wyłączona.</string>
+</resources>

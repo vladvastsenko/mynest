@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Datenschutzerklärung</string>
+    <string name="privacy_local">MyNest speichert Einträge, Fotos und Dokumente in einer verschlüsselten Datenbank auf dem Gerät. Kein Konto, keine Werbung, Analyse oder Übermittlung an den Entwickler.</string>
+    <string name="privacy_permissions">Die Kamera dient Fotos und Scans, Benachrichtigungen dienen Erinnerungen. Dateien werden über Android ausgewählt. Exportierte oder geteilte Dateien können unverschlüsselt sein und werden vom gewählten Ziel verarbeitet.</string>
+    <string name="privacy_delete">Einträge bleiben bis zur Löschung erhalten. App-Speicher löschen oder App deinstallieren entfernt lokale Daten. Exportierte Kopien separat löschen. Automatische Android-Sicherung ist deaktiviert.</string>
+</resources>

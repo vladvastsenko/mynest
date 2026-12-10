@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Personvernregler</string>
+    <string name="privacy_local">MyNest lagrer poster, bilder og dokumenter i en kryptert database på enheten. Ingen konto, annonser, analyse eller overføring til utvikleren.</string>
+    <string name="privacy_permissions">Kamera brukes til bilder og skanning, varsler til påminnelser. Filer velges via Android. Eksporterte eller delte filer kan være ukrypterte og håndteres av valgt mottaker.</string>
+    <string name="privacy_delete">Poster beholdes til de slettes. Tøm appens lagring eller avinstaller for å fjerne lokale data. Slett eksporterte kopier separat. Automatisk Android-sikkerhetskopiering er deaktivert.</string>
+</resources>

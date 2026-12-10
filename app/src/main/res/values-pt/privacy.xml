@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Política de privacidade</string>
+    <string name="privacy_local">MyNest guarda registos, fotografias e documentos numa base de dados cifrada no dispositivo. Sem conta, anúncios, análise ou envio ao programador.</string>
+    <string name="privacy_permissions">A câmara serve para fotografias e digitalizações, as notificações para lembretes. Os ficheiros são selecionados pelo Android. Ficheiros exportados ou partilhados podem não estar cifrados e são tratados pelo destino escolhido.</string>
+    <string name="privacy_delete">Os registos permanecem até serem eliminados. Limpe o armazenamento da aplicação ou desinstale-a para apagar dados locais. Elimine cópias exportadas separadamente. A cópia automática Android está desativada.</string>
+</resources>

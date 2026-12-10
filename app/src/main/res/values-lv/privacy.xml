@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Privātuma politika</string>
+    <string name="privacy_local">MyNest glabā ierakstus, fotoattēlus un dokumentus šifrētā ierīces datubāzē. Nav konta, reklāmu, analītikas vai pārsūtīšanas izstrādātājam.</string>
+    <string name="privacy_permissions">Kameru izmanto fotoattēliem un skenēšanai, paziņojumus atgādinājumiem. Failus izvēlas ar Android. Eksportētie vai kopīgotie faili var nebūt šifrēti un tos apstrādā izvēlētais saņēmējs.</string>
+    <string name="privacy_delete">Ieraksti saglabājas līdz dzēšanai. Notīriet lietotnes krātuvi vai atinstalējiet lietotni, lai dzēstu vietējos datus. Eksportētās kopijas dzēsiet atsevišķi. Android automātiskā dublēšana ir izslēgta.</string>
+</resources>

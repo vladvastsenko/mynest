@@ -199,7 +199,7 @@ private sealed interface DatabaseUi {
         if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
-    val goBack = { route = if (linkedRecord.isNotBlank()) "calendar" else if (route == "dashboard" || route == "language") "settings" else "home";linkedRecord="" }
+    val goBack = { route = if (linkedRecord.isNotBlank()) "calendar" else if (route == "dashboard" || route == "language" || route == "privacy") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -223,7 +223,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
             var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
@@ -306,6 +306,15 @@ private sealed interface DatabaseUi {
                     else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
                 }) { Text(stringResource(R.string.notification_settings)) } }
                 item { Text(stringResource(R.string.local_only), style = MaterialTheme.typography.bodyMedium) }
+                item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
+            }
+        } else if (route == "privacy") {
+            LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }
+                item { Text(stringResource(R.string.privacy_local)) }
+                item { Text(stringResource(R.string.privacy_permissions)) }
+                item { Text(stringResource(R.string.privacy_delete)) }
+                item { Text("vladi.fi") }
             }
         } else if (route == "dashboard") {
             DashboardSettings(settings.dashboard, Modifier.padding(padding)) { layout -> scope.launch { prefs.saveDashboard(layout); route = "settings" } }

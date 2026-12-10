@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Adatvédelmi tájékoztató</string>
+    <string name="privacy_local">A MyNest a bejegyzéseket, fotókat és dokumentumokat titkosított adatbázisban tárolja az eszközön. Nincs fiók, reklám, elemzés vagy továbbítás a fejlesztőnek.</string>
+    <string name="privacy_permissions">A kamera fotókhoz és beolvasáshoz, az értesítések emlékeztetőkhöz szükségesek. A fájlok az Androidon keresztül választhatók. Az exportált vagy megosztott fájlok titkosítatlanok lehetnek, és a választott cél kezeli őket.</string>
+    <string name="privacy_delete">A bejegyzések törlésig megmaradnak. Törölje az alkalmazás tárhelyét vagy távolítsa el az alkalmazást a helyi adatok törléséhez. Az exportált másolatokat külön törölje. Az Android automatikus mentése ki van kapcsolva.</string>
+</resources>

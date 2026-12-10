@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Zásady ochrany súkromia</string>
+    <string name="privacy_local">MyNest ukladá záznamy, fotografie a dokumenty do šifrovanej databázy v zariadení. Bez účtu, reklamy, analytiky alebo prenosu vývojárovi.</string>
+    <string name="privacy_permissions">Fotoaparát slúži na fotografie a skenovanie, upozornenia na pripomienky. Súbory sa vyberajú cez Android. Exportované alebo zdieľané súbory môžu byť nešifrované a spracúva ich vybraný príjemca.</string>
+    <string name="privacy_delete">Záznamy zostávajú do vymazania. Vymažte úložisko aplikácie alebo ju odinštalujte na odstránenie miestnych údajov. Exportované kópie vymažte osobitne. Automatické zálohovanie Androidu je vypnuté.</string>
+</resources>

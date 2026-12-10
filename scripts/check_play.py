@@ -18,7 +18,9 @@ for p in manifests:
     assert application.get(ns+"allowBackup")=="false"
     for component in application:
         if component.tag in ("activity","activity-alias","receiver","service","provider") and component.get(ns+"exported")=="true":
-            assert component.get(ns+"name")=="fi.vladi.mynest.MainActivity",component.attrib
+            name=component.get(ns+"name")
+            protected_profile=(component.tag=="receiver" and name=="androidx.profileinstaller.ProfileInstallReceiver" and component.get(ns+"permission")=="android.permission.DUMP")
+            assert name=="fi.vladi.mynest.MainActivity" or protected_profile,component.attrib
 paths=(app/"build/play-runtime-artifacts.txt").read_text().splitlines()
 seen=[]
 for path in paths:

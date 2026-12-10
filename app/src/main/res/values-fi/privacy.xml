@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Tietosuojakäytäntö</string>
+    <string name="privacy_local">MyNest tallentaa tietueet, kuvat ja asiakirjat laitteesi salattuun tietokantaan. Ei tiliä, mainoksia, analytiikkaa eikä tiedonsiirtoa kehittäjälle.</string>
+    <string name="privacy_permissions">Kameraa käytetään kuviin ja skannaukseen, ilmoituksia muistutuksiin. Tiedostot valitaan Androidin kautta. Viedyt tai jaetut tiedostot voivat olla salaamattomia ja niiden käsittelystä vastaa valitsemasi kohde.</string>
+    <string name="privacy_delete">Tietueet säilyvät poistamiseen asti. Tyhjennä sovelluksen tallennustila tai poista sovellus paikallisten tietojen poistamiseksi. Poista viedyt kopiot erikseen. Androidin automaattinen varmuuskopiointi on pois käytöstä.</string>
+</resources>

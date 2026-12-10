@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Politique de confidentialité</string>
+    <string name="privacy_local">MyNest conserve vos fiches, photos et documents dans une base chiffrée sur votre appareil. Aucun compte, publicité, analyse ni transfert au développeur.</string>
+    <string name="privacy_permissions">La caméra sert aux photos et scans, les notifications aux rappels. Les fichiers sont sélectionnés via Android. Les fichiers exportés ou partagés peuvent être non chiffrés et sont traités par le destinataire choisi.</string>
+    <string name="privacy_delete">Les fiches sont conservées jusqu’à suppression. Effacez le stockage de l’application ou désinstallez-la pour supprimer les données locales. Supprimez séparément les copies exportées. La sauvegarde automatique Android est désactivée.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="privacy_title">Privatumo politika</string>
+    <string name="privacy_local">MyNest saugo įrašus, nuotraukas ir dokumentus šifruotoje įrenginio duomenų bazėje. Nėra paskyros, reklamos, analizės ar perdavimo kūrėjui.</string>
+    <string name="privacy_permissions">Kamera naudojama fotografuoti ir skenuoti, pranešimai – priminimams. Failai pasirenkami per Android. Eksportuoti ar bendrinami failai gali būti nešifruoti ir tvarkomi pasirinkto gavėjo.</string>
+    <string name="privacy_delete">Įrašai saugomi iki ištrynimo. Išvalykite programos saugyklą arba pašalinkite programą vietiniams duomenims ištrinti. Eksportuotas kopijas ištrinkite atskirai. Automatinė Android atsarginė kopija išjungta.</string>
+</resources>
