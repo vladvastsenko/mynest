@@ -15,6 +15,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 
@@ -27,8 +29,14 @@ private val Forest=Color(0xFF30493C)
     }
 }
 
-@Composable internal fun WelcomeArtwork(){
-    BrandArtwork(Modifier.fillMaxSize())
+@Composable internal fun WelcomeArtwork(greetingText:String=""){
+    Column(Modifier.fillMaxSize().background(Cream).safeDrawingPadding()){
+        if(greetingText.isNotBlank()){
+            Text(greetingText,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+                color=Forest,style=MaterialTheme.typography.headlineMedium,textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
+        }
+        BrandArtwork(Modifier.weight(1f).fillMaxWidth())
+    }
 }
 
 @Composable internal fun LanguagePicker(initial:String,firstRun:Boolean=false,busy:Boolean=false,onChoose:(String)->Unit){
@@ -38,21 +46,9 @@ private val Forest=Color(0xFF30493C)
     val colors=lightColorScheme(primary=Color(0xFF466F59),surface=Cream,background=Cream,onSurface=Forest,onBackground=Forest)
     if(firstRun){
         MaterialTheme(colorScheme=colors){
-            BoxWithConstraints(Modifier.fillMaxSize().background(Cream).safeDrawingPadding()){
-                if(maxWidth>maxHeight){
-                    Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically){
-                        BrandArtwork(Modifier.weight(1f).fillMaxHeight())
-                        Column(Modifier.weight(1f).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                            LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
-                        }
-                    }
-                }else{
-                    Column(Modifier.fillMaxSize()){
-                        BrandArtwork(Modifier.weight(1f).fillMaxWidth())
-                        Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                            LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
-                        }
-                    }
+            Box(Modifier.fillMaxSize().background(Cream).safeDrawingPadding().padding(20.dp),contentAlignment=Alignment.Center){
+                Column(Modifier.widthIn(max=480.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                    LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
                 }
             }
         }
