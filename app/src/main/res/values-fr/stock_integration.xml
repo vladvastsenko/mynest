@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Ajouter le reçu au stock</string>
+    <string name="s_receipt_review">Sélectionnez les produits existants et confirmez les quantités dans leurs unités. Les lignes non sélectionnées seront ignorées. Le reçu ne peut être importé qu’une fois.</string>
+    <string name="s_receipt_imported">Reçu déjà importé</string>
+    <string name="s_to_shopping">Ajouter le manque à la liste de courses</string>
+    <string name="s_low_alert">Stock faible : consultez MyNest.</string>
+</resources>

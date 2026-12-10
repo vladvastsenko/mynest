@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Προσθήκη απόδειξης στο απόθεμα</string>
+    <string name="s_receipt_review">Επιλέξτε υπάρχοντα προϊόντα και επιβεβαιώστε τις ποσότητες στις μονάδες τους. Οι μη επιλεγμένες γραμμές παραλείπονται. Η απόδειξη εισάγεται μόνο μία φορά.</string>
+    <string name="s_receipt_imported">Η απόδειξη έχει εισαχθεί</string>
+    <string name="s_to_shopping">Προσθήκη ελλείμματος στη λίστα αγορών</string>
+    <string name="s_low_alert">Χαμηλό απόθεμα: ελέγξτε το MyNest.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Nyugta hozzáadása a készlethez</string>
+    <string name="s_receipt_review">Válasszon meglévő termékeket és erősítse meg a mennyiségeket a saját egységükben. A ki nem választott sorok kimaradnak. A nyugta csak egyszer importálható.</string>
+    <string name="s_receipt_imported">Nyugta már importálva</string>
+    <string name="s_to_shopping">Hiányzó mennyiség a bevásárlólistára</string>
+    <string name="s_low_alert">Alacsony készlet: ellenőrizze a MyNestet.</string>
+</resources>

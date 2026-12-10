@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Adaugă bonul la stoc</string>
+    <string name="s_receipt_review">Selectează produse existente și confirmă cantitățile în unitățile lor. Rândurile neselectate sunt omise. Bonul poate fi importat o singură dată.</string>
+    <string name="s_receipt_imported">Bon deja importat</string>
+    <string name="s_to_shopping">Adaugă lipsa la lista de cumpărături</string>
+    <string name="s_low_alert">Stoc scăzut: verifică MyNest.</string>
+</resources>

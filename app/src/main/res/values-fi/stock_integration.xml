@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Lisää kuitti varastoon</string>
+    <string name="s_receipt_review">Valitse olemassa olevat tuotteet ja vahvista määrät niiden yksiköissä. Valitsemattomat rivit ohitetaan. Kuitin voi tuoda vain kerran.</string>
+    <string name="s_receipt_imported">Kuitti on jo tuotu</string>
+    <string name="s_to_shopping">Lisää puuttuva määrä ostoslistaan</string>
+    <string name="s_low_alert">Varasto vähissä: tarkista MyNest.</string>
+</resources>

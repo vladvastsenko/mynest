@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Pridať doklad do zásob</string>
+    <string name="s_receipt_review">Vyberte existujúce produkty a potvrďte množstvá v ich jednotkách. Nevybrané riadky sa preskočia. Doklad možno importovať iba raz.</string>
+    <string name="s_receipt_imported">Doklad už importovaný</string>
+    <string name="s_to_shopping">Pridať chýbajúce množstvo do nákupného zoznamu</string>
+    <string name="s_low_alert">Nízka zásoba: skontrolujte MyNest.</string>
+</resources>

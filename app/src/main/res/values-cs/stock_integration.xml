@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Přidat účtenku do zásob</string>
+    <string name="s_receipt_review">Vyberte existující produkty a potvrďte množství v jejich jednotkách. Nevybrané řádky se přeskočí. Účtenku lze importovat pouze jednou.</string>
+    <string name="s_receipt_imported">Účtenka již importována</string>
+    <string name="s_to_shopping">Přidat chybějící množství do nákupního seznamu</string>
+    <string name="s_low_alert">Nízká zásoba: zkontrolujte MyNest.</string>
+</resources>

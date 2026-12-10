@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Beleg zum Bestand hinzufügen</string>
+    <string name="s_receipt_review">Vorhandene Produkte auswählen und Mengen in deren Einheiten bestätigen. Nicht ausgewählte Zeilen werden übersprungen. Der Beleg kann nur einmal importiert werden.</string>
+    <string name="s_receipt_imported">Beleg bereits importiert</string>
+    <string name="s_to_shopping">Fehlmenge zur Einkaufsliste hinzufügen</string>
+    <string name="s_low_alert">Niedriger Bestand: MyNest prüfen.</string>
+</resources>

@@ -1,0 +1,51 @@
+package fi.vladi.mynest.feature.stock
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fi.vladi.mynest.R
+import fi.vladi.mynest.core.*
+import fi.vladi.mynest.data.*
+import kotlinx.coroutines.*
+import java.util.UUID
+
+@Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,onStock:(String)->Unit){
+ val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
+ var editing by rememberSaveable{mutableStateOf<String?>(null)}
+ var deleting by rememberSaveable{mutableStateOf<String?>(null)}
+ var busy by remember{mutableStateOf(false)}
+ var failed by remember{mutableStateOf(false)}
+ val scope=rememberCoroutineScope()
+ fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
+ if(editing!=null){
+  val old=items.firstOrNull{it.id==editing}
+  var title by rememberSaveable(editing){mutableStateOf(old?.title.orEmpty())}
+  var quantity by rememberSaveable(editing){mutableStateOf(old?.quantity.orEmpty())}
+  var unit by rememberSaveable(editing){mutableStateOf(old?.unit.orEmpty())}
+  val valid=title.isNotBlank()&&(quantity.isBlank()||runCatching{stockAmount(quantity).signum()>0}.getOrDefault(false))
+  AlertDialog(onDismissRequest={if(!busy)editing=null},title={Text(stringResource(R.string.shopping))},text={Column{
+   OutlinedTextField(title,{title=it},label={Text(stringResource(R.string.item_title))},enabled=old?.productId==null&&!busy)
+   OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
+   OutlinedTextField(unit,{unit=it},label={Text(stringResource(R.string.units))},enabled=old?.productId==null&&!busy)
+  }},confirmButton={TextButton(enabled=valid&&!busy,onClick={work{
+    db.shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false));editing=null
+  }}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
+ }
+ if(deleting!=null)AlertDialog(onDismissRequest={deleting=null},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={val id=deleting?:return@TextButton;work{db.shopping().delete(id);deleting=null}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={deleting=null}){Text(stringResource(R.string.back))}})
+ LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+  if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
+  if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+  item{Button(onClick={editing=""},enabled=!busy){Text("+ "+stringResource(R.string.shopping))}}
+  items(items,key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
+   Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
+   Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
+   entry.productId?.let{id->TextButton(onClick={onStock(id)}){Text(stringResource(R.string.open_record))}}
+  }}}
+ }
+}

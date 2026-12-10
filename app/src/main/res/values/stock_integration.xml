@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Add receipt to stock</string>
+    <string name="s_receipt_review">Select existing products and confirm quantities in their units. Unselected lines will be skipped. This receipt can be imported only once.</string>
+    <string name="s_receipt_imported">Receipt already imported</string>
+    <string name="s_to_shopping">Add shortage to shopping list</string>
+    <string name="s_low_alert">Low stock: check MyNest.</string>
+</resources>

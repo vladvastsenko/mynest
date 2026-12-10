@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Pievienot čeku krājumiem</string>
+    <string name="s_receipt_review">Izvēlieties esošos produktus un apstipriniet daudzumu to vienībās. Neatlasītās rindas tiks izlaistas. Čeku var importēt tikai vienreiz.</string>
+    <string name="s_receipt_imported">Čeks jau importēts</string>
+    <string name="s_to_shopping">Pievienot trūkstošo daudzumu iepirkumu sarakstam</string>
+    <string name="s_low_alert">Maz krājumu: pārbaudiet MyNest.</string>
+</resources>

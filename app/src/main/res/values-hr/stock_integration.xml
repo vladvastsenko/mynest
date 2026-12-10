@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Dodaj račun zalihama</string>
+    <string name="s_receipt_review">Odaberite postojeće proizvode i potvrdite količine u njihovim jedinicama. Neodabrani redci se preskaču. Račun se može uvesti samo jednom.</string>
+    <string name="s_receipt_imported">Račun je već uvezen</string>
+    <string name="s_to_shopping">Dodaj manjak na popis za kupnju</string>
+    <string name="s_low_alert">Niske zalihe: provjerite MyNest.</string>
+</resources>

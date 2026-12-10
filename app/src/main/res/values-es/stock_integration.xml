@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Añadir recibo a existencias</string>
+    <string name="s_receipt_review">Selecciona productos existentes y confirma cantidades en sus unidades. Se omiten las líneas no seleccionadas. El recibo solo puede importarse una vez.</string>
+    <string name="s_receipt_imported">Recibo ya importado</string>
+    <string name="s_to_shopping">Añadir faltante a la lista de compras</string>
+    <string name="s_low_alert">Stock bajo: consulta MyNest.</string>
+</resources>

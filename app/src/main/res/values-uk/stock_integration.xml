@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Перенести чек до запасів</string>
+    <string name="s_receipt_review">Виберіть наявні товари та підтвердьте кількість у їхніх одиницях. Невибрані рядки пропускаються. Чек можна перенести лише один раз.</string>
+    <string name="s_receipt_imported">Чек уже перенесено</string>
+    <string name="s_to_shopping">Додати нестачу до списку покупок</string>
+    <string name="s_low_alert">Запаси закінчуються: перевірте MyNest.</string>
+</resources>

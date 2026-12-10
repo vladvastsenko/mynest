@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Føj kvittering til lager</string>
+    <string name="s_receipt_review">Vælg eksisterende produkter og bekræft mængder i deres enheder. Ikke valgte linjer springes over. Kvitteringen kan kun importeres én gang.</string>
+    <string name="s_receipt_imported">Kvitteringen er allerede importeret</string>
+    <string name="s_to_shopping">Føj mangel til indkøbslisten</string>
+    <string name="s_low_alert">Lav beholdning: se MyNest.</string>
+</resources>

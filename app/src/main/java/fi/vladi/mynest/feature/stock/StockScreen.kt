@@ -86,6 +86,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
                 Text(stockText(stockTotal(batches,p.id))+" "+p.unit,style=MaterialTheme.typography.titleLarge)
                 if(stockLow(stockTotal(batches,p.id),p.minimum))Text(stringResource(R.string.s_low),color=MaterialTheme.colorScheme.error)
                 Row{TextButton(onClick={prefill="";mode="edit"},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={mode="delete"},enabled=!busy){Text(stringResource(R.string.delete))}}
+                if(stockLow(stockTotal(batches,p.id),p.minimum))OutlinedButton(onClick={work{db.addShortage(p.id)}},enabled=!busy){Text(stringResource(R.string.s_to_shopping))}
                 Button(onClick={mode="receive"},enabled=!busy){Text("+ "+stringResource(R.string.s_receive))}
                 OutlinedButton(onClick={mode="consume"},enabled=!busy&&stockTotal(batches,p.id).signum()>0){Text("− "+stringResource(R.string.s_consume))}
             }

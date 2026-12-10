@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Pridėti kvitą prie atsargų</string>
+    <string name="s_receipt_review">Pasirinkite esamus produktus ir patvirtinkite kiekius jų vienetais. Nepasirinktos eilutės praleidžiamos. Kvitą galima importuoti tik kartą.</string>
+    <string name="s_receipt_imported">Kvitas jau importuotas</string>
+    <string name="s_to_shopping">Pridėti trūkstamą kiekį į pirkinių sąrašą</string>
+    <string name="s_low_alert">Mažos atsargos: patikrinkite MyNest.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Lägg till kvitto i lager</string>
+    <string name="s_receipt_review">Välj befintliga produkter och bekräfta mängder i deras enheter. Ej valda rader hoppas över. Kvittot kan importeras en gång.</string>
+    <string name="s_receipt_imported">Kvittot har redan importerats</string>
+    <string name="s_to_shopping">Lägg brist i inköpslistan</string>
+    <string name="s_low_alert">Lågt lager: kontrollera MyNest.</string>
+</resources>

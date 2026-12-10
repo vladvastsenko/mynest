@@ -292,6 +292,9 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     if(viewer) FullDocumentViewer(document,store,page,pageCount?:0,onPage={page=it},onClose={viewer=false})
     val receiptDao=remember(db){db.receipts()}
     val receipt by remember(document.id,receiptDao){receiptDao.observe(document.id)}.collectAsStateWithLifecycle(initialValue=null)
+    val stockImports by remember(db){db.shopping().imports()}.collectAsStateWithLifecycle(emptyList())
+    var stockImportOpen by rememberSaveable(document.id){mutableStateOf(false)}
+    if(stockImportOpen)receipt?.let{fi.vladi.mynest.feature.stock.ReceiptStockDialog(db,it){stockImportOpen=false}}
     var receiptOpen by rememberSaveable(document.id){mutableStateOf(false)}
     var correctionOpen by rememberSaveable(document.id){mutableStateOf(false)}
     if(correctionOpen) ScanCorrection(document,store,page,onClose={correctionOpen=false}){image->
@@ -359,6 +362,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         }
         item { Field(text,{text=it},R.string.recognized_text,true) }
         item { OutlinedButton(onClick={receiptOpen=true},enabled=!busy&&!ocrBusy){Text(stringResource(R.string.receipt_category)+" · "+stringResource(R.string.edit))} }
+        if(receipt!=null)item{val imported=stockImports.any{it.documentId==document.id};OutlinedButton(onClick={stockImportOpen=true},enabled=!imported&&!busy&&!ocrBusy){Text(stringResource(if(imported)R.string.s_receipt_imported else R.string.s_from_receipt))}}
         item {
             val updated = if(valid) document.copy(title=title.trim(),category=category.trim(),tags=tags.trim(),expiresOn=parseIsoDate(expires)?.toString().orEmpty(),recognizedText=text) else null
             Button(enabled=updated!=null&&!busy&&!ocrBusy,onClick={updated?.let(onSave)}){Text(stringResource(R.string.save))}

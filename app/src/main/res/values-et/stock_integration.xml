@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Lisa tšekk varudesse</string>
+    <string name="s_receipt_review">Vali olemasolevad tooted ja kinnita kogused nende ühikutes. Valimata read jäetakse vahele. Tšeki saab importida ainult üks kord.</string>
+    <string name="s_receipt_imported">Tšekk on juba imporditud</string>
+    <string name="s_to_shopping">Lisa puudujääk ostunimekirja</string>
+    <string name="s_low_alert">Varud vähenevad: vaata MyNesti.</string>
+</resources>

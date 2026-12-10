@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Aggiungi scontrino alle scorte</string>
+    <string name="s_receipt_review">Seleziona prodotti esistenti e conferma le quantità nelle loro unità. Le righe non selezionate vengono saltate. Lo scontrino si può importare una sola volta.</string>
+    <string name="s_receipt_imported">Scontrino già importato</string>
+    <string name="s_to_shopping">Aggiungi quantità mancante alla lista</string>
+    <string name="s_low_alert">Scorte basse: controlla MyNest.</string>
+</resources>

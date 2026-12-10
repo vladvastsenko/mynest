@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Dodaj paragon do zapasów</string>
+    <string name="s_receipt_review">Wybierz istniejące produkty i potwierdź ilości w ich jednostkach. Niewybrane wiersze zostaną pominięte. Paragon można zaimportować tylko raz.</string>
+    <string name="s_receipt_imported">Paragon już zaimportowany</string>
+    <string name="s_to_shopping">Dodaj brakującą ilość do listy zakupów</string>
+    <string name="s_low_alert">Niski zapas: sprawdź MyNest.</string>
+</resources>

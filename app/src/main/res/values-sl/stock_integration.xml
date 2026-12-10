@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Dodaj račun v zalogo</string>
+    <string name="s_receipt_review">Izberite obstoječe izdelke in potrdite količine v njihovih enotah. Neizbrane vrstice se preskočijo. Račun lahko uvozite samo enkrat.</string>
+    <string name="s_receipt_imported">Račun že uvožen</string>
+    <string name="s_to_shopping">Dodaj manjkajočo količino na nakupovalni seznam</string>
+    <string name="s_low_alert">Nizka zaloga: preverite MyNest.</string>
+</resources>

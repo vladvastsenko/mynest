@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Bon toevoegen aan voorraad</string>
+    <string name="s_receipt_review">Selecteer bestaande producten en bevestig hoeveelheden in hun eenheden. Niet-geselecteerde regels worden overgeslagen. De bon kan slechts eenmaal worden geïmporteerd.</string>
+    <string name="s_receipt_imported">Bon al geïmporteerd</string>
+    <string name="s_to_shopping">Tekort toevoegen aan boodschappenlijst</string>
+    <string name="s_low_alert">Lage voorraad: bekijk MyNest.</string>
+</resources>

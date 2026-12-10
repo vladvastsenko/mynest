@@ -1,0 +1,7 @@
+<resources>
+    <string name="s_from_receipt">Добави бележка към наличностите</string>
+    <string name="s_receipt_review">Изберете съществуващи продукти и потвърдете количествата в техните единици. Неизбраните редове се пропускат. Бележката може да се импортира само веднъж.</string>
+    <string name="s_receipt_imported">Бележката вече е импортирана</string>
+    <string name="s_to_shopping">Добави недостига към списъка за покупки</string>
+    <string name="s_low_alert">Ниска наличност: проверете MyNest.</string>
+</resources>
