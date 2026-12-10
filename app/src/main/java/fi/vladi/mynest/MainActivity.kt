@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.monetization.*
@@ -117,6 +118,24 @@ class MainActivity : AppCompatActivity() {
             var welcomeDone by rememberSaveable{mutableStateOf(false)}
             var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
             var savingLanguage by remember{mutableStateOf(false)}
+            var welcomeName by remember{mutableStateOf("")}
+            LaunchedEffect(s?.onboarded,welcomeDone,locked){
+                welcomeName=""
+                if(s?.onboarded==true&&!welcomeDone&&!locked){
+                    try{
+                        welcomeName=withContext(Dispatchers.IO){
+                            NestDatabase.get(applicationContext).households().observe().first()?.displayName.orEmpty()
+                        }
+                    }catch(e:CancellationException){throw e}
+                    catch(_:Exception){}
+                    catch(_:LinkageError){}
+                }
+            }
+            val hello=stringResource(when(greeting(LocalTime.now().hour)){
+                Greeting.MORNING -> R.string.morning
+                Greeting.AFTERNOON -> R.string.afternoon
+                Greeting.EVENING -> R.string.evening
+            })
             LaunchedEffect(s?.onboarded,welcomeDone){
                 if(s?.onboarded==true&&!welcomeDone){
                     if(welcomeDeadline==0L)welcomeDeadline=SystemClock.elapsedRealtime()+WELCOME_MS
@@ -130,15 +149,19 @@ class MainActivity : AppCompatActivity() {
             val scope = rememberCoroutineScope()
             MaterialTheme(colorScheme = if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    if(s == null) WelcomeArtwork()
+                    if(s == null) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator()}
                     else if(!s.onboarded&&!locked) LanguagePicker(suggestedLanguage(Locale.getDefault().language),firstRun=true,busy=savingLanguage) { tag ->
                         savingLanguage=true
                         scope.launch {
-                            try{prefs.finishOnboarding();changeLanguage(tag)}
+                            try{
+                                welcomeDone=true
+                                prefs.finishOnboarding()
+                                changeLanguage(tag)
+                            }
                             finally{savingLanguage=false}
                         }
                     }
-                    else if(s.onboarded&&!welcomeDone) WelcomeArtwork()
+                    else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
                     else {
                         if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}
@@ -287,14 +310,10 @@ private sealed interface DatabaseUi {
         topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
-            var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
-            LaunchedEffect(Unit) { while (true) { hour = LocalTime.now().hour; delay(30_000) } }
-            val hello = stringResource(when(greeting(hour)) { Greeting.MORNING -> R.string.morning; Greeting.AFTERNOON -> R.string.afternoon; Greeting.EVENING -> R.string.evening })
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
             LazyVerticalGrid(columns = GridCells.Adaptive(if (wide) 155.dp else 112.dp), modifier = Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if(household?.displayName.isNullOrBlank()) hello else "$hello, ${household?.displayName}!", style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.tagline))
                         TextButton(onClick=onPlan){Text(if(access.mode==AccessMode.PREMIUM)"MyNest Premium" else "Free · Premium") }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
