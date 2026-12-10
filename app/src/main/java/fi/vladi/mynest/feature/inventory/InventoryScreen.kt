@@ -93,7 +93,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             loadedAssets == null || loadedDocuments == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
             selectedDoc != null && document == null -> TextButton(onClick={selectedDoc=null}){Text(stringResource(R.string.back))}
             selectedAsset != null && asset == null -> TextButton(onClick={selectedAsset=null;editing=false}){Text(stringResource(R.string.back))}
-            document != null -> DocumentEditor(document, store, db.receipts(), assets, busy, onBack = { selectedDoc = null },
+            document != null -> DocumentEditor(document, store, db, assets, busy, onBack = { selectedDoc = null },
                 onSave = { updated -> perform { dao.updateDocument(updated); selectedDoc = null } },
                 onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null } },
                 onLink = { id -> perform { dao.link(AssetDocument(id, document.id)) } },
@@ -265,7 +265,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     },confirmButton={TextButton(onClick={value?.let(onSave)},enabled=value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
 }
 
-@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,receiptDao:ReceiptDao,assets:List<Asset>,busy:Boolean,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints)->Unit) {
+@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,db:NestDatabase,assets:List<Asset>,busy:Boolean,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints)->Unit) {
     var title by rememberSaveable(document.id){mutableStateOf(document.title)}
     var tags by rememberSaveable(document.id){mutableStateOf(document.tags)}
     var expires by rememberSaveable(document.id){mutableStateOf(document.expiresOn)}
@@ -290,6 +290,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     LaunchedEffect(pageCount){page=page.coerceIn(0,((pageCount?:1)-1).coerceAtLeast(0))}
     var viewer by rememberSaveable(document.id){mutableStateOf(false)}
     if(viewer) FullDocumentViewer(document,store,page,pageCount?:0,onPage={page=it},onClose={viewer=false})
+    val receiptDao=remember(db){db.receipts()}
     val receipt by remember(document.id,receiptDao){receiptDao.observe(document.id)}.collectAsStateWithLifecycle(initialValue=null)
     var receiptOpen by rememberSaveable(document.id){mutableStateOf(false)}
     var correctionOpen by rememberSaveable(document.id){mutableStateOf(false)}
@@ -298,14 +299,26 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         check(recognized.isNotBlank())
         text=if(text.isBlank())recognized else text+"\\n\\n"+recognized
     }
+    var savingReceipt by remember{mutableStateOf(false)}
+    var receiptFailed by rememberSaveable{mutableStateOf(false)}
     if(receiptOpen){
         val config=Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(ocrLanguage))}
         val localized=context.createConfigurationContext(config)
         val hints=remember(text,ocrLanguage){receiptHints(text,listOf(localized.getString(R.string.receipt_total),"TOTAL"),listOf(localized.getString(R.string.shop),"Merchant","Store"))}
-        ReceiptEditor(document.id,receipt,hints,onClose={receiptOpen=false},onSave={record,lines->
-            scope.launch{
-                try{receiptDao.save(record,lines);category="receipt";receiptOpen=false}
-                catch(e:CancellationException){throw e}catch(_:Exception){ocrFailed=true}
+        ReceiptEditor(document.id,receipt,hints,savingReceipt,receiptFailed,onClose={if(!savingReceipt)receiptOpen=false},onSave={record,lines->
+            if(!savingReceipt){
+                savingReceipt=true;receiptFailed=false
+                scope.launch{
+                    try{
+                        db.withTransaction {
+                            val latest=db.inventory().document(document.id) ?: error("Document deleted")
+                            receiptDao.save(record,lines)
+                            db.inventory().updateDocument(latest.copy(category="receipt",recognizedText=text))
+                        }
+                        category="receipt";receiptOpen=false
+                    }catch(e:CancellationException){throw e}catch(_:Exception){receiptFailed=true}
+                    finally{savingReceipt=false}
+                }
             }
         })
     }

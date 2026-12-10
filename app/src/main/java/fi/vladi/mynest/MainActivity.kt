@@ -59,9 +59,9 @@ class MainActivity : AppCompatActivity() {
     @Suppress("DEPRECATION")
     private fun consumeShare(intent:Intent?) {
         if(intent?.action !in listOf(Intent.ACTION_SEND,Intent.ACTION_SEND_MULTIPLE))return
-        val uris=if(intent?.action==Intent.ACTION_SEND_MULTIPLE)intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty() else listOfNotNull(intent?.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        val uris=runCatching { if(intent?.action==Intent.ACTION_SEND_MULTIPLE)intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty() else listOfNotNull(intent?.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)) }.getOrDefault(emptyList())
         val clip=intent?.clipData?.let{c->(0 until c.itemCount).mapNotNull{c.getItemAt(it).uri}}.orEmpty()
-        sharedFiles=(uris+clip).filter{it.scheme=="content"}.distinct().take(30)
+        sharedFiles=(sharedFiles+uris+clip).filter{it.scheme=="content"}.distinct().take(30)
         intent?.action=Intent.ACTION_MAIN
     }
     private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }

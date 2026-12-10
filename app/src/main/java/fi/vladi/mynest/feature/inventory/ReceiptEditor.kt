@@ -15,7 +15,7 @@ import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import java.util.Locale
 
-@Composable internal fun ReceiptEditor(docId:String,existing:ReceiptBundle?,hints:ReceiptHints,onClose:()->Unit,onSave:(Receipt,List<ReceiptLine>)->Unit) {
+@Composable internal fun ReceiptEditor(docId:String,existing:ReceiptBundle?,hints:ReceiptHints,saving:Boolean,failed:Boolean,onClose:()->Unit,onSave:(Receipt,List<ReceiptLine>)->Unit) {
     var merchant by rememberSaveable{mutableStateOf(existing?.receipt?.merchant?:hints.merchant)}
     var date by rememberSaveable{mutableStateOf(existing?.receipt?.date?:hints.date)}
     var currency by rememberSaveable{mutableStateOf(existing?.receipt?.currency?:hints.currency)}
@@ -37,7 +37,7 @@ import java.util.Locale
     val mismatch=candidate?.let{(receipt,lines)->
         receipt.totalMinor!=null&&lines.isNotEmpty()&&lines.all{it.amountMinor!=null}&&runCatching{lines.fold(0L){s,l->Math.addExact(s,l.amountMinor!!)}!=receipt.totalMinor}.getOrDefault(true)
     }?:false
-    Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)){
+    Dialog(onDismissRequest={if(!saving)onClose()},properties=DialogProperties(usePlatformDefaultWidth=false)){
         Surface(Modifier.fillMaxSize().safeDrawingPadding()){
             LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 item { Text(stringResource(R.string.receipt_category),style=MaterialTheme.typography.headlineSmall);Text(stringResource(R.string.receipt_review)) }
@@ -54,8 +54,10 @@ import java.util.Locale
                 item { OutlinedButton(onClick={rows.add(ReceiptItemHint())},enabled=rows.size<100){Text("+") } }
                 if(mismatch)item{Text(stringResource(R.string.receipt_mismatch),color=MaterialTheme.colorScheme.error)}
                 if(candidate==null)item{Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
-                item { Button(enabled=candidate!=null,onClick={candidate?.let{onSave(it.first,it.second)}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))} }
-                item { TextButton(onClick=onClose){Text(stringResource(R.string.back))} }
+                if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
+                if(saving)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+                item { Button(enabled=candidate!=null&&!saving,onClick={candidate?.let{onSave(it.first,it.second)}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))} }
+                item { TextButton(onClick=onClose,enabled=!saving){Text(stringResource(R.string.back))} }
             }
         }
     }
