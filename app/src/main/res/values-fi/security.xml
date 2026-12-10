@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Turvallisuus ja varmuuskopiot</string>
+    <string name="sec_access">Käytön suojaus</string>
+    <string name="sec_locked">MyNest on lukittu</string>
+    <string name="sec_pin">PIN-koodi</string>
+    <string name="sec_new_pin">Uusi PIN</string>
+    <string name="sec_confirm">Vahvista</string>
+    <string name="sec_wait">Yritä uudelleen %1$d s kuluttua.</string>
+    <string name="sec_wrong_pin">Tunnistautuminen epäonnistui.</string>
+    <string name="sec_unlock">Avaa lukitus</string>
+    <string name="sec_biometric">Biometrinen avaus</string>
+    <string name="sec_forgot">Unohditko PINin? Nollaa sovellus</string>
+    <string name="sec_pin_hint">Käytä 6–12 numeroa. Säilytä erillinen varmuuskopion salasana.</string>
+    <string name="sec_change_pin">Vaihda PIN</string>
+    <string name="sec_set_pin">Aseta PIN</string>
+    <string name="sec_disable_pin">Poista PIN</string>
+    <string name="sec_disable_bio">Poista biometria</string>
+    <string name="sec_lock_now">Lukitse nyt</string>
+    <string name="sec_auto_lock">Lukittuu käynnistyksessä ja 60 sekunnin taustalla olon jälkeen. Tallentamattomat luonnokset voivat kadota.</string>
+    <string name="sec_backup">Salatut varmuuskopiot</string>
+    <string name="sec_backup_hint">Kaikki tiedot, asiakirjat, kuvat ja asetukset sisältyvät. PINiä, laiteavaimia ja ostotilaa ei kopioida.</string>
+    <string name="sec_create_backup">Luo varmuuskopio</string>
+    <string name="sec_restore">Palauta varmuuskopio</string>
+    <string name="sec_password">Varmuuskopion salasana</string>
+    <string name="sec_password_hint">Käytä vähintään 12 merkkiä. Kadonnutta salasanaa ei voi palauttaa.</string>
+    <string name="sec_restore_warning">Palautus korvaa paikalliset tiedot ja asetukset. Tee ensin nykyinen varmuuskopio. Virheelliset kopiot hylätään.</string>
+    <string name="sec_understand">Ymmärrän</string>
+    <string name="sec_backup_done">Varmuuskopio tallennettu</string>
+    <string name="sec_restore_done">Tiedot ja asetukset palautettu</string>
+    <string name="sec_restore_failed">Palautus epäonnistui. Nykyisiä tietoja ei korvattu.</string>
+    <string name="sec_backup_failed">Varmuuskopiointi epäonnistui. Älä käytä keskeneräistä tiedostoa.</string>
+    <string name="sec_delete_all">Poista kaikki paikalliset tiedot</string>
+    <string name="sec_delete_warning">Poistaa pysyvästi MyNestin tiedot ja asetukset laitteelta. Ulkoisia kopioita ja Google Play -tilauksia ei poisteta tai peruta.</string>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Sécurité et sauvegardes</string>
+    <string name="sec_access">Protection des accès</string>
+    <string name="sec_locked">MyNest est verrouillé</string>
+    <string name="sec_pin">Code PIN</string>
+    <string name="sec_new_pin">Nouveau PIN</string>
+    <string name="sec_confirm">Confirmer</string>
+    <string name="sec_wait">Réessayez dans %1$d s.</string>
+    <string name="sec_wrong_pin">Authentification échouée.</string>
+    <string name="sec_unlock">Déverrouiller</string>
+    <string name="sec_biometric">Déverrouillage biométrique</string>
+    <string name="sec_forgot">PIN oublié ? Réinitialiser l’application</string>
+    <string name="sec_pin_hint">Utilisez 6 à 12 chiffres. Conservez un mot de passe de sauvegarde distinct.</string>
+    <string name="sec_change_pin">Modifier le PIN</string>
+    <string name="sec_set_pin">Définir un PIN</string>
+    <string name="sec_disable_pin">Supprimer le PIN</string>
+    <string name="sec_disable_bio">Désactiver la biométrie</string>
+    <string name="sec_lock_now">Verrouiller maintenant</string>
+    <string name="sec_auto_lock">Verrouillage au démarrage et après 60 secondes en arrière-plan. Les brouillons non enregistrés peuvent être perdus.</string>
+    <string name="sec_backup">Sauvegardes chiffrées</string>
+    <string name="sec_backup_hint">Toutes les fiches, documents, photos et réglages sont inclus. PIN, clés de l’appareil et statut d’achat ne sont pas copiés.</string>
+    <string name="sec_create_backup">Créer une sauvegarde</string>
+    <string name="sec_restore">Restaurer une sauvegarde</string>
+    <string name="sec_password">Mot de passe de sauvegarde</string>
+    <string name="sec_password_hint">Au moins 12 caractères. Un mot de passe perdu ne peut pas être récupéré.</string>
+    <string name="sec_restore_warning">La restauration remplace les données et réglages locaux. Créez d’abord une sauvegarde actuelle. Les copies invalides sont refusées.</string>
+    <string name="sec_understand">Je comprends</string>
+    <string name="sec_backup_done">Sauvegarde enregistrée</string>
+    <string name="sec_restore_done">Données et réglages restaurés</string>
+    <string name="sec_restore_failed">Échec de la restauration. Les données existantes n’ont pas été remplacées.</string>
+    <string name="sec_backup_failed">Échec de la sauvegarde. N’utilisez pas le fichier incomplet.</string>
+    <string name="sec_delete_all">Supprimer toutes les données locales</string>
+    <string name="sec_delete_warning">Efface définitivement les données et réglages MyNest de cet appareil. Les copies externes et abonnements Google Play ne sont pas supprimés ni résiliés.</string>
+</resources>

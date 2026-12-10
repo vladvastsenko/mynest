@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Beveiliging en back-ups</string>
+    <string name="sec_access">Toegangsbeveiliging</string>
+    <string name="sec_locked">MyNest is vergrendeld</string>
+    <string name="sec_pin">Pincode</string>
+    <string name="sec_new_pin">Nieuwe pincode</string>
+    <string name="sec_confirm">Bevestigen</string>
+    <string name="sec_wait">Probeer opnieuw over %1$d s.</string>
+    <string name="sec_wrong_pin">Authenticatie mislukt.</string>
+    <string name="sec_unlock">Ontgrendelen</string>
+    <string name="sec_biometric">Biometrisch ontgrendelen</string>
+    <string name="sec_forgot">Pincode vergeten? App resetten</string>
+    <string name="sec_pin_hint">Gebruik 6–12 cijfers. Bewaar een apart back-upwachtwoord.</string>
+    <string name="sec_change_pin">Pincode wijzigen</string>
+    <string name="sec_set_pin">Pincode instellen</string>
+    <string name="sec_disable_pin">Pincode verwijderen</string>
+    <string name="sec_disable_bio">Biometrie uitschakelen</string>
+    <string name="sec_lock_now">Nu vergrendelen</string>
+    <string name="sec_auto_lock">Vergrendelt bij opstarten en na 60 seconden op de achtergrond. Niet-opgeslagen concepten kunnen verloren gaan.</string>
+    <string name="sec_backup">Versleutelde back-ups</string>
+    <string name="sec_backup_hint">Alle records, documenten, foto’s en instellingen zijn inbegrepen. Pincode, apparaatsleutels en aankoopstatus worden niet gekopieerd.</string>
+    <string name="sec_create_backup">Back-up maken</string>
+    <string name="sec_restore">Back-up herstellen</string>
+    <string name="sec_password">Back-upwachtwoord</string>
+    <string name="sec_password_hint">Minimaal 12 tekens. Een verloren wachtwoord kan niet worden hersteld.</string>
+    <string name="sec_restore_warning">Herstel vervangt lokale gegevens en instellingen. Maak eerst een actuele back-up. Ongeldige kopieën worden geweigerd.</string>
+    <string name="sec_understand">Ik begrijp het</string>
+    <string name="sec_backup_done">Back-up opgeslagen</string>
+    <string name="sec_restore_done">Gegevens en instellingen hersteld</string>
+    <string name="sec_restore_failed">Herstel mislukt. Bestaande gegevens zijn niet vervangen.</string>
+    <string name="sec_backup_failed">Back-up mislukt. Gebruik het onvolledige bestand niet.</string>
+    <string name="sec_delete_all">Alle lokale gegevens wissen</string>
+    <string name="sec_delete_warning">Wist MyNest-gegevens en instellingen permanent op dit apparaat. Externe kopieën en Google Play-abonnementen worden niet verwijderd of opgezegd.</string>
+</resources>

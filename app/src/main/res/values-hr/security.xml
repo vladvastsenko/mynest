@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Sigurnost i sigurnosne kopije</string>
+    <string name="sec_access">Zaštita pristupa</string>
+    <string name="sec_locked">MyNest je zaključan</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Novi PIN</string>
+    <string name="sec_confirm">Potvrdi</string>
+    <string name="sec_wait">Pokušajte ponovno za %1$d s.</string>
+    <string name="sec_wrong_pin">Autentifikacija nije uspjela.</string>
+    <string name="sec_unlock">Otključaj</string>
+    <string name="sec_biometric">Biometrijsko otključavanje</string>
+    <string name="sec_forgot">Zaboravljen PIN? Resetirajte aplikaciju</string>
+    <string name="sec_pin_hint">Koristite 6–12 znamenki. Sačuvajte posebnu lozinku kopije.</string>
+    <string name="sec_change_pin">Promijeni PIN</string>
+    <string name="sec_set_pin">Postavi PIN</string>
+    <string name="sec_disable_pin">Ukloni PIN</string>
+    <string name="sec_disable_bio">Isključi biometriju</string>
+    <string name="sec_lock_now">Zaključaj sada</string>
+    <string name="sec_auto_lock">Zaključava se pri pokretanju i nakon 60 sekundi u pozadini. Nespremljene skice mogu se izgubiti.</string>
+    <string name="sec_backup">Šifrirane sigurnosne kopije</string>
+    <string name="sec_backup_hint">Uključuje sve zapise, dokumente, fotografije i postavke. PIN, ključevi uređaja i status kupnje ne kopiraju se.</string>
+    <string name="sec_create_backup">Izradi kopiju</string>
+    <string name="sec_restore">Vrati kopiju</string>
+    <string name="sec_password">Lozinka sigurnosne kopije</string>
+    <string name="sec_password_hint">Najmanje 12 znakova. Izgubljena lozinka ne može se vratiti.</string>
+    <string name="sec_restore_warning">Vraćanje zamjenjuje lokalne podatke i postavke. Prvo izradite aktualnu kopiju. Nevaljane kopije se odbijaju.</string>
+    <string name="sec_understand">Razumijem</string>
+    <string name="sec_backup_done">Kopija spremljena</string>
+    <string name="sec_restore_done">Podaci i postavke vraćeni</string>
+    <string name="sec_restore_failed">Vraćanje nije uspjelo. Postojeći podaci nisu zamijenjeni.</string>
+    <string name="sec_backup_failed">Kopiranje nije uspjelo. Ne koristite nepotpunu datoteku.</string>
+    <string name="sec_delete_all">Izbriši sve lokalne podatke</string>
+    <string name="sec_delete_warning">Trajno briše podatke i postavke MyNest s uređaja. Vanjske kopije i pretplate Google Play ne brišu se niti otkazuju.</string>
+</resources>

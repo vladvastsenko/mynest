@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Segurança e cópias de segurança</string>
+    <string name="sec_access">Proteção de acesso</string>
+    <string name="sec_locked">MyNest está bloqueado</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Novo PIN</string>
+    <string name="sec_confirm">Confirmar</string>
+    <string name="sec_wait">Tente novamente em %1$d s.</string>
+    <string name="sec_wrong_pin">Falha na autenticação.</string>
+    <string name="sec_unlock">Desbloquear</string>
+    <string name="sec_biometric">Desbloqueio biométrico</string>
+    <string name="sec_forgot">Esqueceu o PIN? Repor aplicação</string>
+    <string name="sec_pin_hint">Utilize 6–12 dígitos. Guarde uma palavra-passe de cópia distinta.</string>
+    <string name="sec_change_pin">Alterar PIN</string>
+    <string name="sec_set_pin">Definir PIN</string>
+    <string name="sec_disable_pin">Remover PIN</string>
+    <string name="sec_disable_bio">Desativar biometria</string>
+    <string name="sec_lock_now">Bloquear agora</string>
+    <string name="sec_auto_lock">Bloqueia ao iniciar e após 60 segundos em segundo plano. Rascunhos não guardados podem perder-se.</string>
+    <string name="sec_backup">Cópias de segurança cifradas</string>
+    <string name="sec_backup_hint">Inclui todos os registos, documentos, fotografias e definições. PIN, chaves do dispositivo e estado de compra não são copiados.</string>
+    <string name="sec_create_backup">Criar cópia</string>
+    <string name="sec_restore">Restaurar cópia</string>
+    <string name="sec_password">Palavra-passe da cópia</string>
+    <string name="sec_password_hint">Pelo menos 12 caracteres. Uma palavra-passe perdida não pode ser recuperada.</string>
+    <string name="sec_restore_warning">O restauro substitui dados e definições locais. Crie primeiro uma cópia atual. Cópias inválidas são rejeitadas.</string>
+    <string name="sec_understand">Compreendo</string>
+    <string name="sec_backup_done">Cópia guardada</string>
+    <string name="sec_restore_done">Dados e definições restaurados</string>
+    <string name="sec_restore_failed">Falha no restauro. Os dados existentes não foram substituídos.</string>
+    <string name="sec_backup_failed">Falha na cópia. Não utilize o ficheiro incompleto.</string>
+    <string name="sec_delete_all">Apagar todos os dados locais</string>
+    <string name="sec_delete_warning">Apaga permanentemente dados e definições MyNest no dispositivo. Cópias externas e subscrições Google Play não são apagadas nem canceladas.</string>
+</resources>

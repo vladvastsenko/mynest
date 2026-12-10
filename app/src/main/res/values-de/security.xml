@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Sicherheit und Sicherungen</string>
+    <string name="sec_access">Zugriffsschutz</string>
+    <string name="sec_locked">MyNest ist gesperrt</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Neue PIN</string>
+    <string name="sec_confirm">Bestätigen</string>
+    <string name="sec_wait">Erneut versuchen in %1$d s.</string>
+    <string name="sec_wrong_pin">Authentifizierung fehlgeschlagen.</string>
+    <string name="sec_unlock">Entsperren</string>
+    <string name="sec_biometric">Biometrisch entsperren</string>
+    <string name="sec_forgot">PIN vergessen? App zurücksetzen</string>
+    <string name="sec_pin_hint">6–12 Ziffern verwenden. Separates Sicherungspasswort aufbewahren.</string>
+    <string name="sec_change_pin">PIN ändern</string>
+    <string name="sec_set_pin">PIN festlegen</string>
+    <string name="sec_disable_pin">PIN entfernen</string>
+    <string name="sec_disable_bio">Biometrie deaktivieren</string>
+    <string name="sec_lock_now">Jetzt sperren</string>
+    <string name="sec_auto_lock">Sperrt beim Start und nach 60 Sekunden im Hintergrund. Ungespeicherte Entwürfe können verloren gehen.</string>
+    <string name="sec_backup">Verschlüsselte Sicherungen</string>
+    <string name="sec_backup_hint">Alle Einträge, Dokumente, Fotos und Einstellungen sind enthalten. PIN, Geräteschlüssel und Kaufstatus werden nicht kopiert.</string>
+    <string name="sec_create_backup">Sicherung erstellen</string>
+    <string name="sec_restore">Sicherung wiederherstellen</string>
+    <string name="sec_password">Sicherungspasswort</string>
+    <string name="sec_password_hint">Mindestens 12 Zeichen. Ein verlorenes Passwort kann nicht wiederhergestellt werden.</string>
+    <string name="sec_restore_warning">Die Wiederherstellung ersetzt lokale Einträge und Einstellungen. Zuerst eine aktuelle Sicherung erstellen. Ungültige Sicherungen werden abgelehnt.</string>
+    <string name="sec_understand">Ich verstehe</string>
+    <string name="sec_backup_done">Sicherung gespeichert</string>
+    <string name="sec_restore_done">Daten und Einstellungen wiederhergestellt</string>
+    <string name="sec_restore_failed">Wiederherstellung fehlgeschlagen. Bestehende Daten wurden nicht ersetzt.</string>
+    <string name="sec_backup_failed">Sicherung fehlgeschlagen. Unvollständige Datei nicht verwenden.</string>
+    <string name="sec_delete_all">Alle lokalen Daten löschen</string>
+    <string name="sec_delete_warning">Löscht MyNest-Daten und Einstellungen auf dem Gerät dauerhaft. Externe Kopien und Google-Play-Abos werden nicht gelöscht oder gekündigt.</string>
+</resources>

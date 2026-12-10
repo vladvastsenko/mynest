@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Drošība un dublēšana</string>
+    <string name="sec_access">Piekļuves aizsardzība</string>
+    <string name="sec_locked">MyNest ir bloķēts</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Jauns PIN</string>
+    <string name="sec_confirm">Apstiprināt</string>
+    <string name="sec_wait">Mēģiniet pēc %1$d s.</string>
+    <string name="sec_wrong_pin">Autentifikācija neizdevās.</string>
+    <string name="sec_unlock">Atbloķēt</string>
+    <string name="sec_biometric">Biometriskā atbloķēšana</string>
+    <string name="sec_forgot">Aizmirsāt PIN? Atiestatiet lietotni</string>
+    <string name="sec_pin_hint">Izmantojiet 6–12 ciparus. Saglabājiet atsevišķu dublējuma paroli.</string>
+    <string name="sec_change_pin">Mainīt PIN</string>
+    <string name="sec_set_pin">Iestatīt PIN</string>
+    <string name="sec_disable_pin">Noņemt PIN</string>
+    <string name="sec_disable_bio">Atspējot biometriju</string>
+    <string name="sec_lock_now">Bloķēt tagad</string>
+    <string name="sec_auto_lock">Bloķējas startējot un pēc 60 sekundēm fonā. Nesaglabāti melnraksti var pazust.</string>
+    <string name="sec_backup">Šifrēti dublējumi</string>
+    <string name="sec_backup_hint">Iekļauti visi ieraksti, dokumenti, fotoattēli un iestatījumi. PIN, ierīces atslēgas un pirkuma statuss netiek kopēti.</string>
+    <string name="sec_create_backup">Izveidot dublējumu</string>
+    <string name="sec_restore">Atjaunot dublējumu</string>
+    <string name="sec_password">Dublējuma parole</string>
+    <string name="sec_password_hint">Vismaz 12 rakstzīmes. Pazaudētu paroli nevar atgūt.</string>
+    <string name="sec_restore_warning">Atjaunošana aizstāj vietējos datus un iestatījumus. Vispirms izveidojiet aktuālu kopiju. Nederīgas kopijas noraida.</string>
+    <string name="sec_understand">Es saprotu</string>
+    <string name="sec_backup_done">Dublējums saglabāts</string>
+    <string name="sec_restore_done">Dati un iestatījumi atjaunoti</string>
+    <string name="sec_restore_failed">Atjaunošana neizdevās. Esošie dati netika aizstāti.</string>
+    <string name="sec_backup_failed">Dublēšana neizdevās. Neizmantojiet nepilnu failu.</string>
+    <string name="sec_delete_all">Dzēst visus vietējos datus</string>
+    <string name="sec_delete_warning">Neatgriezeniski dzēš MyNest datus un iestatījumus ierīcē. Ārējās kopijas un Google Play abonementi netiek dzēsti vai atcelti.</string>
+</resources>

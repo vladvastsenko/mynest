@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Bezpieczeństwo i kopie zapasowe</string>
+    <string name="sec_access">Ochrona dostępu</string>
+    <string name="sec_locked">MyNest jest zablokowany</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Nowy PIN</string>
+    <string name="sec_confirm">Potwierdź</string>
+    <string name="sec_wait">Spróbuj ponownie za %1$d s.</string>
+    <string name="sec_wrong_pin">Uwierzytelnianie nie powiodło się.</string>
+    <string name="sec_unlock">Odblokuj</string>
+    <string name="sec_biometric">Odblokowanie biometryczne</string>
+    <string name="sec_forgot">Nie pamiętasz PIN? Zresetuj aplikację</string>
+    <string name="sec_pin_hint">Użyj 6–12 cyfr. Zachowaj osobne hasło kopii zapasowej.</string>
+    <string name="sec_change_pin">Zmień PIN</string>
+    <string name="sec_set_pin">Ustaw PIN</string>
+    <string name="sec_disable_pin">Usuń PIN</string>
+    <string name="sec_disable_bio">Wyłącz biometrię</string>
+    <string name="sec_lock_now">Zablokuj teraz</string>
+    <string name="sec_auto_lock">Blokada przy uruchomieniu i po 60 sekundach w tle. Niezapisane szkice mogą zostać utracone.</string>
+    <string name="sec_backup">Szyfrowane kopie zapasowe</string>
+    <string name="sec_backup_hint">Obejmuje wszystkie wpisy, dokumenty, zdjęcia i ustawienia. PIN, klucze urządzenia i status zakupu nie są kopiowane.</string>
+    <string name="sec_create_backup">Utwórz kopię</string>
+    <string name="sec_restore">Przywróć kopię</string>
+    <string name="sec_password">Hasło kopii zapasowej</string>
+    <string name="sec_password_hint">Co najmniej 12 znaków. Utraconego hasła nie można odzyskać.</string>
+    <string name="sec_restore_warning">Przywracanie zastępuje lokalne dane i ustawienia. Najpierw utwórz aktualną kopię. Nieprawidłowe kopie są odrzucane.</string>
+    <string name="sec_understand">Rozumiem</string>
+    <string name="sec_backup_done">Kopia zapisana</string>
+    <string name="sec_restore_done">Dane i ustawienia przywrócone</string>
+    <string name="sec_restore_failed">Przywracanie nie powiodło się. Istniejące dane nie zostały zastąpione.</string>
+    <string name="sec_backup_failed">Kopia nie powiodła się. Nie używaj niepełnego pliku.</string>
+    <string name="sec_delete_all">Usuń wszystkie dane lokalne</string>
+    <string name="sec_delete_warning">Trwale usuwa dane i ustawienia MyNest z urządzenia. Nie usuwa kopii zewnętrznych ani nie anuluje subskrypcji Google Play.</string>
+</resources>

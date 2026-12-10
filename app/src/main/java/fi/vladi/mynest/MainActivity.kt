@@ -52,6 +52,11 @@ import fi.vladi.mynest.feature.stock.StockScreen
 import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
 import fi.vladi.mynest.feature.care.ExpenseOverview
+import fi.vladi.mynest.feature.security.*
+import fi.vladi.mynest.security.*
+import android.os.SystemClock
+import android.view.WindowManager
+import android.app.KeyguardManager
 import fi.vladi.mynest.reminders.WarrantyNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,6 +67,9 @@ import java.util.Locale
 import java.util.Currency
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var appLock:AppLock
+    private var locked by mutableStateOf(true)
+    private var stoppedAt:Long?=null
     private lateinit var playAccess:PlayAccess
     private lateinit var ads:AdController
     private var calendarLaunch by mutableIntStateOf(0)
@@ -79,6 +87,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent);consumeShare(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appLock=AppLock(applicationContext);locked=appLock.enabled;updateSecureWindow()
         consumeCalendarIntent(intent)
         sharedFiles=savedInstanceState?.getStringArrayList("pending_share")?.map(Uri::parse).orEmpty()
         if(sharedFiles.isEmpty())consumeShare(intent)
@@ -96,24 +105,29 @@ class MainActivity : AppCompatActivity() {
             DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
-            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded){ads.enable(allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
+            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked){ads.enable(!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
             LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
             val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
             MaterialTheme(colorScheme = if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    if(s == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
+                    else if(s == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else if(!s.onboarded) LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { tag ->
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
                     else {
-                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
+                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
                     }
                 }
             }
         }
     }
+    private fun updateSecureWindow(){if(appLock.enabled||locked)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)}
+    private fun lockNow(){if(appLock.enabled){locked=true;ads.enable(false);updateSecureWindow()}}
+    override fun onStop(){stoppedAt=SystemClock.elapsedRealtime();if(::appLock.isInitialized&&appLock.enabled&&getSystemService(KeyguardManager::class.java).isKeyguardLocked)lockNow();super.onStop()}
+    override fun onResume(){super.onResume();if(::appLock.isInitialized&&appLock.enabled&&stoppedAt?.let{SystemClock.elapsedRealtime()-it>=LOCK_AFTER_MS}==true)lockNow();stoppedAt=null}
     override fun onDestroy(){if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
     override fun onSaveInstanceState(outState:Bundle){outState.putStringArrayList("pending_share",ArrayList(sharedFiles.map{it.toString()}));super.onSaveInstanceState(outState)}
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
@@ -153,15 +167,17 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,clearShare:()->Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,appLock:AppLock,activity:AppCompatActivity,onSecurityChanged:()->Unit,onLock:()->Unit,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     var retry by remember { mutableIntStateOf(0) }
+    var restoreNotice by remember{mutableStateOf(false)}
     val database by produceState<DatabaseUi>(DatabaseUi.Loading, context, retry) {
         value = DatabaseUi.Loading
         try {
             val db = withContext(Dispatchers.IO) { NestDatabase.get(context) }
+            applyRestoreJournal(context,db,prefs,changeLanguage)
             val dao = db.households()
             dao.observe().collect { value = DatabaseUi.Ready(db, dao, it) }
         } catch (e: CancellationException) { throw e }
@@ -175,10 +191,14 @@ private sealed interface DatabaseUi {
             else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.database_unavailable), textAlign = TextAlign.Center)
                 Button(onClick = { retry++ }) { Text(stringResource(R.string.retry)) }
+                var reset by remember{mutableStateOf(false)}
+                TextButton(onClick={reset=true}){Text(stringResource(R.string.sec_delete_all))}
+                if(reset)DeleteDataDialog(activity){reset=false}
             }
         }
         return
     }
+    if(restoreNotice)AlertDialog(onDismissRequest={restoreNotice=false},title={Text(stringResource(R.string.sec_restore_done))},confirmButton={TextButton(onClick={restoreNotice=false}){Text(stringResource(R.string.continue_action))}})
     val dao = ready.dao
     val household = ready.household
     val inventory = remember(ready.db){ready.db.inventory()}
@@ -232,7 +252,7 @@ private sealed interface DatabaseUi {
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
     var linkReturnRoute by rememberSaveable{mutableStateOf("calendar")}
-    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy") "settings" else "home";linkedRecord="" }
+    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route=="security") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -256,7 +276,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
             var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
@@ -346,17 +366,21 @@ private sealed interface DatabaseUi {
                     if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
                 }) { Text(stringResource(R.string.notification_settings)) } }
+                item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
                 item { OutlinedButton(onClick=onPlan){Text("MyNest Premium")} }
                 if(ads.privacyRequired&&access.mode==AccessMode.FREE_ONLINE)item{TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}}
                 item { Text(stringResource(R.string.privacy_household), style = MaterialTheme.typography.bodyMedium) }
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
             }
+        } else if (route == "security") {
+            SecurityScreen(activity,ready.db,prefs,appLock,Modifier.padding(padding),onSecurityChanged,onLock){restoreNotice=true;route="settings";linkedRecord="";retry++}
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }
                 item { Text(stringResource(R.string.privacy_household)); Text(stringResource(R.string.privacy_ads)) }
                 item { Text(stringResource(R.string.privacy_permissions)) }
                 item { Text(stringResource(R.string.privacy_delete)) }
+                item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
                 item { Text("vladi.fi") }
             }
         } else if (route == "dashboard") {

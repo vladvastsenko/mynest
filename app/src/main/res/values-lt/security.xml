@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Saugumas ir atsarginės kopijos</string>
+    <string name="sec_access">Prieigos apsauga</string>
+    <string name="sec_locked">MyNest užrakinta</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Naujas PIN</string>
+    <string name="sec_confirm">Patvirtinti</string>
+    <string name="sec_wait">Bandykite po %1$d s.</string>
+    <string name="sec_wrong_pin">Autentifikacija nepavyko.</string>
+    <string name="sec_unlock">Atrakinti</string>
+    <string name="sec_biometric">Biometrinis atrakinimas</string>
+    <string name="sec_forgot">Pamiršote PIN? Atkurkite programą</string>
+    <string name="sec_pin_hint">Naudokite 6–12 skaitmenų. Saugokite atskirą kopijos slaptažodį.</string>
+    <string name="sec_change_pin">Keisti PIN</string>
+    <string name="sec_set_pin">Nustatyti PIN</string>
+    <string name="sec_disable_pin">Pašalinti PIN</string>
+    <string name="sec_disable_bio">Išjungti biometriką</string>
+    <string name="sec_lock_now">Užrakinti dabar</string>
+    <string name="sec_auto_lock">Užrakinama paleidus ir po 60 sekundžių fone. Neišsaugoti juodraščiai gali būti prarasti.</string>
+    <string name="sec_backup">Šifruotos atsarginės kopijos</string>
+    <string name="sec_backup_hint">Įtraukti visi įrašai, dokumentai, nuotraukos ir nustatymai. PIN, įrenginio raktai ir pirkimo būsena nekopijuojami.</string>
+    <string name="sec_create_backup">Sukurti kopiją</string>
+    <string name="sec_restore">Atkurti kopiją</string>
+    <string name="sec_password">Kopijos slaptažodis</string>
+    <string name="sec_password_hint">Bent 12 simbolių. Prarasto slaptažodžio atkurti neįmanoma.</string>
+    <string name="sec_restore_warning">Atkūrimas pakeičia vietinius duomenis ir nustatymus. Pirmiausia sukurkite dabartinę kopiją. Netinkamos kopijos atmetamos.</string>
+    <string name="sec_understand">Suprantu</string>
+    <string name="sec_backup_done">Kopija išsaugota</string>
+    <string name="sec_restore_done">Duomenys ir nustatymai atkurti</string>
+    <string name="sec_restore_failed">Atkūrimas nepavyko. Esami duomenys nepakeisti.</string>
+    <string name="sec_backup_failed">Kopija nepavyko. Nenaudokite nepilno failo.</string>
+    <string name="sec_delete_all">Ištrinti visus vietinius duomenis</string>
+    <string name="sec_delete_warning">Visam laikui ištrina MyNest duomenis ir nustatymus iš įrenginio. Išorinės kopijos ir Google Play prenumeratos neištrinamos ir neatšaukiamos.</string>
+</resources>

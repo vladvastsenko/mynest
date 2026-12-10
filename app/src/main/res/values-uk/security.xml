@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Безпека та резервні копії</string>
+    <string name="sec_access">Захист доступу</string>
+    <string name="sec_locked">MyNest заблоковано</string>
+    <string name="sec_pin">PIN-код</string>
+    <string name="sec_new_pin">Новий PIN</string>
+    <string name="sec_confirm">Підтвердження</string>
+    <string name="sec_wait">Повторіть через %1$d с.</string>
+    <string name="sec_wrong_pin">Не вдалося підтвердити доступ.</string>
+    <string name="sec_unlock">Розблокувати</string>
+    <string name="sec_biometric">Біометричне розблокування</string>
+    <string name="sec_forgot">Забули PIN? Скиньте застосунок</string>
+    <string name="sec_pin_hint">Використовуйте 6–12 цифр. Зберігайте окремий пароль резервної копії.</string>
+    <string name="sec_change_pin">Змінити PIN</string>
+    <string name="sec_set_pin">Встановити PIN</string>
+    <string name="sec_disable_pin">Видалити PIN</string>
+    <string name="sec_disable_bio">Вимкнути біометрію</string>
+    <string name="sec_lock_now">Заблокувати зараз</string>
+    <string name="sec_auto_lock">Блокується під час запуску та після 60 секунд у фоні. Незбережені чернетки можуть бути втрачені.</string>
+    <string name="sec_backup">Зашифровані резервні копії</string>
+    <string name="sec_backup_hint">Включено всі записи, документи, фотографії та налаштування. PIN, ключі пристрою і статус покупки не копіюються.</string>
+    <string name="sec_create_backup">Створити резервну копію</string>
+    <string name="sec_restore">Відновити резервну копію</string>
+    <string name="sec_password">Пароль резервної копії</string>
+    <string name="sec_password_hint">Щонайменше 12 символів. Втрачений пароль неможливо відновити.</string>
+    <string name="sec_restore_warning">Відновлення замінює локальні записи та налаштування. Спочатку створіть поточну копію. Некоректні копії відхиляються.</string>
+    <string name="sec_understand">Я розумію</string>
+    <string name="sec_backup_done">Резервну копію збережено</string>
+    <string name="sec_restore_done">Дані й налаштування відновлено</string>
+    <string name="sec_restore_failed">Помилка відновлення. Поточні дані не замінено.</string>
+    <string name="sec_backup_failed">Помилка резервування. Не використовуйте неповний файл.</string>
+    <string name="sec_delete_all">Видалити всі локальні дані</string>
+    <string name="sec_delete_warning">Безповоротно видаляє дані й налаштування MyNest із пристрою. Зовнішні копії не видаляються, підписка Google Play не скасовується.</string>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="sec_title">Biztonság és biztonsági mentések</string>
+    <string name="sec_access">Hozzáférés-védelem</string>
+    <string name="sec_locked">A MyNest zárolva van</string>
+    <string name="sec_pin">PIN</string>
+    <string name="sec_new_pin">Új PIN</string>
+    <string name="sec_confirm">Megerősítés</string>
+    <string name="sec_wait">Próbálja újra %1$d mp múlva.</string>
+    <string name="sec_wrong_pin">Sikertelen hitelesítés.</string>
+    <string name="sec_unlock">Feloldás</string>
+    <string name="sec_biometric">Biometrikus feloldás</string>
+    <string name="sec_forgot">Elfelejtette a PIN-t? Alkalmazás visszaállítása</string>
+    <string name="sec_pin_hint">Használjon 6–12 számjegyet. Tartson meg külön mentési jelszót.</string>
+    <string name="sec_change_pin">PIN módosítása</string>
+    <string name="sec_set_pin">PIN beállítása</string>
+    <string name="sec_disable_pin">PIN eltávolítása</string>
+    <string name="sec_disable_bio">Biometria kikapcsolása</string>
+    <string name="sec_lock_now">Zárolás most</string>
+    <string name="sec_auto_lock">Indításkor és 60 másodperc háttérben töltött idő után zárol. A nem mentett piszkozatok elveszhetnek.</string>
+    <string name="sec_backup">Titkosított mentések</string>
+    <string name="sec_backup_hint">Minden bejegyzés, dokumentum, fotó és beállítás szerepel. A PIN, eszközkulcsok és vásárlási állapot nem kerülnek másolásra.</string>
+    <string name="sec_create_backup">Mentés készítése</string>
+    <string name="sec_restore">Mentés visszaállítása</string>
+    <string name="sec_password">Mentési jelszó</string>
+    <string name="sec_password_hint">Legalább 12 karakter. Elveszett jelszó nem állítható vissza.</string>
+    <string name="sec_restore_warning">A visszaállítás lecseréli a helyi adatokat és beállításokat. Először készítsen aktuális mentést. Az érvénytelen másolatok elutasításra kerülnek.</string>
+    <string name="sec_understand">Értem</string>
+    <string name="sec_backup_done">Mentés elmentve</string>
+    <string name="sec_restore_done">Adatok és beállítások visszaállítva</string>
+    <string name="sec_restore_failed">Sikertelen visszaállítás. A meglévő adatok nem lettek lecserélve.</string>
+    <string name="sec_backup_failed">Sikertelen mentés. Ne használja a hiányos fájlt.</string>
+    <string name="sec_delete_all">Minden helyi adat törlése</string>
+    <string name="sec_delete_warning">Végleg törli a MyNest adatait és beállításait az eszközön. A külső másolatokat és Google Play-előfizetéseket nem törli vagy mondja le.</string>
+</resources>
