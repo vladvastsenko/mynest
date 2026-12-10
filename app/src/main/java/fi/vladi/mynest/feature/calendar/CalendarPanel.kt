@@ -29,6 +29,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.UUID
+import kotlinx.coroutines.delay
 
 private val moduleLabels=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"supplies" to R.string.supplies,"care" to R.string.home_care,"documents" to R.string.documents,"shopping" to R.string.shopping,"expenses" to R.string.expenses,"income" to R.string.income)
 private val repeatLabels=mapOf("none" to R.string.repeat_none,"daily" to R.string.repeat_daily,"weekly" to R.string.repeat_weekly,"monthly" to R.string.repeat_monthly,"yearly" to R.string.repeat_yearly)
@@ -43,7 +44,9 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     val month=YearMonth.parse(monthText)
     val day=LocalDate.parse(dayText)
-    val today=LocalDate.now()
+    var today by remember{mutableStateOf(LocalDate.now())}
+    LaunchedEffect(Unit){while(true){today=LocalDate.now();delay(30_000)}}
+    val listDay=if(compact)today else day
     var filter by rememberSaveable { mutableStateOf("") }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -53,8 +56,8 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val editing=entries.firstOrNull{it.id==editorId}
     val shown=entries.filter{filter.isBlank()||it.module==filter}
     val dates=remember(shown,month){shown.flatMap{e->occurrences(e,month.atDay(1),month.atEndOfMonth()).map{it to e}}.groupBy({it.first},{it.second})}
-    val events=shown.filter{occurrences(it,day,day).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title}))
-    val selectedLabel=day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    val events=shown.filter{occurrences(it,listDay,listDay).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title}))
+    val selectedLabel=listDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,carePlans,expenses,shoppingItems,incomes,
         onDismiss={adding=false;editorId=null},
         onSave={onSave(it);adding=false;editorId=null},
@@ -63,7 +66,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Text(stringResource(R.string.calendar),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
+                Text(stringResource(R.string.calendar),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f).then(if(compact)Modifier.clickable{onOpen("calendar","")} else Modifier))
                 TextButton(onClick={dayText=today.toString();monthText=YearMonth.from(today).toString()}){Text(stringResource(R.string.event_today))}
                 IconButton(onClick=onNotifications){Icon(Icons.Outlined.Notifications,stringResource(R.string.notification_settings))}
                 IconButton(onClick={editorId=null;adding=true}){Icon(Icons.Outlined.Add,stringResource(R.string.add_event))}

@@ -30,7 +30,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-@Composable internal fun CapturePhoto(onCancel:()->Unit,onGallery:((android.net.Uri)->Unit)?=null,onCaptured:(ByteArray)->Unit) {
+@Composable internal fun CapturePhoto(onCancel:()->Unit,onGallery:((android.net.Uri)->Unit)?=null,modifier:Modifier=Modifier,onCaptured:(ByteArray)->Unit) {
     val context=LocalContext.current
     val owner=LocalLifecycleOwner.current
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED) }
@@ -65,7 +65,7 @@ import java.util.concurrent.atomic.AtomicBoolean
         onDispose { active=false; ready=false; provider?.unbind(preview,capture) }
     }
     BackHandler { if(!busy) onCancel() }
-    Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(granted) AndroidView(factory={view},modifier=Modifier.weight(1f).fillMaxWidth())
         else {
             Spacer(Modifier.weight(1f))

@@ -95,7 +95,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         if(mode=="plan")PlanEditor(v,schedule.firstOrNull{it.id==editId},onClose={mode=""},onSave={p->work{dao.savePlan(p);mode=""}})
         if(mode=="link")ChoiceDialog(R.string.link_document,docs.filterNot{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}}.map{it.id to it.title},onClose={mode=""},onChoose={id->work{dao.link(VehicleDocument(v.id,id));mode=""}})
         if(mode=="camera"){
-            CapturePhoto(onCancel={mode=""},onGallery=importGallery,onCaptured={bytes->work{
+            CapturePhoto(onCancel={mode=""},onGallery=importGallery,modifier=modifier,onCaptured={bytes->work{
                 try{val id=store.importBytes(bytes,"MyNest-"+UUID.randomUUID()+".jpg");dao.link(VehicleDocument(v.id,id));mode=""}finally{bytes.fill(0)}
             }})
             return

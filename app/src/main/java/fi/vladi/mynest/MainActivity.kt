@@ -310,15 +310,17 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
     ) { padding ->
         if(route == "home") {
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
             LazyVerticalGrid(columns = GridCells.Adaptive(if (wide) 155.dp else 112.dp), modifier = Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.tagline))
-                        TextButton(onClick=onPlan){Text(if(access.mode==AccessMode.PREMIUM)"MyNest Premium" else "Free · Premium") }
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                            Text(stringResource(R.string.tagline),modifier=Modifier.weight(1f))
+                            CrownButton(access,onClick=onPlan)
+                        }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
                         CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes)
@@ -400,7 +402,7 @@ private sealed interface DatabaseUi {
                 }) { Text(stringResource(R.string.notification_settings)) } }
                 item { OcrModelSettings() }
                 item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
-                item { OutlinedButton(onClick=onPlan){Text("MyNest Premium")} }
+                item { PremiumStatusCard(access,onClick=onPlan) }
                 if(ads.privacyRequired&&access.mode==AccessMode.FREE_ONLINE)item{TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}}
                 item { Text(stringResource(R.string.privacy_household), style = MaterialTheme.typography.bodyMedium) }
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }

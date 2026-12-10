@@ -69,7 +69,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
     val gallery:(android.net.Uri)->Unit={uri->mode="";work{applyCode(readGalleryBytes(context,uri))}}
     BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
     if(mode=="scan"){
-        CapturePhoto(onCancel={mode=""},onGallery=gallery,onCaptured={bytes->work{applyCode(bytes)}})
+        CapturePhoto(onCancel={mode=""},onGallery=gallery,modifier=modifier,onCaptured={bytes->work{applyCode(bytes)}})
         return
     }
     if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p->work{dao.saveProduct(p);selected=p.id;prefill="";mode=""}})
