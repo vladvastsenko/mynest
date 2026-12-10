@@ -18,6 +18,7 @@ android {
         versionCode = 7
         versionName = "0.7.0"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
+        manifestPlaceholders["launcherIcon"] = if(file("src/main/res/drawable-nodpi/mynest_brand_icon.png").isFile) "@drawable/mynest_brand_icon" else "@drawable/ic_mynest"
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
         buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")
@@ -100,3 +101,20 @@ val verifyReleaseMonetization by tasks.registering {
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }
 
+
+val verifyReleaseBranding by tasks.registering {
+    doLast {
+        val expected = mapOf(
+            "app/src/main/res/drawable-nodpi/mynest_brand_icon.png" to "696d0064146bc3db9395de9eae300f9cef40d74052ed03413c589c630966cfb6",
+            "app/src/main/res/drawable-nodpi/mynest_welcome.png" to "cf141f3e4338aaeb73983e9125d3e9730303253334c7661fd51ab24096afc828",
+            "docs/branding/mynest_promo.png" to "68574f7f347bc44cdab9c19bd3f5cb7f4b9443ef8787b5078bb440d3ff0edf7b"
+        )
+        expected.forEach { (path, hash) ->
+            val image = rootProject.file(path)
+            check(image.isFile) { "Import approved MyNest artwork: $path" }
+            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(image.readBytes()).joinToString("") { "%02x".format(it) }
+            check(digest == hash) { "Approved MyNest artwork changed: $path" }
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseBranding) }

@@ -55,6 +55,8 @@ import fi.vladi.mynest.feature.stock.StockScreen
 import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
 import fi.vladi.mynest.feature.care.ExpenseOverview
+import fi.vladi.mynest.feature.branding.LanguagePicker
+import fi.vladi.mynest.feature.branding.WelcomeArtwork
 import fi.vladi.mynest.feature.security.*
 import fi.vladi.mynest.security.*
 import android.os.SystemClock
@@ -112,17 +114,32 @@ class MainActivity : AppCompatActivity() {
             DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
-            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked){ads.enable(!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
+            var welcomeDone by rememberSaveable{mutableStateOf(false)}
+            var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
+            var savingLanguage by remember{mutableStateOf(false)}
+            LaunchedEffect(s?.onboarded,welcomeDone){
+                if(s?.onboarded==true&&!welcomeDone){
+                    if(welcomeDeadline==0L)welcomeDeadline=SystemClock.elapsedRealtime()+WELCOME_MS
+                    delay(welcomeRemaining(welcomeDeadline,SystemClock.elapsedRealtime()))
+                    welcomeDone=true
+                }
+            }
+            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
             LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
             val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
             MaterialTheme(colorScheme = if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
-                    else if(s == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    else if(!s.onboarded) LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { tag ->
-                        scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
+                    if(s == null) WelcomeArtwork()
+                    else if(!s.onboarded&&!locked) LanguagePicker(suggestedLanguage(Locale.getDefault().language),firstRun=true,busy=savingLanguage) { tag ->
+                        savingLanguage=true
+                        scope.launch {
+                            try{prefs.finishOnboarding();changeLanguage(tag)}
+                            finally{savingLanguage=false}
+                        }
                     }
+                    else if(s.onboarded&&!welcomeDone) WelcomeArtwork()
+                    else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
                     else {
                         if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
@@ -152,22 +169,6 @@ private val sections = listOf(
     Section("calendar", R.string.calendar, Icons.Outlined.CalendarToday, 0xFFE1E6F4),
     Section("settings", R.string.settings, Icons.Outlined.Settings, 0xFFE7E9EB)
 )
-@Composable private fun LanguagePicker(initial: String, onChoose: (String) -> Unit) {
-    var selected by rememberSaveable { mutableStateOf(initial) }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp)) {
-        Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.headlineSmall)
-        LazyColumn(Modifier.weight(1f)) {
-            items(languages) { language ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected == language.tag, onClick = { selected = language.tag }, role = Role.RadioButton).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected == language.tag, onClick = null)
-                    Spacer(Modifier.width(12.dp))
-                    Text(language.label)
-                }
-            }
-        }
-        Button(onClick = { onChoose(selected) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_action)) }
-    }
-}
 private sealed interface DatabaseUi {
     data object Loading : DatabaseUi
     data object Failed : DatabaseUi
