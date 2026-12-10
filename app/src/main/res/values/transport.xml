@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Car</string>
+    <string name="v_motorcycle">Motorcycle</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Electric vehicle</string>
+    <string name="v_mileage">Odometer (km)</string>
+    <string name="v_service">Service</string>
+    <string name="v_repair">Repair</string>
+    <string name="v_oil">Oil change</string>
+    <string name="v_filter">Filter change</string>
+    <string name="v_belt">Belt change</string>
+    <string name="v_tyres">Tyre change</string>
+    <string name="v_inspection">Inspection</string>
+    <string name="v_fuel">Refuelling</string>
+    <string name="v_charge">Charging</string>
+    <string name="v_add">Add vehicle</string>
+    <string name="v_year">Year</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registration number</string>
+    <string name="v_plans">Service plans</string>
+    <string name="v_history">History</string>
+    <string name="v_statistics">Statistics</string>
+    <string name="v_consumption">Fuel consumption</string>
+    <string name="v_due">Due</string>
+    <string name="v_complete">Complete</string>
+    <string name="v_due_km">Due at km</string>
+    <string name="v_repeat_months">Repeat every (months)</string>
+    <string name="v_repeat_km">Repeat every (km)</string>
+    <string name="v_litres">Litres</string>
+    <string name="v_kwh">Energy (kWh)</string>
+    <string name="v_full">Full tank</string>
+    <string name="v_receipt_cost_hint">Costs linked to documents are excluded from this subtotal.</string>
+</resources>

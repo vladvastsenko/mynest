@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Автомобіль</string>
+    <string name="v_motorcycle">Мотоцикл</string>
+    <string name="v_moped">Мопед</string>
+    <string name="v_electric">Електромобіль</string>
+    <string name="v_mileage">Пробіг (км)</string>
+    <string name="v_service">ТО</string>
+    <string name="v_repair">Ремонт</string>
+    <string name="v_oil">Заміна мастила</string>
+    <string name="v_filter">Заміна фільтра</string>
+    <string name="v_belt">Заміна ременя</string>
+    <string name="v_tyres">Заміна шин</string>
+    <string name="v_inspection">Техогляд</string>
+    <string name="v_fuel">Заправка</string>
+    <string name="v_charge">Заряджання</string>
+    <string name="v_add">Додати транспорт</string>
+    <string name="v_year">Рік випуску</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Реєстраційний номер</string>
+    <string name="v_plans">Плани обслуговування</string>
+    <string name="v_history">Історія</string>
+    <string name="v_statistics">Статистика</string>
+    <string name="v_consumption">Витрата пального</string>
+    <string name="v_due">Термін настав</string>
+    <string name="v_complete">Позначити виконаним</string>
+    <string name="v_due_km">Термін при км</string>
+    <string name="v_repeat_months">Повторювати кожні (місяців)</string>
+    <string name="v_repeat_km">Повторювати кожні (км)</string>
+    <string name="v_litres">Літри</string>
+    <string name="v_kwh">Енергія (кВт·год)</string>
+    <string name="v_full">Повний бак</string>
+    <string name="v_receipt_cost_hint">Витрати, пов’язані з документами, не включено до проміжної суми.</string>
+</resources>

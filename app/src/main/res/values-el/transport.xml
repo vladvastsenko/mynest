@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Αυτοκίνητο</string>
+    <string name="v_motorcycle">Μοτοσικλέτα</string>
+    <string name="v_moped">Μοτοποδήλατο</string>
+    <string name="v_electric">Ηλεκτρικό όχημα</string>
+    <string name="v_mileage">Χιλιομετρητής (km)</string>
+    <string name="v_service">Συντήρηση</string>
+    <string name="v_repair">Επισκευή</string>
+    <string name="v_oil">Αλλαγή λαδιών</string>
+    <string name="v_filter">Αλλαγή φίλτρου</string>
+    <string name="v_belt">Αλλαγή ιμάντα</string>
+    <string name="v_tyres">Αλλαγή ελαστικών</string>
+    <string name="v_inspection">Τεχνικός έλεγχος</string>
+    <string name="v_fuel">Ανεφοδιασμός</string>
+    <string name="v_charge">Φόρτιση</string>
+    <string name="v_add">Προσθήκη οχήματος</string>
+    <string name="v_year">Έτος</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Αριθμός κυκλοφορίας</string>
+    <string name="v_plans">Πλάνα συντήρησης</string>
+    <string name="v_history">Ιστορικό</string>
+    <string name="v_statistics">Στατιστικά</string>
+    <string name="v_consumption">Κατανάλωση καυσίμου</string>
+    <string name="v_due">Έληξε</string>
+    <string name="v_complete">Σήμανση ολοκλήρωσης</string>
+    <string name="v_due_km">Προθεσμία στα km</string>
+    <string name="v_repeat_months">Επανάληψη ανά (μήνες)</string>
+    <string name="v_repeat_km">Επανάληψη ανά (km)</string>
+    <string name="v_litres">Λίτρα</string>
+    <string name="v_kwh">Ενέργεια (kWh)</string>
+    <string name="v_full">Γεμάτο ρεζερβουάρ</string>
+    <string name="v_receipt_cost_hint">Τα έξοδα που συνδέονται με έγγραφα εξαιρούνται από το υποσύνολο.</string>
+</resources>

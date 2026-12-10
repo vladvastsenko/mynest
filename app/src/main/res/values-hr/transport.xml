@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Automobil</string>
+    <string name="v_motorcycle">Motocikl</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Električno vozilo</string>
+    <string name="v_mileage">Kilometraža (km)</string>
+    <string name="v_service">Servis</string>
+    <string name="v_repair">Popravak</string>
+    <string name="v_oil">Zamjena ulja</string>
+    <string name="v_filter">Zamjena filtra</string>
+    <string name="v_belt">Zamjena remena</string>
+    <string name="v_tyres">Zamjena guma</string>
+    <string name="v_inspection">Tehnički pregled</string>
+    <string name="v_fuel">Točenje goriva</string>
+    <string name="v_charge">Punjenje</string>
+    <string name="v_add">Dodaj vozilo</string>
+    <string name="v_year">Godina</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registracija</string>
+    <string name="v_plans">Planovi servisa</string>
+    <string name="v_history">Povijest</string>
+    <string name="v_statistics">Statistika</string>
+    <string name="v_consumption">Potrošnja goriva</string>
+    <string name="v_due">Dospjelo</string>
+    <string name="v_complete">Označi završeno</string>
+    <string name="v_due_km">Dospijeće pri km</string>
+    <string name="v_repeat_months">Ponavljaj svakih (mjeseci)</string>
+    <string name="v_repeat_km">Ponavljaj svakih (km)</string>
+    <string name="v_litres">Litre</string>
+    <string name="v_kwh">Energija (kWh)</string>
+    <string name="v_full">Pun spremnik</string>
+    <string name="v_receipt_cost_hint">Troškovi povezani s dokumentima nisu uključeni u međuzbroj.</string>
+</resources>

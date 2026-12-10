@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Motorfiets</string>
+    <string name="v_moped">Bromfiets</string>
+    <string name="v_electric">Elektrisch voertuig</string>
+    <string name="v_mileage">Kilometerstand (km)</string>
+    <string name="v_service">Onderhoud</string>
+    <string name="v_repair">Reparatie</string>
+    <string name="v_oil">Olie verversen</string>
+    <string name="v_filter">Filter vervangen</string>
+    <string name="v_belt">Riem vervangen</string>
+    <string name="v_tyres">Banden wisselen</string>
+    <string name="v_inspection">Keuring</string>
+    <string name="v_fuel">Tanken</string>
+    <string name="v_charge">Laden</string>
+    <string name="v_add">Voertuig toevoegen</string>
+    <string name="v_year">Bouwjaar</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Kenteken</string>
+    <string name="v_plans">Onderhoudsplannen</string>
+    <string name="v_history">Geschiedenis</string>
+    <string name="v_statistics">Statistieken</string>
+    <string name="v_consumption">Brandstofverbruik</string>
+    <string name="v_due">Vervallen</string>
+    <string name="v_complete">Markeer voltooid</string>
+    <string name="v_due_km">Onderhoud bij km</string>
+    <string name="v_repeat_months">Herhalen elke (maanden)</string>
+    <string name="v_repeat_km">Herhalen elke (km)</string>
+    <string name="v_litres">Liters</string>
+    <string name="v_kwh">Energie (kWh)</string>
+    <string name="v_full">Volle tank</string>
+    <string name="v_receipt_cost_hint">Kosten gekoppeld aan documenten zijn uitgesloten van dit subtotaal.</string>
+</resources>

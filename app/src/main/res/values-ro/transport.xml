@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Mașină</string>
+    <string name="v_motorcycle">Motocicletă</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Vehicul electric</string>
+    <string name="v_mileage">Kilometraj (km)</string>
+    <string name="v_service">Întreținere</string>
+    <string name="v_repair">Reparație</string>
+    <string name="v_oil">Schimb de ulei</string>
+    <string name="v_filter">Schimb de filtru</string>
+    <string name="v_belt">Schimb de curea</string>
+    <string name="v_tyres">Schimb de anvelope</string>
+    <string name="v_inspection">Inspecție tehnică</string>
+    <string name="v_fuel">Alimentare</string>
+    <string name="v_charge">Încărcare</string>
+    <string name="v_add">Adaugă vehicul</string>
+    <string name="v_year">An</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Număr de înmatriculare</string>
+    <string name="v_plans">Planuri de întreținere</string>
+    <string name="v_history">Istoric</string>
+    <string name="v_statistics">Statistici</string>
+    <string name="v_consumption">Consum de combustibil</string>
+    <string name="v_due">Termen atins</string>
+    <string name="v_complete">Marchează finalizat</string>
+    <string name="v_due_km">Termen la km</string>
+    <string name="v_repeat_months">Repetă la fiecare (luni)</string>
+    <string name="v_repeat_km">Repetă la fiecare (km)</string>
+    <string name="v_litres">Litri</string>
+    <string name="v_kwh">Energie (kWh)</string>
+    <string name="v_full">Rezervor plin</string>
+    <string name="v_receipt_cost_hint">Costurile asociate documentelor sunt excluse din subtotal.</string>
+</resources>

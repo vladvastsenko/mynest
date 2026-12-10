@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Voiture</string>
+    <string name="v_motorcycle">Moto</string>
+    <string name="v_moped">Cyclomoteur</string>
+    <string name="v_electric">Véhicule électrique</string>
+    <string name="v_mileage">Kilométrage (km)</string>
+    <string name="v_service">Entretien</string>
+    <string name="v_repair">Réparation</string>
+    <string name="v_oil">Vidange</string>
+    <string name="v_filter">Changement de filtre</string>
+    <string name="v_belt">Changement de courroie</string>
+    <string name="v_tyres">Changement de pneus</string>
+    <string name="v_inspection">Contrôle technique</string>
+    <string name="v_fuel">Plein de carburant</string>
+    <string name="v_charge">Recharge</string>
+    <string name="v_add">Ajouter un véhicule</string>
+    <string name="v_year">Année</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Immatriculation</string>
+    <string name="v_plans">Plans d’entretien</string>
+    <string name="v_history">Historique</string>
+    <string name="v_statistics">Statistiques</string>
+    <string name="v_consumption">Consommation de carburant</string>
+    <string name="v_due">Échéance atteinte</string>
+    <string name="v_complete">Marquer terminé</string>
+    <string name="v_due_km">Échéance au kilométrage</string>
+    <string name="v_repeat_months">Répéter tous les (mois)</string>
+    <string name="v_repeat_km">Répéter tous les (km)</string>
+    <string name="v_litres">Litres</string>
+    <string name="v_kwh">Énergie (kWh)</string>
+    <string name="v_full">Réservoir plein</string>
+    <string name="v_receipt_cost_hint">Les coûts liés aux documents sont exclus de ce sous-total.</string>
+</resources>

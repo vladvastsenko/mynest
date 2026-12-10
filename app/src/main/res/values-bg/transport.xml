@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Автомобил</string>
+    <string name="v_motorcycle">Мотоциклет</string>
+    <string name="v_moped">Мотопед</string>
+    <string name="v_electric">Електромобил</string>
+    <string name="v_mileage">Пробег (км)</string>
+    <string name="v_service">Обслужване</string>
+    <string name="v_repair">Ремонт</string>
+    <string name="v_oil">Смяна на масло</string>
+    <string name="v_filter">Смяна на филтър</string>
+    <string name="v_belt">Смяна на ремък</string>
+    <string name="v_tyres">Смяна на гуми</string>
+    <string name="v_inspection">Технически преглед</string>
+    <string name="v_fuel">Зареждане с гориво</string>
+    <string name="v_charge">Зареждане с ток</string>
+    <string name="v_add">Добави превозно средство</string>
+    <string name="v_year">Година</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Регистрационен номер</string>
+    <string name="v_plans">Планове за обслужване</string>
+    <string name="v_history">История</string>
+    <string name="v_statistics">Статистика</string>
+    <string name="v_consumption">Разход на гориво</string>
+    <string name="v_due">Срокът настъпи</string>
+    <string name="v_complete">Отбележи изпълнено</string>
+    <string name="v_due_km">Срок при км</string>
+    <string name="v_repeat_months">Повтаряй на (месеци)</string>
+    <string name="v_repeat_km">Повтаряй на (км)</string>
+    <string name="v_litres">Литри</string>
+    <string name="v_kwh">Енергия (kWh)</string>
+    <string name="v_full">Пълен резервоар</string>
+    <string name="v_receipt_cost_hint">Разходите, свързани с документи, не са включени в междинната сума.</string>
+</resources>

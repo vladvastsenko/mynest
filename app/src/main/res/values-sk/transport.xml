@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Motocykel</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Elektromobil</string>
+    <string name="v_mileage">Stav tachometra (km)</string>
+    <string name="v_service">Servis</string>
+    <string name="v_repair">Oprava</string>
+    <string name="v_oil">Výmena oleja</string>
+    <string name="v_filter">Výmena filtra</string>
+    <string name="v_belt">Výmena remeňa</string>
+    <string name="v_tyres">Výmena pneumatík</string>
+    <string name="v_inspection">Technická kontrola</string>
+    <string name="v_fuel">Tankovanie</string>
+    <string name="v_charge">Nabíjanie</string>
+    <string name="v_add">Pridať vozidlo</string>
+    <string name="v_year">Rok výroby</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Evidenčné číslo</string>
+    <string name="v_plans">Plány servisu</string>
+    <string name="v_history">História</string>
+    <string name="v_statistics">Štatistika</string>
+    <string name="v_consumption">Spotreba paliva</string>
+    <string name="v_due">Termín nastal</string>
+    <string name="v_complete">Označiť dokončené</string>
+    <string name="v_due_km">Termín pri km</string>
+    <string name="v_repeat_months">Opakovať každých (mesiacov)</string>
+    <string name="v_repeat_km">Opakovať každých (km)</string>
+    <string name="v_litres">Litre</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Plná nádrž</string>
+    <string name="v_receipt_cost_hint">Náklady spojené s dokumentmi nie sú zahrnuté v medzisúčte.</string>
+</resources>

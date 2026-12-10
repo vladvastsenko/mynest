@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Autó</string>
+    <string name="v_motorcycle">Motorkerékpár</string>
+    <string name="v_moped">Segédmotor</string>
+    <string name="v_electric">Elektromos jármű</string>
+    <string name="v_mileage">Kilométeróra (km)</string>
+    <string name="v_service">Szerviz</string>
+    <string name="v_repair">Javítás</string>
+    <string name="v_oil">Olajcsere</string>
+    <string name="v_filter">Szűrőcsere</string>
+    <string name="v_belt">Szíjcsere</string>
+    <string name="v_tyres">Gumicsere</string>
+    <string name="v_inspection">Műszaki vizsga</string>
+    <string name="v_fuel">Tankolás</string>
+    <string name="v_charge">Töltés</string>
+    <string name="v_add">Jármű hozzáadása</string>
+    <string name="v_year">Évjárat</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Rendszám</string>
+    <string name="v_plans">Szerviztervek</string>
+    <string name="v_history">Előzmények</string>
+    <string name="v_statistics">Statisztika</string>
+    <string name="v_consumption">Üzemanyag-fogyasztás</string>
+    <string name="v_due">Esedékes</string>
+    <string name="v_complete">Elvégzettnek jelölés</string>
+    <string name="v_due_km">Esedékes km-nél</string>
+    <string name="v_repeat_months">Ismétlés (hónap)</string>
+    <string name="v_repeat_km">Ismétlés (km)</string>
+    <string name="v_litres">Liter</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Tele tank</string>
+    <string name="v_receipt_cost_hint">A dokumentumokhoz kapcsolt költségek nem szerepelnek a részösszegben.</string>
+</resources>

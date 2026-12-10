@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Automobilis</string>
+    <string name="v_motorcycle">Motociklas</string>
+    <string name="v_moped">Mopedas</string>
+    <string name="v_electric">Elektromobilis</string>
+    <string name="v_mileage">Rida (km)</string>
+    <string name="v_service">Priežiūra</string>
+    <string name="v_repair">Remontas</string>
+    <string name="v_oil">Alyvos keitimas</string>
+    <string name="v_filter">Filtro keitimas</string>
+    <string name="v_belt">Diržo keitimas</string>
+    <string name="v_tyres">Padangų keitimas</string>
+    <string name="v_inspection">Techninė apžiūra</string>
+    <string name="v_fuel">Degalų pylimas</string>
+    <string name="v_charge">Įkrovimas</string>
+    <string name="v_add">Pridėti transporto priemonę</string>
+    <string name="v_year">Metai</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registracijos numeris</string>
+    <string name="v_plans">Priežiūros planai</string>
+    <string name="v_history">Istorija</string>
+    <string name="v_statistics">Statistika</string>
+    <string name="v_consumption">Degalų sąnaudos</string>
+    <string name="v_due">Terminas suėjo</string>
+    <string name="v_complete">Pažymėti atlikta</string>
+    <string name="v_due_km">Terminas ties km</string>
+    <string name="v_repeat_months">Kartoti kas (mėnesius)</string>
+    <string name="v_repeat_km">Kartoti kas (km)</string>
+    <string name="v_litres">Litrai</string>
+    <string name="v_kwh">Energija (kWh)</string>
+    <string name="v_full">Pilnas bakas</string>
+    <string name="v_receipt_cost_hint">Su dokumentais susietos išlaidos neįtrauktos į tarpinę sumą.</string>
+</resources>

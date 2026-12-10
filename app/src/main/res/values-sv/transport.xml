@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Bil</string>
+    <string name="v_motorcycle">Motorcykel</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Elfordon</string>
+    <string name="v_mileage">Mätarställning (km)</string>
+    <string name="v_service">Service</string>
+    <string name="v_repair">Reparation</string>
+    <string name="v_oil">Oljebyte</string>
+    <string name="v_filter">Filterbyte</string>
+    <string name="v_belt">Rembyte</string>
+    <string name="v_tyres">Däckbyte</string>
+    <string name="v_inspection">Besiktning</string>
+    <string name="v_fuel">Tankning</string>
+    <string name="v_charge">Laddning</string>
+    <string name="v_add">Lägg till fordon</string>
+    <string name="v_year">Årsmodell</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registreringsnummer</string>
+    <string name="v_plans">Serviceplaner</string>
+    <string name="v_history">Historik</string>
+    <string name="v_statistics">Statistik</string>
+    <string name="v_consumption">Bränsleförbrukning</string>
+    <string name="v_due">Förfaller</string>
+    <string name="v_complete">Markera klar</string>
+    <string name="v_due_km">Service vid km</string>
+    <string name="v_repeat_months">Upprepa var (månader)</string>
+    <string name="v_repeat_km">Upprepa var (km)</string>
+    <string name="v_litres">Liter</string>
+    <string name="v_kwh">Energi (kWh)</string>
+    <string name="v_full">Full tank</string>
+    <string name="v_receipt_cost_hint">Kostnader kopplade till dokument ingår inte i delsumman.</string>
+</resources>

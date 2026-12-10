@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Samochód</string>
+    <string name="v_motorcycle">Motocykl</string>
+    <string name="v_moped">Motorower</string>
+    <string name="v_electric">Pojazd elektryczny</string>
+    <string name="v_mileage">Przebieg (km)</string>
+    <string name="v_service">Serwis</string>
+    <string name="v_repair">Naprawa</string>
+    <string name="v_oil">Wymiana oleju</string>
+    <string name="v_filter">Wymiana filtra</string>
+    <string name="v_belt">Wymiana paska</string>
+    <string name="v_tyres">Wymiana opon</string>
+    <string name="v_inspection">Przegląd techniczny</string>
+    <string name="v_fuel">Tankowanie</string>
+    <string name="v_charge">Ładowanie</string>
+    <string name="v_add">Dodaj pojazd</string>
+    <string name="v_year">Rok</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Numer rejestracyjny</string>
+    <string name="v_plans">Plany serwisowe</string>
+    <string name="v_history">Historia</string>
+    <string name="v_statistics">Statystyki</string>
+    <string name="v_consumption">Zużycie paliwa</string>
+    <string name="v_due">Termin upłynął</string>
+    <string name="v_complete">Oznacz wykonane</string>
+    <string name="v_due_km">Termin przy km</string>
+    <string name="v_repeat_months">Powtarzaj co (miesiące)</string>
+    <string name="v_repeat_km">Powtarzaj co (km)</string>
+    <string name="v_litres">Litry</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Pełny bak</string>
+    <string name="v_receipt_cost_hint">Koszty powiązane z dokumentami są wyłączone z tej sumy częściowej.</string>
+</resources>

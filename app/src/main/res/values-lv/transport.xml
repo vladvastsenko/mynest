@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Motocikls</string>
+    <string name="v_moped">Mopēds</string>
+    <string name="v_electric">Elektrotransportlīdzeklis</string>
+    <string name="v_mileage">Nobraukums (km)</string>
+    <string name="v_service">Apkope</string>
+    <string name="v_repair">Remonts</string>
+    <string name="v_oil">Eļļas maiņa</string>
+    <string name="v_filter">Filtra maiņa</string>
+    <string name="v_belt">Siksnas maiņa</string>
+    <string name="v_tyres">Riepu maiņa</string>
+    <string name="v_inspection">Tehniskā apskate</string>
+    <string name="v_fuel">Degvielas uzpilde</string>
+    <string name="v_charge">Uzlāde</string>
+    <string name="v_add">Pievienot transportlīdzekli</string>
+    <string name="v_year">Gads</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Reģistrācijas numurs</string>
+    <string name="v_plans">Apkopes plāni</string>
+    <string name="v_history">Vēsture</string>
+    <string name="v_statistics">Statistika</string>
+    <string name="v_consumption">Degvielas patēriņš</string>
+    <string name="v_due">Termiņš pienācis</string>
+    <string name="v_complete">Atzīmēt paveiktu</string>
+    <string name="v_due_km">Apkope pie km</string>
+    <string name="v_repeat_months">Atkārtot ik (mēnešus)</string>
+    <string name="v_repeat_km">Atkārtot ik (km)</string>
+    <string name="v_litres">Litri</string>
+    <string name="v_kwh">Enerģija (kWh)</string>
+    <string name="v_full">Pilna bāka</string>
+    <string name="v_receipt_cost_hint">Ar dokumentiem saistītās izmaksas nav iekļautas starpsummā.</string>
+</resources>

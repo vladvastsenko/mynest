@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Avto</string>
+    <string name="v_motorcycle">Motorno kolo</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Električno vozilo</string>
+    <string name="v_mileage">Kilometrina (km)</string>
+    <string name="v_service">Servis</string>
+    <string name="v_repair">Popravilo</string>
+    <string name="v_oil">Menjava olja</string>
+    <string name="v_filter">Menjava filtra</string>
+    <string name="v_belt">Menjava jermena</string>
+    <string name="v_tyres">Menjava pnevmatik</string>
+    <string name="v_inspection">Tehnični pregled</string>
+    <string name="v_fuel">Točenje goriva</string>
+    <string name="v_charge">Polnjenje</string>
+    <string name="v_add">Dodaj vozilo</string>
+    <string name="v_year">Letnik</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registrska številka</string>
+    <string name="v_plans">Načrti servisov</string>
+    <string name="v_history">Zgodovina</string>
+    <string name="v_statistics">Statistika</string>
+    <string name="v_consumption">Poraba goriva</string>
+    <string name="v_due">Zapadlo</string>
+    <string name="v_complete">Označi opravljeno</string>
+    <string name="v_due_km">Rok pri km</string>
+    <string name="v_repeat_months">Ponovi vsakih (mesecev)</string>
+    <string name="v_repeat_km">Ponovi vsakih (km)</string>
+    <string name="v_litres">Litri</string>
+    <string name="v_kwh">Energija (kWh)</string>
+    <string name="v_full">Poln rezervoar</string>
+    <string name="v_receipt_cost_hint">Stroški, povezani z dokumenti, niso vključeni v delno vsoto.</string>
+</resources>

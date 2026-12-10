@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Motorrad</string>
+    <string name="v_moped">Moped</string>
+    <string name="v_electric">Elektrofahrzeug</string>
+    <string name="v_mileage">Kilometerstand (km)</string>
+    <string name="v_service">Wartung</string>
+    <string name="v_repair">Reparatur</string>
+    <string name="v_oil">Ölwechsel</string>
+    <string name="v_filter">Filterwechsel</string>
+    <string name="v_belt">Riemenwechsel</string>
+    <string name="v_tyres">Reifenwechsel</string>
+    <string name="v_inspection">Hauptuntersuchung</string>
+    <string name="v_fuel">Tanken</string>
+    <string name="v_charge">Laden</string>
+    <string name="v_add">Fahrzeug hinzufügen</string>
+    <string name="v_year">Baujahr</string>
+    <string name="v_vin">FIN (VIN)</string>
+    <string name="v_registration">Kennzeichen</string>
+    <string name="v_plans">Wartungspläne</string>
+    <string name="v_history">Verlauf</string>
+    <string name="v_statistics">Statistik</string>
+    <string name="v_consumption">Kraftstoffverbrauch</string>
+    <string name="v_due">Fällig</string>
+    <string name="v_complete">Als erledigt markieren</string>
+    <string name="v_due_km">Fällig bei km</string>
+    <string name="v_repeat_months">Wiederholen alle (Monate)</string>
+    <string name="v_repeat_km">Wiederholen alle (km)</string>
+    <string name="v_litres">Liter</string>
+    <string name="v_kwh">Energie (kWh)</string>
+    <string name="v_full">Vollgetankt</string>
+    <string name="v_receipt_cost_hint">Mit Dokumenten verknüpfte Kosten sind in dieser Zwischensumme nicht enthalten.</string>
+</resources>

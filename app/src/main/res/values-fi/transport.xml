@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Moottoripyörä</string>
+    <string name="v_moped">Mopo</string>
+    <string name="v_electric">Sähköajoneuvo</string>
+    <string name="v_mileage">Mittarilukema (km)</string>
+    <string name="v_service">Huolto</string>
+    <string name="v_repair">Korjaus</string>
+    <string name="v_oil">Öljynvaihto</string>
+    <string name="v_filter">Suodattimen vaihto</string>
+    <string name="v_belt">Hihnan vaihto</string>
+    <string name="v_tyres">Renkaiden vaihto</string>
+    <string name="v_inspection">Katsastus</string>
+    <string name="v_fuel">Tankkaus</string>
+    <string name="v_charge">Lataus</string>
+    <string name="v_add">Lisää ajoneuvo</string>
+    <string name="v_year">Vuosimalli</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Rekisteritunnus</string>
+    <string name="v_plans">Huoltosuunnitelmat</string>
+    <string name="v_history">Historia</string>
+    <string name="v_statistics">Tilastot</string>
+    <string name="v_consumption">Polttoaineenkulutus</string>
+    <string name="v_due">Erääntynyt</string>
+    <string name="v_complete">Merkitse tehdyksi</string>
+    <string name="v_due_km">Huolto kilometrissä</string>
+    <string name="v_repeat_months">Toistoväli (kk)</string>
+    <string name="v_repeat_km">Toistoväli (km)</string>
+    <string name="v_litres">Litraa</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Täysi tankki</string>
+    <string name="v_receipt_cost_hint">Asiakirjoihin liitetyt kulut eivät sisälly tähän välisummaa.</string>
+</resources>

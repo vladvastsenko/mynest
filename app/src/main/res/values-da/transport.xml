@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Bil</string>
+    <string name="v_motorcycle">Motorcykel</string>
+    <string name="v_moped">Knallert</string>
+    <string name="v_electric">Elkøretøj</string>
+    <string name="v_mileage">Kilometertal (km)</string>
+    <string name="v_service">Service</string>
+    <string name="v_repair">Reparation</string>
+    <string name="v_oil">Olieskift</string>
+    <string name="v_filter">Filterskift</string>
+    <string name="v_belt">Remskift</string>
+    <string name="v_tyres">Dækskift</string>
+    <string name="v_inspection">Syn</string>
+    <string name="v_fuel">Tankning</string>
+    <string name="v_charge">Opladning</string>
+    <string name="v_add">Tilføj køretøj</string>
+    <string name="v_year">Årgang</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registreringsnummer</string>
+    <string name="v_plans">Serviceplaner</string>
+    <string name="v_history">Historik</string>
+    <string name="v_statistics">Statistik</string>
+    <string name="v_consumption">Brændstofforbrug</string>
+    <string name="v_due">Forfalden</string>
+    <string name="v_complete">Markér udført</string>
+    <string name="v_due_km">Service ved km</string>
+    <string name="v_repeat_months">Gentag hver (måned)</string>
+    <string name="v_repeat_km">Gentag hver (km)</string>
+    <string name="v_litres">Liter</string>
+    <string name="v_kwh">Energi (kWh)</string>
+    <string name="v_full">Fuld tank</string>
+    <string name="v_receipt_cost_hint">Udgifter knyttet til dokumenter indgår ikke i delbeløbet.</string>
+</resources>

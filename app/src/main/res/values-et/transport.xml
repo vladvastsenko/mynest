@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Mootorratas</string>
+    <string name="v_moped">Mopeed</string>
+    <string name="v_electric">Elektrisõiduk</string>
+    <string name="v_mileage">Läbisõit (km)</string>
+    <string name="v_service">Hooldus</string>
+    <string name="v_repair">Remont</string>
+    <string name="v_oil">Õlivahetus</string>
+    <string name="v_filter">Filtrivahetus</string>
+    <string name="v_belt">Rihmavahetus</string>
+    <string name="v_tyres">Rehvivahetus</string>
+    <string name="v_inspection">Ülevaatus</string>
+    <string name="v_fuel">Tankimine</string>
+    <string name="v_charge">Laadimine</string>
+    <string name="v_add">Lisa sõiduk</string>
+    <string name="v_year">Aasta</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Registreerimisnumber</string>
+    <string name="v_plans">Hooldusplaanid</string>
+    <string name="v_history">Ajalugu</string>
+    <string name="v_statistics">Statistika</string>
+    <string name="v_consumption">Kütusekulu</string>
+    <string name="v_due">Tähtaeg käes</string>
+    <string name="v_complete">Märgi tehtuks</string>
+    <string name="v_due_km">Hooldus läbisõidul (km)</string>
+    <string name="v_repeat_months">Korda iga (kuu)</string>
+    <string name="v_repeat_km">Korda iga (km)</string>
+    <string name="v_litres">Liitrid</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Täis paak</string>
+    <string name="v_receipt_cost_hint">Dokumentidega seotud kulud ei kuulu vahesummasse.</string>
+</resources>

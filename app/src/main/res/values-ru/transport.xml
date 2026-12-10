@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Автомобиль</string>
+    <string name="v_motorcycle">Мотоцикл</string>
+    <string name="v_moped">Мопед</string>
+    <string name="v_electric">Электромобиль</string>
+    <string name="v_mileage">Пробег (км)</string>
+    <string name="v_service">ТО</string>
+    <string name="v_repair">Ремонт</string>
+    <string name="v_oil">Замена масла</string>
+    <string name="v_filter">Замена фильтра</string>
+    <string name="v_belt">Замена ремня</string>
+    <string name="v_tyres">Замена шин</string>
+    <string name="v_inspection">Техосмотр</string>
+    <string name="v_fuel">Заправка</string>
+    <string name="v_charge">Зарядка</string>
+    <string name="v_add">Добавить транспорт</string>
+    <string name="v_year">Год выпуска</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Регистрационный номер</string>
+    <string name="v_plans">План обслуживания</string>
+    <string name="v_history">История</string>
+    <string name="v_statistics">Статистика</string>
+    <string name="v_consumption">Расход топлива</string>
+    <string name="v_due">Срок наступил</string>
+    <string name="v_complete">Выполнено</string>
+    <string name="v_due_km">Обслуживание при пробеге (км)</string>
+    <string name="v_repeat_months">Повторять каждые (месяцев)</string>
+    <string name="v_repeat_km">Повторять каждые (км)</string>
+    <string name="v_litres">Литры</string>
+    <string name="v_kwh">Энергия (кВт·ч)</string>
+    <string name="v_full">Полный бак</string>
+    <string name="v_receipt_cost_hint">Расходы, связанные с документами, не включены в этот промежуточный итог.</string>
+</resources>

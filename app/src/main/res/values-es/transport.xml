@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Coche</string>
+    <string name="v_motorcycle">Motocicleta</string>
+    <string name="v_moped">Ciclomotor</string>
+    <string name="v_electric">Vehículo eléctrico</string>
+    <string name="v_mileage">Kilometraje (km)</string>
+    <string name="v_service">Mantenimiento</string>
+    <string name="v_repair">Reparación</string>
+    <string name="v_oil">Cambio de aceite</string>
+    <string name="v_filter">Cambio de filtro</string>
+    <string name="v_belt">Cambio de correa</string>
+    <string name="v_tyres">Cambio de neumáticos</string>
+    <string name="v_inspection">Inspección técnica</string>
+    <string name="v_fuel">Repostaje</string>
+    <string name="v_charge">Carga</string>
+    <string name="v_add">Añadir vehículo</string>
+    <string name="v_year">Año</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Matrícula</string>
+    <string name="v_plans">Planes de mantenimiento</string>
+    <string name="v_history">Historial</string>
+    <string name="v_statistics">Estadísticas</string>
+    <string name="v_consumption">Consumo de combustible</string>
+    <string name="v_due">Vencido</string>
+    <string name="v_complete">Marcar completado</string>
+    <string name="v_due_km">Vence a los km</string>
+    <string name="v_repeat_months">Repetir cada (meses)</string>
+    <string name="v_repeat_km">Repetir cada (km)</string>
+    <string name="v_litres">Litros</string>
+    <string name="v_kwh">Energía (kWh)</string>
+    <string name="v_full">Depósito lleno</string>
+    <string name="v_receipt_cost_hint">Los gastos vinculados a documentos se excluyen de este subtotal.</string>
+</resources>

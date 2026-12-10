@@ -1,0 +1,33 @@
+<resources>
+    <string name="v_car">Auto</string>
+    <string name="v_motorcycle">Motocicletta</string>
+    <string name="v_moped">Ciclomotore</string>
+    <string name="v_electric">Veicolo elettrico</string>
+    <string name="v_mileage">Chilometraggio (km)</string>
+    <string name="v_service">Manutenzione</string>
+    <string name="v_repair">Riparazione</string>
+    <string name="v_oil">Cambio olio</string>
+    <string name="v_filter">Cambio filtro</string>
+    <string name="v_belt">Cambio cinghia</string>
+    <string name="v_tyres">Cambio pneumatici</string>
+    <string name="v_inspection">Revisione</string>
+    <string name="v_fuel">Rifornimento</string>
+    <string name="v_charge">Ricarica</string>
+    <string name="v_add">Aggiungi veicolo</string>
+    <string name="v_year">Anno</string>
+    <string name="v_vin">VIN</string>
+    <string name="v_registration">Targa</string>
+    <string name="v_plans">Piani di manutenzione</string>
+    <string name="v_history">Cronologia</string>
+    <string name="v_statistics">Statistiche</string>
+    <string name="v_consumption">Consumo di carburante</string>
+    <string name="v_due">Scaduto</string>
+    <string name="v_complete">Segna completato</string>
+    <string name="v_due_km">Scadenza a km</string>
+    <string name="v_repeat_months">Ripeti ogni (mesi)</string>
+    <string name="v_repeat_km">Ripeti ogni (km)</string>
+    <string name="v_litres">Litri</string>
+    <string name="v_kwh">Energia (kWh)</string>
+    <string name="v_full">Serbatoio pieno</string>
+    <string name="v_receipt_cost_hint">I costi collegati ai documenti sono esclusi da questo subtotale.</string>
+</resources>
