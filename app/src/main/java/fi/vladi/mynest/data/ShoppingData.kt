@@ -12,6 +12,7 @@ data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),v
 data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String,val documentHash:String)
 @Dao interface ShoppingDao{
  @Query("SELECT * FROM shopping_items ORDER BY done,title COLLATE NOCASE") fun items():Flow<List<ShoppingItem>>
+ @Query("SELECT * FROM shopping_items WHERE id=:id") suspend fun get(id:String):ShoppingItem?
  @Query("SELECT * FROM shopping_items WHERE productId=:id") suspend fun linked(id:String):ShoppingItem?
  @Query("SELECT * FROM stock_receipt_imports") fun imports():Flow<List<StockReceiptImport>>
  @Query("SELECT * FROM stock_receipt_imports WHERE documentId=:id") suspend fun imported(id:String):List<StockReceiptImport>
@@ -34,7 +35,7 @@ suspend fun NestDatabase.addShortage(productId:String)=withTransaction {
   shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,q,p.unit,p.id,false))
  }
 }
-data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String)
+data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String,val newProduct:StockProduct?=null)
 suspend fun NestDatabase.importReceiptStock(expected:ReceiptBundle,choices:List<ReceiptStockChoice>)=withTransaction{
  val documentId=expected.receipt.documentId
  require(choices.isNotEmpty()&&choices.map{it.position}.distinct().size==choices.size)
@@ -45,9 +46,27 @@ suspend fun NestDatabase.importReceiptStock(expected:ReceiptBundle,choices:List<
  val received=LocalDate.parse(bundle.receipt.date).toString()
  for(choice in choices){
   val line=bundle.lines.single{it.position==choice.position}
-  require(stock().product(choice.productId)!=null)
+  choice.newProduct?.let{p->require(p.id==choice.productId&&stock().product(p.id)==null);stock().saveProduct(p)}
+  val product=stock().product(choice.productId)?:error("Missing product")
   val batch=StockBatch(productId=choice.productId,received=received,expires=parseIsoDate(choice.expiry)?.toString().orEmpty(),quantity=stockText(stockAmount(choice.quantity)))
   stock().receive(batch)
   shopping().markImport(StockReceiptImport(receiptLineKey(line),documentId,line.position,batch.id,doc.sha256))
+  reduceShopping(product.id,stockAmount(batch.quantity))
  }
+}
+
+private suspend fun NestDatabase.reduceShopping(productId:String,received:BigDecimal){
+ val item=shopping().linked(productId)?:return
+ if(item.done||item.quantity.isBlank())return
+ val remaining=(stockAmount(item.quantity)-received).max(BigDecimal.ZERO)
+ shopping().save(if(remaining.signum()==0)item.copy(done=true)else item.copy(quantity=stockText(remaining)))
+}
+suspend fun NestDatabase.receivePurchase(expected:ShoppingItem,quantity:String,expiry:String)=withTransaction{
+ val item=shopping().get(expected.id)?:error("Missing purchase")
+ require(item==expected&&!item.done&&item.productId!=null)
+ val p=stock().product(item.productId)?:error("Missing product")
+ require(item.unit==p.unit)
+ val q=stockAmount(quantity);require(q.signum()>0)
+ stock().receive(StockBatch(productId=p.id,received=LocalDate.now().toString(),expires=parseIsoDate(expiry)?.toString().orEmpty(),quantity=stockText(q)))
+ reduceShopping(p.id,q)
 }

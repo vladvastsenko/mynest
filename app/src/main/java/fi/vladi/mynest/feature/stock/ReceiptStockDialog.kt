@@ -22,7 +22,7 @@ import java.time.LocalDate
  var failed by remember{mutableStateOf(false)}
  val scope=rememberCoroutineScope()
  val validDate=runCatching{LocalDate.parse(receipt.receipt.date)}.isSuccess
- val valid=validDate&&choices.isNotEmpty()&&choices.values.all{c->products.any{it.id==c.productId}&&runCatching{require(stockAmount(c.quantity).signum()>0);parseIsoDate(c.expiry)}.isSuccess}
+ val valid=validDate&&choices.isNotEmpty()&&choices.values.all{c->(products.any{it.id==c.productId}||c.newProduct?.let{it.title.isNotBlank()&&it.unit.isNotBlank()}==true)&&runCatching{require(stockAmount(c.quantity).signum()>0);parseIsoDate(c.expiry)}.isSuccess}
  AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text(stringResource(R.string.s_from_receipt))},text={
   LazyColumn(Modifier.heightIn(max=420.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
    item{Text(stringResource(R.string.s_receipt_review));if(!validDate)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
@@ -32,14 +32,20 @@ import java.time.LocalDate
     Column{
      Text(line.name,style=MaterialTheme.typography.titleMedium)
      Box{
-      OutlinedButton(onClick={menu=true},enabled=!busy){Text(products.firstOrNull{it.id==c?.productId}?.title?:stringResource(R.string.no_link))}
+      OutlinedButton(onClick={menu=true},enabled=!busy){Text(c?.newProduct?.title?:products.firstOrNull{it.id==c?.productId}?.title?:stringResource(R.string.no_link))}
       DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
        DropdownMenuItem(text={Text(stringResource(R.string.no_link))},onClick={choices.remove(line.position);menu=false})
+       DropdownMenuItem(text={Text("+ "+stringResource(R.string.add_asset))},onClick={val p=StockProduct(title=line.name);choices[line.position]=ReceiptStockChoice(line.position,p.id,line.quantity,"",p);menu=false})
        products.forEach{p->DropdownMenuItem(text={Text(p.title+" · "+p.unit)},onClick={choices[line.position]=ReceiptStockChoice(line.position,p.id,line.quantity,"");menu=false})}
       }
      }
      if(c!=null){
-      Text(products.firstOrNull{it.id==c.productId}?.unit.orEmpty())
+      val draft=c.newProduct
+      if(draft!=null){
+       OutlinedTextField(draft.title,{choices[line.position]=c.copy(newProduct=draft.copy(title=it))},label={Text(stringResource(R.string.item_title))},enabled=!busy)
+       OutlinedTextField(draft.unit,{choices[line.position]=c.copy(newProduct=draft.copy(unit=it))},label={Text(stringResource(R.string.units))},enabled=!busy)
+       OutlinedTextField(draft.location,{choices[line.position]=c.copy(newProduct=draft.copy(location=it))},label={Text(stringResource(R.string.storage_place))},enabled=!busy)
+      }else Text(products.firstOrNull{it.id==c.productId}?.unit.orEmpty())
       OutlinedTextField(c.quantity,{choices[line.position]=c.copy(quantity=it)},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy,singleLine=true)
       OutlinedTextField(c.expiry,{choices[line.position]=c.copy(expiry=it)},label={Text(stringResource(R.string.expiry_date)+" YYYY-MM-DD")},enabled=!busy,singleLine=true)
      }

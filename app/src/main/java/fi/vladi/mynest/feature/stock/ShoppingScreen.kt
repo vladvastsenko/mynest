@@ -18,6 +18,7 @@ import java.util.UUID
 @Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,onStock:(String)->Unit){
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
  var editing by rememberSaveable{mutableStateOf<String?>(null)}
+ var receiving by rememberSaveable{mutableStateOf<String?>(null)}
  var deleting by rememberSaveable{mutableStateOf<String?>(null)}
  var busy by remember{mutableStateOf(false)}
  var failed by remember{mutableStateOf(false)}
@@ -37,6 +38,18 @@ import java.util.UUID
     db.shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false));editing=null
   }}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
  }
+ val purchase=items.firstOrNull{it.id==receiving}
+ if(purchase!=null){
+  var quantity by rememberSaveable(purchase.id){mutableStateOf(purchase.quantity)}
+  var expiry by rememberSaveable(purchase.id){mutableStateOf("")}
+  val valid=runCatching{require(stockAmount(quantity).signum()>0);parseIsoDate(expiry)}.isSuccess
+  AlertDialog(onDismissRequest={if(!busy)receiving=null},title={Text(stringResource(R.string.s_receive))},text={Column{
+   Text(purchase.title+" · "+purchase.unit)
+   OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
+   OutlinedTextField(expiry,{expiry=it},label={Text(stringResource(R.string.expiry_date)+" YYYY-MM-DD")},enabled=!busy)
+   if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+  }},confirmButton={TextButton(enabled=valid&&!busy,onClick={work{db.receivePurchase(purchase,quantity,expiry);receiving=null}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={receiving=null}){Text(stringResource(R.string.back))}})
+ }
  if(deleting!=null)AlertDialog(onDismissRequest={deleting=null},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={val id=deleting?:return@TextButton;work{db.shopping().delete(id);deleting=null}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={deleting=null}){Text(stringResource(R.string.back))}})
  LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
   if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
@@ -45,6 +58,7 @@ import java.util.UUID
   items(items,key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
    Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
+   if(entry.productId!=null&&!entry.done)OutlinedButton(onClick={receiving=entry.id},enabled=!busy){Text(stringResource(R.string.s_receive))}
    entry.productId?.let{id->TextButton(onClick={onStock(id)}){Text(stringResource(R.string.open_record))}}
   }}}
  }
