@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Build
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
 import android.provider.Settings.EXTRA_APP_PACKAGE
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,11 +55,22 @@ import java.util.Currency
 
 class MainActivity : AppCompatActivity() {
     private var calendarLaunch by mutableIntStateOf(0)
+    private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
+    @Suppress("DEPRECATION")
+    private fun consumeShare(intent:Intent?) {
+        if(intent?.action !in listOf(Intent.ACTION_SEND,Intent.ACTION_SEND_MULTIPLE))return
+        val uris=if(intent?.action==Intent.ACTION_SEND_MULTIPLE)intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty() else listOfNotNull(intent?.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        val clip=intent?.clipData?.let{c->(0 until c.itemCount).mapNotNull{c.getItemAt(it).uri}}.orEmpty()
+        sharedFiles=(uris+clip).filter{it.scheme=="content"}.distinct().take(30)
+        intent?.action=Intent.ACTION_MAIN
+    }
     private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
-    override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent) }
+    override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent);consumeShare(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         consumeCalendarIntent(intent)
+        sharedFiles=savedInstanceState?.getStringArrayList("pending_share")?.map(Uri::parse).orEmpty()
+        if(sharedFiles.isEmpty())consumeShare(intent)
         val prefs = SettingsRepository(applicationContext)
         setContent {
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
@@ -71,11 +83,12 @@ class MainActivity : AppCompatActivity() {
                     else if(!s.onboarded) LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { tag ->
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
-                    else NestHome(s, prefs, ::changeLanguage, calendarLaunch)
+                    else NestHome(s, prefs, ::changeLanguage, calendarLaunch, sharedFiles){sharedFiles=emptyList()}
                 }
             }
         }
     }
+    override fun onSaveInstanceState(outState:Bundle){outState.putStringArrayList("pending_share",ArrayList(sharedFiles.map{it.toString()}));super.onSaveInstanceState(outState)}
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
 }
 
@@ -113,7 +126,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,sharedFiles:List<Uri>,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -158,6 +171,26 @@ private sealed interface DatabaseUi {
         if (granted) WarrantyNotifications.schedule(context)
     }
     val scope = rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    var shareError by rememberSaveable { mutableStateOf(false) }
+    if(sharedFiles.isNotEmpty()){
+        AlertDialog(onDismissRequest={if(!importing)clearShare()},title={Text(stringResource(R.string.import_document))},text={
+            Column{Text(stringResource(R.string.documents)+": "+sharedFiles.size);if(importing)LinearProgressIndicator(Modifier.fillMaxWidth())}
+        },confirmButton={TextButton(enabled=!importing,onClick={
+            importing=true;shareError=false
+            scope.launch {
+                try{
+                    val store=DocumentStore(context,ready.db)
+                    var last=""
+                    for(uri in sharedFiles) {
+                        try{last=store.import(uri)}catch(e:CancellationException){throw e}catch(_:Exception){shareError=true}
+                    }
+                    route="documents";linkedRecord=last;clearShare()
+                }finally{importing=false}
+            }
+        }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=clearShare,enabled=!importing){Text(stringResource(R.string.back))}})
+    }
+    if(shareError)AlertDialog(onDismissRequest={shareError=false},title={Text(stringResource(R.string.operation_failed))},confirmButton={TextButton(onClick={shareError=false}){Text(stringResource(R.string.back))}})
     val openNotifications:()->Unit = {
         if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))

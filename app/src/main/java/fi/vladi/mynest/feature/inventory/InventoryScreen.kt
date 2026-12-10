@@ -65,7 +65,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }
     val reportContext = LocalContext.current
     val exportReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        if (uri != null) perform { exportInventory(reportContext, dao, assets, uri) }
+        if (uri != null) perform { exportInventory(reportContext, dao, assets, uri,store) }
     }
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null && document != null) perform { store.export(document, uri) }
@@ -284,6 +284,12 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var confirm by rememberSaveable{mutableStateOf(false)}
     var link by rememberSaveable{mutableStateOf(false)}
     var page by rememberSaveable(document.id){mutableIntStateOf(0)}
+    val pageCount by produceState<Int?>(null,document.id){
+        value=try{store.pageCount(document)}catch(e:CancellationException){throw e}catch(_:Exception){0}
+    }
+    LaunchedEffect(pageCount){page=page.coerceIn(0,((pageCount?:1)-1).coerceAtLeast(0))}
+    var viewer by rememberSaveable(document.id){mutableStateOf(false)}
+    if(viewer) FullDocumentViewer(document,store,page,pageCount?:0,onPage={page=it},onClose={viewer=false})
     val valid=title.isNotBlank() && runCatching{parseIsoDate(expires)}.isSuccess
     if(confirm) ConfirmDelete({confirm=false}){confirm=false;onDelete()}
     if(chooseCategory) AlertDialog(onDismissRequest={chooseCategory=false},title={Text(stringResource(R.string.item_category))},text={LazyColumn{items(builtinCategories.entries.toList()){(id,res)->TextButton(onClick={category=id;chooseCategory=false}){Text(stringResource(res))}};item{TextButton(onClick={category="";chooseCategory=false}){Text(stringResource(R.string.custom_category))}}}},confirmButton={TextButton(onClick={chooseCategory=false}){Text(stringResource(R.string.back))}})
@@ -291,14 +297,15 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     if(link) AlertDialog(onDismissRequest={link=false},title={Text(stringResource(R.string.link_document))},text={LazyColumn{items(assets){a->TextButton(onClick={onLink(a.id);link=false}){Text(a.title)}}}},confirmButton={TextButton(onClick={link=false}){Text(stringResource(R.string.back))}})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { Thumbnail(document,store,Modifier.fillMaxWidth().heightIn(min=140.dp,max=420.dp),page,1600) }
-        if(document.mime=="application/pdf") item { Row { TextButton(onClick={if(page>0)page--},enabled=page>0){Text("‹")};Text((page+1).toString());TextButton(onClick={if(page<999)page++}){Text("›")} } }
+        item { OutlinedButton(onClick={viewer=true},enabled=(pageCount?:0)>0){Text(stringResource(R.string.open_document))} }
+        if(document.mime=="application/pdf") item { Row { TextButton(onClick={page--},enabled=page>0&&!ocrBusy){Text("‹")};Text("${page+1} / ${pageCount?:0}");TextButton(onClick={page++},enabled=page+1<(pageCount?:0)&&!ocrBusy){Text("›")} } }
         item { Field(title,{title=it},R.string.item_title) }
         item { OutlinedButton(onClick={chooseCategory=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.item_category)+": "+categoryLabel)};if(category !in builtinCategories)Field(category,{category=it},R.string.custom_category) }
         item { Field(tags,{tags=it},R.string.tags) }
         item { Field(expires,{expires=it},R.string.expiry_date);Text("YYYY-MM-DD") }
         item {
             OutlinedButton(onClick={chooseOcr=true},enabled=!ocrBusy){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==ocrLanguage}.label)}
-            Button(enabled=!busy&&!ocrBusy,onClick={
+            Button(enabled=!busy&&!ocrBusy&&(pageCount?:0)>0,onClick={
                 ocrBusy=true;ocrFailed=false
                 scope.launch {
                     try {

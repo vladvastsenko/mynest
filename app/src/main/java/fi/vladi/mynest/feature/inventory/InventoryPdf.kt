@@ -3,6 +3,10 @@ package fi.vladi.mynest.feature.inventory
 import android.content.Context
 import android.net.Uri
 import android.graphics.Canvas
+import android.graphics.RectF
+import android.graphics.Paint
+import fi.vladi.mynest.data.DocumentStore
+import kotlinx.coroutines.CancellationException
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -18,7 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** User-requested, unencrypted export; nothing is staged in the app cache. */
-internal suspend fun exportInventory(context: Context, dao: InventoryDao, assets: List<Asset>, uri: Uri) = withContext(Dispatchers.IO) {
+internal suspend fun exportInventory(context: Context, dao: InventoryDao, assets: List<Asset>, uri: Uri,store:DocumentStore) = withContext(Dispatchers.IO) {
     val pdf = PdfDocument()
     var page: PdfDocument.Page? = null
     try {
@@ -72,7 +76,21 @@ internal suspend fun exportInventory(context: Context, dao: InventoryDao, assets
             field(R.string.storage_place,asset.location)
             field(R.string.notes,asset.notes)
             for(w in dao.warranties(asset.id).first()) field(R.string.warranty_end,w.endsOn)
-            for(doc in dao.documentsFor(asset.id).first()) field(R.string.documents,doc.title)
+            for(doc in dao.documentsFor(asset.id).first()) {
+                field(R.string.documents,doc.title)
+                if(doc.mime.startsWith("image/") && doc.category=="photo") {
+                    val photo=try{store.preview(doc,maxSide=1000)}catch(e:CancellationException){throw e}catch(_:Exception){null}
+                    if(photo!=null){
+                        try{
+                            val scale=minOf(515f/photo.width,200f/photo.height)
+                            val width=photo.width*scale;val height=photo.height*scale
+                            if(y+height>790f)nextPage()
+                            page!!.canvas.drawBitmap(photo,null,RectF(40f,y,40f+width,y+height),Paint(Paint.FILTER_BITMAP_FLAG))
+                            y+=height+8
+                        }finally{photo.recycle()}
+                    } else line(context.getString(R.string.preview_unavailable))
+                }
+            }
             y+=14
         }
         page?.let{pdf.finishPage(it)}

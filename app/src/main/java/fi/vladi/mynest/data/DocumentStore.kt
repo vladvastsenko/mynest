@@ -84,31 +84,16 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
         val bytes = read(document)
         try {
             if (document.mime == "application/pdf") {
-                val thread = HandlerThread("mynest-pdf").apply { start() }
-                try {
-                    val storage = context.getSystemService(StorageManager::class.java)
-                    val fd = storage.openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, object : ProxyFileDescriptorCallback() {
-                        override fun onGetSize(): Long = bytes.size.toLong()
-                        override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
-                            if (offset >= bytes.size || offset < 0) return 0
-                            val count = minOf(size, data.size, bytes.size - offset.toInt())
-                            bytes.copyInto(data, 0, offset.toInt(), offset.toInt() + count)
-                            return count
-                        }
-                        override fun onRelease() = Unit
-                    }, Handler(thread.looper))
-                    val renderer = try { PdfRenderer(fd) } catch (e: Exception) { fd.close(); throw e }
-                    renderer.use {
-                        require(page in 0 until it.pageCount)
-                        it.openPage(page).use { p ->
-                            val scale = maxSide.toFloat() / maxOf(p.width, p.height)
-                            val image = Bitmap.createBitmap((p.width * scale).toInt().coerceAtLeast(1), (p.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-                            image.eraseColor(android.graphics.Color.WHITE)
-                            p.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            image
-                        }
+                withPdf(bytes) { renderer ->
+                    require(page in 0 until renderer.pageCount)
+                    renderer.openPage(page).use { p ->
+                        val scale = maxSide.toFloat() / maxOf(p.width, p.height)
+                        val image = Bitmap.createBitmap((p.width * scale).toInt().coerceAtLeast(1), (p.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+                        image.eraseColor(android.graphics.Color.WHITE)
+                        p.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        image
                     }
-                } finally { thread.quitSafely() }
+                }
             } else {
                 val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
@@ -125,6 +110,31 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
                 else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true).also { if(it !== decoded) decoded.recycle() }
             }
         } finally { bytes.fill(0) }
+    }
+    private fun <T> withPdf(bytes:ByteArray, block:(PdfRenderer)->T):T {
+        val thread = HandlerThread("mynest-pdf").apply { start() }
+        return try {
+            val storage = context.getSystemService(StorageManager::class.java)
+            val fd = storage.openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY, object : ProxyFileDescriptorCallback() {
+                override fun onGetSize(): Long = bytes.size.toLong()
+                override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
+                    if (offset >= bytes.size || offset < 0) return 0
+                    val count = minOf(size, data.size, bytes.size - offset.toInt())
+                    bytes.copyInto(data, 0, offset.toInt(), offset.toInt() + count)
+                    return count
+                }
+                override fun onRelease() = Unit
+            }, Handler(thread.looper))
+            val renderer = try { PdfRenderer(fd) } catch (e: Exception) { fd.close(); throw e }
+            renderer.use(block)
+        } finally { thread.quitSafely() }
+
+    }
+    suspend fun pageCount(document:NestDocument):Int = withContext(Dispatchers.IO) {
+        if(document.mime!="application/pdf") 1 else {
+            val bytes=read(document)
+            try { withPdf(bytes){it.pageCount} } finally { bytes.fill(0) }
+        }
     }
     suspend fun export(document: NestDocument, uri: Uri) = withContext(Dispatchers.IO) {
         val bytes = read(document)
