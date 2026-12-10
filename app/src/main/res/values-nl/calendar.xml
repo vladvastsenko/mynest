@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Persoonlijk</string>
+    <string name="event_today">Vandaag</string>
+    <string name="add_event">Gebeurtenis toevoegen</string>
+    <string name="previous_month">Vorige maand</string>
+    <string name="next_month">Volgende maand</string>
+    <string name="all_modules">Alle modules</string>
+    <string name="event_date">Datum</string>
+    <string name="event_time">Tijd</string>
+    <string name="link_record">Record koppelen</string>
+    <string name="no_link">Geen koppeling</string>
+    <string name="repeat_none">Geen herhaling</string>
+    <string name="repeat_daily">Dagelijks</string>
+    <string name="repeat_weekly">Wekelijks</string>
+    <string name="repeat_monthly">Maandelijks</string>
+    <string name="repeat_yearly">Jaarlijks</string>
+    <string name="reminder_minutes">Herinnering vóór gebeurtenis, min</string>
+    <string name="reminder_hint">Scheid maximaal 10 waarden met komma’s; leeg schakelt herinneringen uit.</string>
+    <string name="event_at_time">Op tijdstip</string>
+    <string name="event_one_hour">1 uur</string>
+    <string name="event_one_day">1 dag</string>
+    <string name="open_record">Record openen</string>
+    <string name="source_event_hint">Wijzig de datum in het bronrecord. Hier kunt u meldingen aanpassen.</string>
+    <string name="calendar_reminder">Een kalendergebeurtenis nadert. Bekijk MyNest.</string>
+</resources>

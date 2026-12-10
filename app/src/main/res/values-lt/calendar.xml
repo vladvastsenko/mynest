@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Asmeniniai</string>
+    <string name="event_today">Šiandien</string>
+    <string name="add_event">Pridėti įvykį</string>
+    <string name="previous_month">Ankstesnis mėnuo</string>
+    <string name="next_month">Kitas mėnuo</string>
+    <string name="all_modules">Visi moduliai</string>
+    <string name="event_date">Data</string>
+    <string name="event_time">Laikas</string>
+    <string name="link_record">Susieti įrašą</string>
+    <string name="no_link">Be sąsajos</string>
+    <string name="repeat_none">Nekartojama</string>
+    <string name="repeat_daily">Kasdien</string>
+    <string name="repeat_weekly">Kas savaitę</string>
+    <string name="repeat_monthly">Kas mėnesį</string>
+    <string name="repeat_yearly">Kasmet</string>
+    <string name="reminder_minutes">Priminimas prieš įvykį, min.</string>
+    <string name="reminder_hint">Atskirkite iki 10 reikšmių kableliais; tuščias laukas išjungia priminimus.</string>
+    <string name="event_at_time">Įvykio metu</string>
+    <string name="event_one_hour">1 valanda</string>
+    <string name="event_one_day">1 diena</string>
+    <string name="open_record">Atidaryti įrašą</string>
+    <string name="source_event_hint">Datą keiskite pradiniame įraše. Čia galite keisti pranešimus.</string>
+    <string name="calendar_reminder">Artėja kalendoriaus įvykis. Patikrinkite MyNest.</string>
+</resources>

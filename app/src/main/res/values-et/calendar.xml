@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Isiklik</string>
+    <string name="event_today">Täna</string>
+    <string name="add_event">Lisa sündmus</string>
+    <string name="previous_month">Eelmine kuu</string>
+    <string name="next_month">Järgmine kuu</string>
+    <string name="all_modules">Kõik moodulid</string>
+    <string name="event_date">Kuupäev</string>
+    <string name="event_time">Kellaaeg</string>
+    <string name="link_record">Seo kirje</string>
+    <string name="no_link">Seos puudub</string>
+    <string name="repeat_none">Ei kordu</string>
+    <string name="repeat_daily">Iga päev</string>
+    <string name="repeat_weekly">Iga nädal</string>
+    <string name="repeat_monthly">Iga kuu</string>
+    <string name="repeat_yearly">Iga aasta</string>
+    <string name="reminder_minutes">Meeldetuletus enne sündmust, min</string>
+    <string name="reminder_hint">Eralda kuni 10 väärtust komadega; tühi väli keelab meeldetuletused.</string>
+    <string name="event_at_time">Sündmuse ajal</string>
+    <string name="event_one_hour">1 tund</string>
+    <string name="event_one_day">1 päev</string>
+    <string name="open_record">Ava kirje</string>
+    <string name="source_event_hint">Muuda kuupäeva algkirjes. Siin saad muuta teavitusi.</string>
+    <string name="calendar_reminder">Kalendrisündmus läheneb. Vaata MyNesti.</string>
+</resources>

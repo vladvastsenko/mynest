@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.InventoryScreen
+import fi.vladi.mynest.feature.calendar.CalendarPanel
 import fi.vladi.mynest.reminders.WarrantyNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -139,8 +140,11 @@ private sealed interface DatabaseUi {
     val inventory = remember(ready.db){ready.db.inventory()}
     val allAssets by remember(inventory){inventory.assets()}.collectAsStateWithLifecycle(emptyList())
     val warranties by remember(inventory){inventory.allWarranties()}.collectAsStateWithLifecycle(emptyList())
-    val due = warranties.filter { w -> warrantyDue(LocalDate.now(),w.endsOn,w.reminderDays) }
-    LaunchedEffect(warranties) {
+    val calendarEntries by remember(ready.db){ready.db.calendarEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
+    val allDocuments by remember(inventory){inventory.documents()}.collectAsStateWithLifecycle(emptyList())
+    var linkedRecord by rememberSaveable { mutableStateOf("") }
+    var calendarError by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(calendarEntries) {
         runCatching { WarrantyNotifications.schedule(context) }
         try { WarrantyNotifications.check(context) } catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
@@ -149,12 +153,15 @@ private sealed interface DatabaseUi {
         if (granted) WarrantyNotifications.schedule(context)
     }
     val scope = rememberCoroutineScope()
-    val goBack = { route = if (route == "dashboard" || route == "language") "settings" else "home" }
+    val goBack = { route = if (linkedRecord.isNotBlank()) "calendar" else if (route == "dashboard" || route == "language") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { route = it; query = "" }
+    val openRoute: (String) -> Unit = { route = it; query = ""; linkedRecord="" }
+    val openRecord: (String,String) -> Unit = { module,id -> route=module;linkedRecord=id;query="" }
+    val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
+    val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (wide) NavigationRail {
             NavigationRailItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
@@ -183,20 +190,15 @@ private sealed interface DatabaseUi {
                         Text(if(household?.displayName.isNullOrBlank()) hello else "$hello, ${household?.displayName}!", style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.tagline))
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(stringResource(R.string.upcoming), style = MaterialTheme.typography.titleMedium)
-                                if (due.isEmpty()) Text(stringResource(R.string.no_events))
-                                else due.take(4).forEach { w -> Text((allAssets.firstOrNull{it.id==w.assetId}?.title.orEmpty()) + " · " + stringResource(R.string.warranty_end) + ": " + w.endsOn) }
-                            }
-                        }
+                        if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
                 }
                 items(sectionLabels.filter { it.second.contains(query, ignoreCase = true) }, key = { it.first.id }) { (section,label) ->
                     val tile = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.surfaceVariant else Color(section.color.toInt())
-                    Card(onClick = { route = section.id }, colors = CardDefaults.cardColors(containerColor = tile), shape = RoundedCornerShape(20.dp)) {
+                    Card(onClick = { openRoute(section.id) }, colors = CardDefaults.cardColors(containerColor = tile), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.fillMaxWidth().heightIn(min = 106.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
                             Icon(section.icon, null, Modifier.size(32.dp), tint = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
                             Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, color = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
@@ -205,12 +207,12 @@ private sealed interface DatabaseUi {
                 }
             }
         } else if (route == "calendar") {
-            LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding=PaddingValues(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                if (warranties.isEmpty()) item { Text(stringResource(R.string.no_events)) }
-                items(warranties,key={it.id}) { w -> Card { Column(Modifier.fillMaxWidth().padding(16.dp)) { Text(allAssets.firstOrNull{it.id==w.assetId}?.title.orEmpty(),style=MaterialTheme.typography.titleMedium);Text(stringResource(R.string.warranty_end)+": "+w.endsOn) } } }
+            LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
+                if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord) }
             }
         } else if (route in setOf("assets", "documents", "scan")) {
-            key(route) { InventoryScreen(ready.db, route, settings.currency.ifBlank { "EUR" }, Modifier.padding(padding)) }
+            key(route,linkedRecord) { InventoryScreen(ready.db, route, settings.currency.ifBlank { "EUR" }, Modifier.padding(padding),linkedRecord) }
         } else if(route == "settings") {
             var name by rememberSaveable { mutableStateOf("") }
             var nameEdited by rememberSaveable { mutableStateOf(false) }

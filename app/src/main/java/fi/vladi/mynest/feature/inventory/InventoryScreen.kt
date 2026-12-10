@@ -31,7 +31,7 @@ import java.util.UUID
 import java.util.Locale
 
 @Composable
-fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier: Modifier = Modifier) {
+fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier: Modifier = Modifier, initialRecord:String="") {
     val context = LocalContext.current.applicationContext
     val dao = db.inventory()
     val store = remember(db, context) { DocumentStore(context, db) }
@@ -39,8 +39,8 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val loadedDocuments by remember(dao){dao.documents()}.collectAsStateWithLifecycle(initialValue = null)
     val assets = loadedAssets.orEmpty()
     val documents = loadedDocuments.orEmpty()
-    var selectedAsset by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedDoc by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedAsset by rememberSaveable { mutableStateOf(initialRecord.takeIf{route=="assets"&&it.isNotBlank()}) }
+    var selectedDoc by rememberSaveable { mutableStateOf(initialRecord.takeIf{route=="documents"&&it.isNotBlank()}) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var camera by rememberSaveable { mutableStateOf(false) }
     var sourceDoc by rememberSaveable { mutableStateOf<String?>(null) }

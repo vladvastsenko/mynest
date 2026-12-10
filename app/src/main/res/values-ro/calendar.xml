@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Personal</string>
+    <string name="event_today">Astăzi</string>
+    <string name="add_event">Adaugă eveniment</string>
+    <string name="previous_month">Luna anterioară</string>
+    <string name="next_month">Luna următoare</string>
+    <string name="all_modules">Toate modulele</string>
+    <string name="event_date">Dată</string>
+    <string name="event_time">Oră</string>
+    <string name="link_record">Asociază înregistrarea</string>
+    <string name="no_link">Fără asociere</string>
+    <string name="repeat_none">Nu se repetă</string>
+    <string name="repeat_daily">Zilnic</string>
+    <string name="repeat_weekly">Săptămânal</string>
+    <string name="repeat_monthly">Lunar</string>
+    <string name="repeat_yearly">Anual</string>
+    <string name="reminder_minutes">Memento înainte de eveniment, min</string>
+    <string name="reminder_hint">Separă până la 10 valori prin virgule; gol dezactivează mementourile.</string>
+    <string name="event_at_time">La ora evenimentului</string>
+    <string name="event_one_hour">1 oră</string>
+    <string name="event_one_day">1 zi</string>
+    <string name="open_record">Deschide înregistrarea</string>
+    <string name="source_event_hint">Schimbă data în înregistrarea sursă. Aici poți regla notificările.</string>
+    <string name="calendar_reminder">Se apropie un eveniment din calendar. Verifică MyNest.</string>
+</resources>

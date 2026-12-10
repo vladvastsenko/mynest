@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Személyes</string>
+    <string name="event_today">Ma</string>
+    <string name="add_event">Esemény hozzáadása</string>
+    <string name="previous_month">Előző hónap</string>
+    <string name="next_month">Következő hónap</string>
+    <string name="all_modules">Minden modul</string>
+    <string name="event_date">Dátum</string>
+    <string name="event_time">Idő</string>
+    <string name="link_record">Bejegyzés kapcsolása</string>
+    <string name="no_link">Nincs kapcsolat</string>
+    <string name="repeat_none">Nem ismétlődik</string>
+    <string name="repeat_daily">Naponta</string>
+    <string name="repeat_weekly">Hetente</string>
+    <string name="repeat_monthly">Havonta</string>
+    <string name="repeat_yearly">Évente</string>
+    <string name="reminder_minutes">Emlékeztető az esemény előtt, perc</string>
+    <string name="reminder_hint">Legfeljebb 10 érték vesszővel elválasztva; üresen kikapcsolja az emlékeztetőket.</string>
+    <string name="event_at_time">Az eseménykor</string>
+    <string name="event_one_hour">1 óra</string>
+    <string name="event_one_day">1 nap</string>
+    <string name="open_record">Bejegyzés megnyitása</string>
+    <string name="source_event_hint">A dátumot a forrásbejegyzésben módosítsa. Itt az értesítéseket állíthatja.</string>
+    <string name="calendar_reminder">Közeleg egy naptáresemény. Ellenőrizze a MyNest alkalmazást.</string>
+</resources>

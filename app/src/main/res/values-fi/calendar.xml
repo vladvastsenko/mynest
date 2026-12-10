@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Henkilökohtainen</string>
+    <string name="event_today">Tänään</string>
+    <string name="add_event">Lisää tapahtuma</string>
+    <string name="previous_month">Edellinen kuukausi</string>
+    <string name="next_month">Seuraava kuukausi</string>
+    <string name="all_modules">Kaikki osiot</string>
+    <string name="event_date">Päivä</string>
+    <string name="event_time">Aika</string>
+    <string name="link_record">Liitä tietue</string>
+    <string name="no_link">Ei linkkiä</string>
+    <string name="repeat_none">Ei toistu</string>
+    <string name="repeat_daily">Päivittäin</string>
+    <string name="repeat_weekly">Viikoittain</string>
+    <string name="repeat_monthly">Kuukausittain</string>
+    <string name="repeat_yearly">Vuosittain</string>
+    <string name="reminder_minutes">Muistutus ennen tapahtumaa, min</string>
+    <string name="reminder_hint">Erota enintään 10 arvoa pilkuilla; tyhjä poistaa muistutukset.</string>
+    <string name="event_at_time">Tapahtumahetkellä</string>
+    <string name="event_one_hour">1 tunti</string>
+    <string name="event_one_day">1 päivä</string>
+    <string name="open_record">Avaa tietue</string>
+    <string name="source_event_hint">Muuta päivää alkuperäisessä tietueessa. Tässä voit muuttaa ilmoituksia.</string>
+    <string name="calendar_reminder">Kalenteritapahtuma lähestyy. Tarkista MyNest.</string>
+</resources>

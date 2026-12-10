@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Personligt</string>
+    <string name="event_today">Idag</string>
+    <string name="add_event">Lägg till händelse</string>
+    <string name="previous_month">Föregående månad</string>
+    <string name="next_month">Nästa månad</string>
+    <string name="all_modules">Alla moduler</string>
+    <string name="event_date">Datum</string>
+    <string name="event_time">Tid</string>
+    <string name="link_record">Länka post</string>
+    <string name="no_link">Ingen länk</string>
+    <string name="repeat_none">Upprepas inte</string>
+    <string name="repeat_daily">Dagligen</string>
+    <string name="repeat_weekly">Varje vecka</string>
+    <string name="repeat_monthly">Varje månad</string>
+    <string name="repeat_yearly">Årligen</string>
+    <string name="reminder_minutes">Påminnelse före händelsen, min</string>
+    <string name="reminder_hint">Avgränsa högst 10 värden med kommatecken; tomt stänger av påminnelser.</string>
+    <string name="event_at_time">Vid händelsen</string>
+    <string name="event_one_hour">1 timme</string>
+    <string name="event_one_day">1 dag</string>
+    <string name="open_record">Öppna post</string>
+    <string name="source_event_hint">Ändra datum i källposten. Här kan du ändra aviseringar.</string>
+    <string name="calendar_reminder">En kalenderhändelse närmar sig. Kontrollera MyNest.</string>
+</resources>

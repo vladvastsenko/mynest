@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Личное</string>
+    <string name="event_today">Сегодня</string>
+    <string name="add_event">Добавить событие</string>
+    <string name="previous_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="all_modules">Все модули</string>
+    <string name="event_date">Дата</string>
+    <string name="event_time">Время</string>
+    <string name="link_record">Связать запись</string>
+    <string name="no_link">Без связи</string>
+    <string name="repeat_none">Не повторяется</string>
+    <string name="repeat_daily">Ежедневно</string>
+    <string name="repeat_weekly">Еженедельно</string>
+    <string name="repeat_monthly">Ежемесячно</string>
+    <string name="repeat_yearly">Ежегодно</string>
+    <string name="reminder_minutes">Напоминания за столько минут</string>
+    <string name="reminder_hint">До 10 значений через запятую; пустое поле отключает напоминания.</string>
+    <string name="event_at_time">В момент события</string>
+    <string name="event_one_hour">1 час</string>
+    <string name="event_one_day">1 день</string>
+    <string name="open_record">Открыть запись</string>
+    <string name="source_event_hint">Дата изменяется в исходной записи. Здесь можно настроить уведомления.</string>
+    <string name="calendar_reminder">Приближается событие календаря. Проверьте MyNest.</string>
+</resources>

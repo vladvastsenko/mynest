@@ -15,10 +15,11 @@ interface HouseholdDao {
     @Query("SELECT * FROM households WHERE id = 'default'") fun observe(): Flow<Household?>
     @Upsert suspend fun save(value: Household)
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class], version = 2, exportSchema = true)
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class], version = 3, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
+    abstract fun calendar(): CalendarDao
     companion object {
         @Volatile private var instance: NestDatabase? = null
         fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
@@ -27,7 +28,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -52,5 +53,11 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("CREATE TABLE IF NOT EXISTS document_chunks (documentId TEXT NOT NULL, position INTEGER NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(documentId, position), FOREIGN KEY(documentId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
         db.execSQL("CREATE TABLE IF NOT EXISTS asset_documents (assetId TEXT NOT NULL, documentId TEXT NOT NULL, PRIMARY KEY(assetId, documentId), FOREIGN KEY(assetId) REFERENCES assets(id) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(documentId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_asset_documents_documentId ON asset_documents(documentId)")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS calendar_events (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, module TEXT NOT NULL, recordId TEXT NOT NULL, repeat TEXT NOT NULL, reminders TEXT NOT NULL, notes TEXT NOT NULL)")
     }
 }

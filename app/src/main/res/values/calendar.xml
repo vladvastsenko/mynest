@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Personal</string>
+    <string name="event_today">Today</string>
+    <string name="add_event">Add event</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="all_modules">All modules</string>
+    <string name="event_date">Date</string>
+    <string name="event_time">Time</string>
+    <string name="link_record">Link record</string>
+    <string name="no_link">No link</string>
+    <string name="repeat_none">Does not repeat</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_yearly">Yearly</string>
+    <string name="reminder_minutes">Reminder minutes before event</string>
+    <string name="reminder_hint">Separate up to 10 values with commas; empty disables reminders.</string>
+    <string name="event_at_time">At time</string>
+    <string name="event_one_hour">1 hour</string>
+    <string name="event_one_day">1 day</string>
+    <string name="open_record">Open record</string>
+    <string name="source_event_hint">Change the date in the source record. Here you can adjust notifications.</string>
+    <string name="calendar_reminder">A calendar event is approaching. Check MyNest.</string>
+</resources>

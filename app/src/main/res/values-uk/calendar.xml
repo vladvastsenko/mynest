@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Особисте</string>
+    <string name="event_today">Сьогодні</string>
+    <string name="add_event">Додати подію</string>
+    <string name="previous_month">Попередній місяць</string>
+    <string name="next_month">Наступний місяць</string>
+    <string name="all_modules">Усі модулі</string>
+    <string name="event_date">Дата</string>
+    <string name="event_time">Час</string>
+    <string name="link_record">Пов’язати запис</string>
+    <string name="no_link">Без зв’язку</string>
+    <string name="repeat_none">Не повторюється</string>
+    <string name="repeat_daily">Щодня</string>
+    <string name="repeat_weekly">Щотижня</string>
+    <string name="repeat_monthly">Щомісяця</string>
+    <string name="repeat_yearly">Щороку</string>
+    <string name="reminder_minutes">Нагадування за стільки хвилин</string>
+    <string name="reminder_hint">До 10 значень через кому; порожнє поле вимикає нагадування.</string>
+    <string name="event_at_time">У момент події</string>
+    <string name="event_one_hour">1 година</string>
+    <string name="event_one_day">1 день</string>
+    <string name="open_record">Відкрити запис</string>
+    <string name="source_event_hint">Змініть дату у вихідному записі. Тут можна налаштувати сповіщення.</string>
+    <string name="calendar_reminder">Наближається подія календаря. Перевірте MyNest.</string>
+</resources>

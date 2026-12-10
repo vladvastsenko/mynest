@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Лично</string>
+    <string name="event_today">Днес</string>
+    <string name="add_event">Добави събитие</string>
+    <string name="previous_month">Предходен месец</string>
+    <string name="next_month">Следващ месец</string>
+    <string name="all_modules">Всички модули</string>
+    <string name="event_date">Дата</string>
+    <string name="event_time">Час</string>
+    <string name="link_record">Свържи запис</string>
+    <string name="no_link">Без връзка</string>
+    <string name="repeat_none">Не се повтаря</string>
+    <string name="repeat_daily">Всеки ден</string>
+    <string name="repeat_weekly">Всяка седмица</string>
+    <string name="repeat_monthly">Всеки месец</string>
+    <string name="repeat_yearly">Всяка година</string>
+    <string name="reminder_minutes">Напомняне преди събитието, мин</string>
+    <string name="reminder_hint">Разделете до 10 стойности със запетаи; празно поле изключва напомнянията.</string>
+    <string name="event_at_time">В часа на събитието</string>
+    <string name="event_one_hour">1 час</string>
+    <string name="event_one_day">1 ден</string>
+    <string name="open_record">Отвори запис</string>
+    <string name="source_event_hint">Променете датата в изходния запис. Тук настройвате известията.</string>
+    <string name="calendar_reminder">Наближава събитие в календара. Проверете MyNest.</string>
+</resources>

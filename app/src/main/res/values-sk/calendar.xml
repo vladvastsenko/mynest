@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Osobné</string>
+    <string name="event_today">Dnes</string>
+    <string name="add_event">Pridať udalosť</string>
+    <string name="previous_month">Predchádzajúci mesiac</string>
+    <string name="next_month">Nasledujúci mesiac</string>
+    <string name="all_modules">Všetky moduly</string>
+    <string name="event_date">Dátum</string>
+    <string name="event_time">Čas</string>
+    <string name="link_record">Prepojiť záznam</string>
+    <string name="no_link">Bez prepojenia</string>
+    <string name="repeat_none">Bez opakovania</string>
+    <string name="repeat_daily">Denne</string>
+    <string name="repeat_weekly">Týždenne</string>
+    <string name="repeat_monthly">Mesačne</string>
+    <string name="repeat_yearly">Ročne</string>
+    <string name="reminder_minutes">Pripomenutie pred udalosťou, min</string>
+    <string name="reminder_hint">Oddeľte až 10 hodnôt čiarkami; prázdne pole vypne pripomenutia.</string>
+    <string name="event_at_time">V čase udalosti</string>
+    <string name="event_one_hour">1 hodina</string>
+    <string name="event_one_day">1 deň</string>
+    <string name="open_record">Otvoriť záznam</string>
+    <string name="source_event_hint">Dátum zmeňte v zdrojovom zázname. Tu upravíte upozornenia.</string>
+    <string name="calendar_reminder">Blíži sa udalosť v kalendári. Skontrolujte MyNest.</string>
+</resources>

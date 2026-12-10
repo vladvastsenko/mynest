@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Pessoal</string>
+    <string name="event_today">Hoje</string>
+    <string name="add_event">Adicionar evento</string>
+    <string name="previous_month">Mês anterior</string>
+    <string name="next_month">Mês seguinte</string>
+    <string name="all_modules">Todos os módulos</string>
+    <string name="event_date">Data</string>
+    <string name="event_time">Hora</string>
+    <string name="link_record">Associar registo</string>
+    <string name="no_link">Sem ligação</string>
+    <string name="repeat_none">Não se repete</string>
+    <string name="repeat_daily">Diariamente</string>
+    <string name="repeat_weekly">Semanalmente</string>
+    <string name="repeat_monthly">Mensalmente</string>
+    <string name="repeat_yearly">Anualmente</string>
+    <string name="reminder_minutes">Lembrete antes do evento, min</string>
+    <string name="reminder_hint">Separe até 10 valores por vírgulas; vazio desativa lembretes.</string>
+    <string name="event_at_time">À hora prevista</string>
+    <string name="event_one_hour">1 hora</string>
+    <string name="event_one_day">1 dia</string>
+    <string name="open_record">Abrir registo</string>
+    <string name="source_event_hint">Altere a data no registo original. Aqui pode ajustar notificações.</string>
+    <string name="calendar_reminder">Aproxima-se um evento do calendário. Consulte MyNest.</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Personligt</string>
+    <string name="event_today">I dag</string>
+    <string name="add_event">Tilføj begivenhed</string>
+    <string name="previous_month">Forrige måned</string>
+    <string name="next_month">Næste måned</string>
+    <string name="all_modules">Alle moduler</string>
+    <string name="event_date">Dato</string>
+    <string name="event_time">Tid</string>
+    <string name="link_record">Tilknyt post</string>
+    <string name="no_link">Ingen tilknytning</string>
+    <string name="repeat_none">Gentages ikke</string>
+    <string name="repeat_daily">Dagligt</string>
+    <string name="repeat_weekly">Ugentligt</string>
+    <string name="repeat_monthly">Månedligt</string>
+    <string name="repeat_yearly">Årligt</string>
+    <string name="reminder_minutes">Påmindelse før begivenhed, min</string>
+    <string name="reminder_hint">Adskil op til 10 værdier med komma; tomt deaktiverer påmindelser.</string>
+    <string name="event_at_time">Ved begivenheden</string>
+    <string name="event_one_hour">1 time</string>
+    <string name="event_one_day">1 dag</string>
+    <string name="open_record">Åbn post</string>
+    <string name="source_event_hint">Skift dato i kildeposten. Her kan du ændre notifikationer.</string>
+    <string name="calendar_reminder">En kalenderbegivenhed nærmer sig. Se MyNest.</string>
+</resources>

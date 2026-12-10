@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Persönlich</string>
+    <string name="event_today">Heute</string>
+    <string name="add_event">Termin hinzufügen</string>
+    <string name="previous_month">Vorheriger Monat</string>
+    <string name="next_month">Nächster Monat</string>
+    <string name="all_modules">Alle Module</string>
+    <string name="event_date">Datum</string>
+    <string name="event_time">Uhrzeit</string>
+    <string name="link_record">Eintrag verknüpfen</string>
+    <string name="no_link">Keine Verknüpfung</string>
+    <string name="repeat_none">Keine Wiederholung</string>
+    <string name="repeat_daily">Täglich</string>
+    <string name="repeat_weekly">Wöchentlich</string>
+    <string name="repeat_monthly">Monatlich</string>
+    <string name="repeat_yearly">Jährlich</string>
+    <string name="reminder_minutes">Erinnerung vor Termin, Min.</string>
+    <string name="reminder_hint">Bis zu 10 Werte durch Kommas trennen; leer deaktiviert Erinnerungen.</string>
+    <string name="event_at_time">Zum Termin</string>
+    <string name="event_one_hour">1 Stunde</string>
+    <string name="event_one_day">1 Tag</string>
+    <string name="open_record">Eintrag öffnen</string>
+    <string name="source_event_hint">Datum im Quelleintrag ändern. Hier lassen sich Benachrichtigungen anpassen.</string>
+    <string name="calendar_reminder">Ein Kalendertermin steht bevor. Öffnen Sie MyNest.</string>
+</resources>

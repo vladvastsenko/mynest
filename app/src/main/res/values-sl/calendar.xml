@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Osebno</string>
+    <string name="event_today">Danes</string>
+    <string name="add_event">Dodaj dogodek</string>
+    <string name="previous_month">Prejšnji mesec</string>
+    <string name="next_month">Naslednji mesec</string>
+    <string name="all_modules">Vsi moduli</string>
+    <string name="event_date">Datum</string>
+    <string name="event_time">Čas</string>
+    <string name="link_record">Poveži zapis</string>
+    <string name="no_link">Brez povezave</string>
+    <string name="repeat_none">Se ne ponavlja</string>
+    <string name="repeat_daily">Dnevno</string>
+    <string name="repeat_weekly">Tedensko</string>
+    <string name="repeat_monthly">Mesečno</string>
+    <string name="repeat_yearly">Letno</string>
+    <string name="reminder_minutes">Opomnik pred dogodkom, min</string>
+    <string name="reminder_hint">Ločite do 10 vrednosti z vejicami; prazno polje izklopi opomnike.</string>
+    <string name="event_at_time">Ob dogodku</string>
+    <string name="event_one_hour">1 ura</string>
+    <string name="event_one_day">1 dan</string>
+    <string name="open_record">Odpri zapis</string>
+    <string name="source_event_hint">Datum spremenite v izvornem zapisu. Tukaj prilagodite obvestila.</string>
+    <string name="calendar_reminder">Bliža se dogodek v koledarju. Preverite MyNest.</string>
+</resources>

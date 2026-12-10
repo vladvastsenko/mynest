@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Personīgs</string>
+    <string name="event_today">Šodien</string>
+    <string name="add_event">Pievienot notikumu</string>
+    <string name="previous_month">Iepriekšējais mēnesis</string>
+    <string name="next_month">Nākamais mēnesis</string>
+    <string name="all_modules">Visi moduļi</string>
+    <string name="event_date">Datums</string>
+    <string name="event_time">Laiks</string>
+    <string name="link_record">Saistīt ierakstu</string>
+    <string name="no_link">Bez saites</string>
+    <string name="repeat_none">Neatkārtojas</string>
+    <string name="repeat_daily">Katru dienu</string>
+    <string name="repeat_weekly">Katru nedēļu</string>
+    <string name="repeat_monthly">Katru mēnesi</string>
+    <string name="repeat_yearly">Katru gadu</string>
+    <string name="reminder_minutes">Atgādinājums pirms notikuma, min</string>
+    <string name="reminder_hint">Atdaliet līdz 10 vērtībām ar komatiem; tukšs izslēdz atgādinājumus.</string>
+    <string name="event_at_time">Notikuma laikā</string>
+    <string name="event_one_hour">1 stunda</string>
+    <string name="event_one_day">1 diena</string>
+    <string name="open_record">Atvērt ierakstu</string>
+    <string name="source_event_hint">Mainiet datumu avota ierakstā. Šeit var mainīt paziņojumus.</string>
+    <string name="calendar_reminder">Tuvojas kalendāra notikums. Pārbaudiet MyNest.</string>
+</resources>

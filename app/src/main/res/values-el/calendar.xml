@@ -1,0 +1,25 @@
+<resources>
+    <string name="event_personal">Προσωπικά</string>
+    <string name="event_today">Σήμερα</string>
+    <string name="add_event">Προσθήκη συμβάντος</string>
+    <string name="previous_month">Προηγούμενος μήνας</string>
+    <string name="next_month">Επόμενος μήνας</string>
+    <string name="all_modules">Όλες οι ενότητες</string>
+    <string name="event_date">Ημερομηνία</string>
+    <string name="event_time">Ώρα</string>
+    <string name="link_record">Σύνδεση εγγραφής</string>
+    <string name="no_link">Χωρίς σύνδεση</string>
+    <string name="repeat_none">Χωρίς επανάληψη</string>
+    <string name="repeat_daily">Καθημερινά</string>
+    <string name="repeat_weekly">Εβδομαδιαία</string>
+    <string name="repeat_monthly">Μηνιαία</string>
+    <string name="repeat_yearly">Ετήσια</string>
+    <string name="reminder_minutes">Υπενθύμιση πριν το συμβάν, λεπτά</string>
+    <string name="reminder_hint">Χωρίστε έως 10 τιμές με κόμματα· κενό απενεργοποιεί τις υπενθυμίσεις.</string>
+    <string name="event_at_time">Την ώρα του συμβάντος</string>
+    <string name="event_one_hour">1 ώρα</string>
+    <string name="event_one_day">1 ημέρα</string>
+    <string name="open_record">Άνοιγμα εγγραφής</string>
+    <string name="source_event_hint">Αλλάξτε την ημερομηνία στην αρχική εγγραφή. Εδώ ρυθμίζετε τις ειδοποιήσεις.</string>
+    <string name="calendar_reminder">Πλησιάζει ένα συμβάν ημερολογίου. Ελέγξτε το MyNest.</string>
+</resources>
