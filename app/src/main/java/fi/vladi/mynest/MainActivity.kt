@@ -41,6 +41,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.core.*
+import fi.vladi.mynest.monetization.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.InventoryScreen
 import fi.vladi.mynest.feature.calendar.CalendarPanel
@@ -56,6 +59,8 @@ import java.util.Locale
 import java.util.Currency
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var playAccess:PlayAccess
+    private lateinit var ads:AdController
     private var calendarLaunch by mutableIntStateOf(0)
     private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
     @Suppress("DEPRECATION")
@@ -73,8 +78,19 @@ class MainActivity : AppCompatActivity() {
         consumeCalendarIntent(intent)
         sharedFiles=savedInstanceState?.getStringArrayList("pending_share")?.map(Uri::parse).orEmpty()
         if(sharedFiles.isEmpty())consumeShare(intent)
+        playAccess=PlayAccess(applicationContext)
+        ads=AdController(this)
         val prefs = SettingsRepository(applicationContext)
         setContent {
+            val access by playAccess.state.collectAsStateWithLifecycle()
+            var showPlan by rememberSaveable{mutableStateOf(false)}
+            var admitted by rememberSaveable{mutableStateOf(false)}
+            LaunchedEffect(Unit){var lastRefresh=0L;var wasOnline=false;while(true){
+                playAccess.tick();val online=hasInternet(applicationContext);val now=android.os.SystemClock.elapsedRealtime()
+                if(online&&(!wasOnline||now-lastRefresh>=300_000)){playAccess.refresh();lastRefresh=now};wasOnline=online;delay(3000)
+            }}
+            DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
+            LaunchedEffect(access.mode,access.checked){ads.enable(access.mode==AccessMode.FREE_ONLINE&&access.checked)}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
             val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
@@ -85,11 +101,16 @@ class MainActivity : AppCompatActivity() {
                     else if(!s.onboarded) LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { tag ->
                         scope.launch { prefs.finishOnboarding(); changeLanguage(tag) }
                     }
-                    else NestHome(s, prefs, ::changeLanguage, calendarLaunch, sharedFiles){sharedFiles=emptyList()}
+                    else {
+                        if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true
+                        if(admitted)NestHome(s,prefs,::changeLanguage,calendarLaunch,sharedFiles,access,ads,{showPlan=true}){sharedFiles=emptyList()}
+                        if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
+                    }
                 }
             }
         }
     }
+    override fun onDestroy(){if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
     override fun onSaveInstanceState(outState:Bundle){outState.putStringArrayList("pending_share",ArrayList(sharedFiles.map{it.toString()}));super.onSaveInstanceState(outState)}
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
 }
@@ -128,7 +149,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,sharedFiles:List<Uri>,clearShare:()->Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -204,7 +225,7 @@ private sealed interface DatabaseUi {
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { route = it; query = ""; linkedRecord="" }
+    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","calendar")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
@@ -235,6 +256,7 @@ private sealed interface DatabaseUi {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if(household?.displayName.isNullOrBlank()) hello else "$hello, ${household?.displayName}!", style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.tagline))
+                        TextButton(onClick=onPlan){Text(if(access.mode==AccessMode.PREMIUM)"MyNest Premium" else "Free · Premium") }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
                         CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts)
@@ -242,6 +264,7 @@ private sealed interface DatabaseUi {
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
                 }
+                if(access.mode==AccessMode.FREE_ONLINE) item(span={GridItemSpan(maxLineSpan)}){HomeBanner(ads)}
                 items(sectionLabels.filter { it.second.contains(query, ignoreCase = true) }, key = { it.first.id }) { (section,label) ->
                     val tile = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.surfaceVariant else Color(section.color.toInt())
                     Card(onClick = { openRoute(section.id) }, colors = CardDefaults.cardColors(containerColor = tile), shape = RoundedCornerShape(20.dp)) {
@@ -305,13 +328,15 @@ private sealed interface DatabaseUi {
                     if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
                 }) { Text(stringResource(R.string.notification_settings)) } }
-                item { Text(stringResource(R.string.local_only), style = MaterialTheme.typography.bodyMedium) }
+                item { OutlinedButton(onClick=onPlan){Text("MyNest Premium")} }
+                if(ads.privacyRequired&&access.mode==AccessMode.FREE_ONLINE)item{TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}}
+                item { Text(stringResource(R.string.privacy_household), style = MaterialTheme.typography.bodyMedium) }
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
             }
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }
-                item { Text(stringResource(R.string.privacy_local)) }
+                item { Text(stringResource(R.string.privacy_household)); Text(stringResource(R.string.privacy_ads)) }
                 item { Text(stringResource(R.string.privacy_permissions)) }
                 item { Text(stringResource(R.string.privacy_delete)) }
                 item { Text("vladi.fi") }

@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktivan</string>
+    <string name="free_needs_internet">Besplatna verzija zahtijeva internet.</string>
+    <string name="free_mode">Besplatno s oglasima</string>
+    <string name="premium_benefits">Premium: bez oglasa i izvan mreže. Podaci ostaju na uređaju.</string>
+    <string name="offline_limit">Provjerite Premium u Google Playu najmanje svakih 7 dana.</string>
+    <string name="billing_unavailable">Provjera Google Playa nije uspjela. Pokušajte ponovno.</string>
+    <string name="payment_pending">Plaćanje na čekanju</string>
+    <string name="trial_offer">Probno razdoblje dostupno</string>
+    <string name="subscribe">Pretplati se</string>
+    <string name="subscription_terms">Pretplata se automatski obnavlja ako je ne otkažete u Google Playu. Provjerite cijenu i uvjete probe prije potvrde.</string>
+    <string name="restore_purchase">Obnovi kupnju</string>
+    <string name="manage_subscription">Upravljaj pretplatom</string>
+    <string name="ad_privacy">Privatnost oglasa</string>
+    <string name="privacy_household">Kućni podaci, fotografije i dokumenti šifrirani su lokalno. Bez MyNest računa ili poslužitelja razvojnog programera.</string>
+    <string name="privacy_ads">Besplatna verzija koristi Google oglase. Google može obrađivati IP, podatke uređaja, interakcije i dijagnostiku. Plaćanje kroz Google Play. Kućni podaci ne šalju se tim SDK-ovima.</string>
+</resources>

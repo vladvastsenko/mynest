@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktiivne</string>
+    <string name="free_needs_internet">Tasuta versioon vajab internetti.</string>
+    <string name="free_mode">Tasuta reklaamidega</string>
+    <string name="premium_benefits">Premium: reklaamideta ja võrguühenduseta. Andmed jäävad seadmesse.</string>
+    <string name="offline_limit">Kontrolli Premiumi Google Plays vähemalt iga 7 päeva järel.</string>
+    <string name="billing_unavailable">Google Play kontroll ebaõnnestus. Proovi uuesti.</string>
+    <string name="payment_pending">Makse ootel</string>
+    <string name="trial_offer">Prooviperiood saadaval</string>
+    <string name="subscribe">Telli</string>
+    <string name="subscription_terms">Tellimus uueneb automaatselt, kui seda Google Plays ei tühistata. Kontrolli hinda ja prooviperioodi tingimusi.</string>
+    <string name="restore_purchase">Taasta ost</string>
+    <string name="manage_subscription">Halda tellimust</string>
+    <string name="ad_privacy">Reklaami privaatsusvalikud</string>
+    <string name="privacy_household">Kodu kirjed, fotod ja dokumendid krüptitakse seadmes. MyNesti kontot ega arendaja serverit pole.</string>
+    <string name="privacy_ads">Tasuta versioon kasutab Google’i reklaame. Google võib töödelda IP-aadressi, seadmeandmeid, toiminguid ja diagnostikat. Arveldamine käib Google Play kaudu. Koduandmeid neile SDK-dele ei saadeta.</string>
+</resources>

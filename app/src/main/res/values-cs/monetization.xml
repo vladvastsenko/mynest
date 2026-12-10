@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktivní</string>
+    <string name="free_needs_internet">Bezplatná verze vyžaduje internet.</string>
+    <string name="free_mode">Zdarma s reklamami</string>
+    <string name="premium_benefits">Premium: bez reklam a offline. Data zůstávají v zařízení.</string>
+    <string name="offline_limit">Ověřte Premium v Google Play alespoň jednou za 7 dní.</string>
+    <string name="billing_unavailable">Google Play se nepodařilo ověřit. Zkuste znovu.</string>
+    <string name="payment_pending">Čeká na platbu</string>
+    <string name="trial_offer">Zkušební doba dostupná</string>
+    <string name="subscribe">Předplatit</string>
+    <string name="subscription_terms">Předplatné se automaticky obnovuje, pokud je nezrušíte v Google Play. Před potvrzením zkontrolujte cenu a podmínky zkoušky.</string>
+    <string name="restore_purchase">Obnovit nákup</string>
+    <string name="manage_subscription">Spravovat předplatné</string>
+    <string name="ad_privacy">Soukromí reklam</string>
+    <string name="privacy_household">Domácí záznamy, fotografie a dokumenty jsou šifrované místně. Bez účtu MyNest a serveru vývojáře.</string>
+    <string name="privacy_ads">Bezplatná verze využívá reklamy Google. Google může zpracovávat IP, údaje zařízení, interakce a diagnostiku. Platba přes Google Play. Domácí údaje se těmto SDK neposílají.</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium ativo</string>
+    <string name="free_needs_internet">A versão gratuita requer Internet.</string>
+    <string name="free_mode">Grátis com anúncios</string>
+    <string name="premium_benefits">Premium: sem anúncios e acesso offline. Os dados ficam no dispositivo.</string>
+    <string name="offline_limit">Verifique Premium no Google Play pelo menos a cada 7 dias.</string>
+    <string name="billing_unavailable">Não foi possível verificar Google Play. Tente novamente.</string>
+    <string name="payment_pending">Pagamento pendente</string>
+    <string name="trial_offer">Teste disponível</string>
+    <string name="subscribe">Subscrever</string>
+    <string name="subscription_terms">A subscrição renova automaticamente salvo cancelamento no Google Play. Verifique preço e condições do teste antes de confirmar.</string>
+    <string name="restore_purchase">Restaurar compra</string>
+    <string name="manage_subscription">Gerir subscrição</string>
+    <string name="ad_privacy">Privacidade da publicidade</string>
+    <string name="privacy_household">Dados domésticos, fotografias e documentos são cifrados localmente. Sem conta MyNest ou servidor do programador.</string>
+    <string name="privacy_ads">A versão gratuita usa anúncios Google. A Google pode tratar IP, dados do dispositivo, interações e diagnósticos. Pagamento via Google Play. Os dados domésticos não são enviados a estes SDK.</string>
+</resources>

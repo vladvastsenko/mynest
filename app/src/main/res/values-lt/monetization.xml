@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktyvus</string>
+    <string name="free_needs_internet">Nemokamai versijai reikia interneto.</string>
+    <string name="free_mode">Nemokamai su reklamomis</string>
+    <string name="premium_benefits">Premium: be reklamų, veikia neprisijungus. Duomenys lieka įrenginyje.</string>
+    <string name="offline_limit">Patikrinkite Premium per Google Play bent kas 7 dienas.</string>
+    <string name="billing_unavailable">Nepavyko patikrinti Google Play. Bandykite dar kartą.</string>
+    <string name="payment_pending">Laukiama mokėjimo</string>
+    <string name="trial_offer">Bandomasis laikotarpis galimas</string>
+    <string name="subscribe">Prenumeruoti</string>
+    <string name="subscription_terms">Prenumerata automatiškai atnaujinama, jei neatšaukiama Google Play. Prieš patvirtindami patikrinkite kainą ir bandymo sąlygas.</string>
+    <string name="restore_purchase">Atkurti pirkinį</string>
+    <string name="manage_subscription">Tvarkyti prenumeratą</string>
+    <string name="ad_privacy">Reklamos privatumas</string>
+    <string name="privacy_household">Namų įrašai, nuotraukos ir dokumentai šifruojami vietoje. Nėra MyNest paskyros ar kūrėjo serverio.</string>
+    <string name="privacy_ads">Nemokama versija naudoja Google reklamas. Google gali tvarkyti IP, įrenginio duomenis, sąveikas ir diagnostiką. Mokėjimai per Google Play. Namų duomenys šiems SDK nesiunčiami.</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktiv</string>
+    <string name="free_needs_internet">Gratisversjonen krever internett.</string>
+    <string name="free_mode">Gratis med annonser</string>
+    <string name="premium_benefits">Premium: ingen annonser, tilgang uten nett. Alle data blir på enheten.</string>
+    <string name="offline_limit">Bekreft Premium i Google Play minst hver 7. dag.</string>
+    <string name="billing_unavailable">Kunne ikke kontrollere Google Play. Prøv igjen.</string>
+    <string name="payment_pending">Betaling venter</string>
+    <string name="trial_offer">Prøveperiode tilgjengelig</string>
+    <string name="subscribe">Abonner</string>
+    <string name="subscription_terms">Abonnementet fornyes automatisk hvis det ikke avsluttes i Google Play. Sjekk pris og prøvevilkår før bekreftelse.</string>
+    <string name="restore_purchase">Gjenopprett kjøp</string>
+    <string name="manage_subscription">Administrer abonnement</string>
+    <string name="ad_privacy">Personvernvalg for annonser</string>
+    <string name="privacy_household">Hjemmedata, bilder og dokumenter krypteres lokalt. Ingen MyNest-konto eller utviklerserver.</string>
+    <string name="privacy_ads">Gratisversjonen bruker Google-annonser. Google kan behandle IP-adresse, enhetsdata, interaksjoner og diagnostikk. Betaling via Google Play. Hjemmedata sendes ikke til disse SDK-ene.</string>
+</resources>

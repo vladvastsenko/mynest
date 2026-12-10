@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium активний</string>
+    <string name="free_needs_internet">Для Free потрібне підключення до інтернету.</string>
+    <string name="free_mode">Free з рекламою</string>
+    <string name="premium_benefits">Premium: без реклами та автономна робота. Записи залишаються на пристрої.</string>
+    <string name="offline_limit">Перевіряйте Premium через Google Play щонайменше раз на 7 днів.</string>
+    <string name="billing_unavailable">Не вдалося перевірити Google Play. Спробуйте ще раз.</string>
+    <string name="payment_pending">Очікується оплата</string>
+    <string name="trial_offer">Доступний пробний період</string>
+    <string name="subscribe">Підписатися</string>
+    <string name="subscription_terms">Підписка поновлюється автоматично, якщо її не скасувати в Google Play. Перевірте ціну та умови пробного періоду перед підтвердженням.</string>
+    <string name="restore_purchase">Відновити покупку</string>
+    <string name="manage_subscription">Керувати підпискою</string>
+    <string name="ad_privacy">Конфіденційність реклами</string>
+    <string name="privacy_household">Домашні записи, фотографії та документи шифруються локально. Без акаунта MyNest або сервера розробника.</string>
+    <string name="privacy_ads">Free використовує рекламу Google. Google може обробляти IP, дані пристрою, взаємодії та діагностику. Оплата через Google Play. Домашні записи не надсилаються цим SDK.</string>
+</resources>

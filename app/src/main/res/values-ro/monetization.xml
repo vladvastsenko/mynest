@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium activ</string>
+    <string name="free_needs_internet">Versiunea gratuită necesită internet.</string>
+    <string name="free_mode">Gratuit cu reclame</string>
+    <string name="premium_benefits">Premium: fără reclame, acces offline. Datele rămân pe dispozitiv.</string>
+    <string name="offline_limit">Verifică Premium în Google Play cel puțin la fiecare 7 zile.</string>
+    <string name="billing_unavailable">Nu s-a putut verifica Google Play. Încearcă din nou.</string>
+    <string name="payment_pending">Plată în așteptare</string>
+    <string name="trial_offer">Probă disponibilă</string>
+    <string name="subscribe">Abonează-te</string>
+    <string name="subscription_terms">Abonamentul se reînnoiește automat dacă nu este anulat în Google Play. Verifică prețul și condițiile de probă înainte de confirmare.</string>
+    <string name="restore_purchase">Restabilește achiziția</string>
+    <string name="manage_subscription">Gestionează abonamentul</string>
+    <string name="ad_privacy">Confidențialitate reclame</string>
+    <string name="privacy_household">Datele casei, fotografiile și documentele sunt criptate local. Fără cont MyNest sau server al dezvoltatorului.</string>
+    <string name="privacy_ads">Versiunea gratuită folosește reclame Google. Google poate prelucra IP, date ale dispozitivului, interacțiuni și diagnosticare. Plata prin Google Play. Datele casei nu sunt trimise acestor SDK.</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium actief</string>
+    <string name="free_needs_internet">De gratis versie vereist internet.</string>
+    <string name="free_mode">Gratis met advertenties</string>
+    <string name="premium_benefits">Premium: geen advertenties, offline toegang. Gegevens blijven op het apparaat.</string>
+    <string name="offline_limit">Verifieer Premium via Google Play minstens elke 7 dagen.</string>
+    <string name="billing_unavailable">Google Play kon niet worden gecontroleerd. Probeer opnieuw.</string>
+    <string name="payment_pending">Betaling in behandeling</string>
+    <string name="trial_offer">Proefperiode beschikbaar</string>
+    <string name="subscribe">Abonneren</string>
+    <string name="subscription_terms">Het abonnement wordt automatisch verlengd tenzij opgezegd in Google Play. Controleer prijs en proefvoorwaarden voor bevestiging.</string>
+    <string name="restore_purchase">Aankoop herstellen</string>
+    <string name="manage_subscription">Abonnement beheren</string>
+    <string name="ad_privacy">Advertentieprivacy</string>
+    <string name="privacy_household">Huishoudgegevens, foto’s en documenten worden lokaal versleuteld. Geen MyNest-account of ontwikkelaarsserver.</string>
+    <string name="privacy_ads">De gratis versie gebruikt Google-advertenties. Google kan IP-adres, apparaatgegevens, interacties en diagnostiek verwerken. Betaling via Google Play. Huishoudgegevens gaan niet naar deze SDK’s.</string>
+</resources>

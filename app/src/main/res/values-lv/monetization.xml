@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktīvs</string>
+    <string name="free_needs_internet">Bezmaksas versijai nepieciešams internets.</string>
+    <string name="free_mode">Bezmaksas ar reklāmām</string>
+    <string name="premium_benefits">Premium: bez reklāmām un bezsaistē. Dati paliek ierīcē.</string>
+    <string name="offline_limit">Pārbaudiet Premium Google Play vismaz reizi 7 dienās.</string>
+    <string name="billing_unavailable">Neizdevās pārbaudīt Google Play. Mēģiniet vēlreiz.</string>
+    <string name="payment_pending">Maksājums gaida</string>
+    <string name="trial_offer">Pieejams izmēģinājums</string>
+    <string name="subscribe">Abonēt</string>
+    <string name="subscription_terms">Abonements tiek automātiski atjaunots, ja to neatceļ Google Play. Pirms apstiprināšanas pārbaudiet cenu un izmēģinājuma noteikumus.</string>
+    <string name="restore_purchase">Atjaunot pirkumu</string>
+    <string name="manage_subscription">Pārvaldīt abonementu</string>
+    <string name="ad_privacy">Reklāmu privātums</string>
+    <string name="privacy_household">Mājas ieraksti, fotoattēli un dokumenti tiek šifrēti lokāli. Nav MyNest konta vai izstrādātāja servera.</string>
+    <string name="privacy_ads">Bezmaksas versija izmanto Google reklāmas. Google var apstrādāt IP adresi, ierīces datus, mijiedarbību un diagnostiku. Maksājumi Google Play. Mājas dati šiem SDK netiek nosūtīti.</string>
+</resources>

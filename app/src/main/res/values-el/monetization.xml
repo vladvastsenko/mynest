@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium ενεργό</string>
+    <string name="free_needs_internet">Η δωρεάν έκδοση απαιτεί διαδίκτυο.</string>
+    <string name="free_mode">Δωρεάν με διαφημίσεις</string>
+    <string name="premium_benefits">Premium: χωρίς διαφημίσεις και εκτός σύνδεσης. Τα δεδομένα μένουν στη συσκευή.</string>
+    <string name="offline_limit">Επαληθεύστε το Premium στο Google Play τουλάχιστον κάθε 7 ημέρες.</string>
+    <string name="billing_unavailable">Αποτυχία ελέγχου Google Play. Δοκιμάστε ξανά.</string>
+    <string name="payment_pending">Εκκρεμεί πληρωμή</string>
+    <string name="trial_offer">Διαθέσιμη δοκιμή</string>
+    <string name="subscribe">Εγγραφή</string>
+    <string name="subscription_terms">Η συνδρομή ανανεώνεται αυτόματα εκτός αν ακυρωθεί στο Google Play. Ελέγξτε την τιμή και τους όρους δοκιμής πριν την επιβεβαίωση.</string>
+    <string name="restore_purchase">Επαναφορά αγοράς</string>
+    <string name="manage_subscription">Διαχείριση συνδρομής</string>
+    <string name="ad_privacy">Απόρρητο διαφημίσεων</string>
+    <string name="privacy_household">Τα οικιακά δεδομένα, φωτογραφίες και έγγραφα κρυπτογραφούνται τοπικά. Χωρίς λογαριασμό MyNest ή διακομιστή δημιουργού.</string>
+    <string name="privacy_ads">Η δωρεάν έκδοση χρησιμοποιεί διαφημίσεις Google. Η Google μπορεί να επεξεργάζεται IP, στοιχεία συσκευής, αλληλεπιδράσεις και διαγνωστικά. Πληρωμή μέσω Google Play. Οικιακά δεδομένα δεν αποστέλλονται σε αυτά τα SDK.</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium активно</string>
+    <string name="free_needs_internet">Безплатната версия изисква интернет.</string>
+    <string name="free_mode">Безплатно с реклами</string>
+    <string name="premium_benefits">Premium: без реклами и офлайн. Данните остават на устройството.</string>
+    <string name="offline_limit">Проверявайте Premium в Google Play поне веднъж на 7 дни.</string>
+    <string name="billing_unavailable">Неуспешна проверка на Google Play. Опитайте отново.</string>
+    <string name="payment_pending">Очаква се плащане</string>
+    <string name="trial_offer">Наличен пробен период</string>
+    <string name="subscribe">Абониране</string>
+    <string name="subscription_terms">Абонаментът се подновява автоматично, ако не го отмените в Google Play. Проверете цената и условията преди потвърждение.</string>
+    <string name="restore_purchase">Възстанови покупка</string>
+    <string name="manage_subscription">Управление на абонамента</string>
+    <string name="ad_privacy">Поверителност на рекламите</string>
+    <string name="privacy_household">Домашните записи, снимки и документи са локално криптирани. Без акаунт MyNest или сървър на разработчика.</string>
+    <string name="privacy_ads">Безплатната версия използва реклами на Google. Google може да обработва IP, данни за устройството, взаимодействия и диагностика. Плащане чрез Google Play. Домашни данни не се изпращат до тези SDK.</string>
+</resources>

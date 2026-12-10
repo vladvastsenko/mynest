@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium active</string>
+    <string name="free_needs_internet">Free requires an internet connection.</string>
+    <string name="free_mode">Free with ads</string>
+    <string name="premium_benefits">Premium: no ads, offline access. All records stay on your device.</string>
+    <string name="offline_limit">Connect to Google Play to verify Premium at least every 7 days.</string>
+    <string name="billing_unavailable">Could not check Google Play. Try again.</string>
+    <string name="payment_pending">Payment pending</string>
+    <string name="trial_offer">Trial available</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="subscription_terms">Subscription renews automatically unless cancelled in Google Play. Review the price and trial terms before confirming.</string>
+    <string name="restore_purchase">Restore purchase</string>
+    <string name="manage_subscription">Manage subscription</string>
+    <string name="ad_privacy">Advertising privacy choices</string>
+    <string name="privacy_household">Household records, photos and documents are encrypted locally. No MyNest account or developer server.</string>
+    <string name="privacy_ads">Free uses Google advertising; Google may process IP address, device information, interactions and diagnostics. Billing uses Google Play. Household records are not sent to these SDKs.</string>
+</resources>

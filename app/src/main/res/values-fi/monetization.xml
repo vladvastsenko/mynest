@@ -1,0 +1,17 @@
+<resources>
+    <string name="premium_active">Premium aktiivinen</string>
+    <string name="free_needs_internet">Ilmaisversio vaatii internetyhteyden.</string>
+    <string name="free_mode">Ilmainen mainoksilla</string>
+    <string name="premium_benefits">Premium: ei mainoksia, toimii ilman verkkoa. Tiedot säilyvät laitteella.</string>
+    <string name="offline_limit">Vahvista Premium Google Playssa vähintään 7 päivän välein.</string>
+    <string name="billing_unavailable">Google Playn tarkistus epäonnistui. Yritä uudelleen.</string>
+    <string name="payment_pending">Maksu odottaa</string>
+    <string name="trial_offer">Kokeilujakso saatavilla</string>
+    <string name="subscribe">Tilaa</string>
+    <string name="subscription_terms">Tilaus uusiutuu automaattisesti, ellet peruuta sitä Google Playssa. Tarkista hinta ja kokeilun ehdot ennen vahvistamista.</string>
+    <string name="restore_purchase">Palauta ostos</string>
+    <string name="manage_subscription">Hallinnoi tilausta</string>
+    <string name="ad_privacy">Mainosten tietosuoja-asetukset</string>
+    <string name="privacy_household">Kodin tiedot, kuvat ja asiakirjat salataan paikallisesti. Ei MyNest-tiliä tai kehittäjän palvelinta.</string>
+    <string name="privacy_ads">Ilmaisversio käyttää Googlen mainontaa. Google voi käsitellä IP-osoitetta, laitetietoja, vuorovaikutuksia ja diagnostiikkaa. Maksut hoidetaan Google Playssa. Kodin tietoja ei lähetetä näille SDK:ille.</string>
+</resources>
