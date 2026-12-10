@@ -16,7 +16,7 @@ internal class OcrModelStore(private val context:Context){
     companion object {
         private const val REV="65727574dfcd264acbb0c3e07860e4e9e9b22185"
         private const val MAX=20*1024*1024L
-        private val bundled=setOf("eng","fin","rus","est")
+        private val bundled=setOf("rus","eng","deu","fra")
         private val lock=Mutex()
     }
     private val base get()=File(context.noBackupFilesDir,"ocr-65727574")

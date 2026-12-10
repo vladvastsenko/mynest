@@ -12,4 +12,4 @@ CI: resource, JVM, migration, duplicate-class, merged-manifest and native alignm
 
 Security: optional strong biometric app lock with Android screen-lock fallback, portable password-encrypted .mynest backup of all modules and settings, transactional restore and local data reset. No biometric templates or purchase credentials are exported. See docs/architecture.md and docs/play-readiness.md for limitations and release gates.
 
-Size optimization: four OCR languages (EN/FI/RU/ET) bundled; 21 additional pinned language models downloaded only on explicit request and available offline thereafter. R8/resource shrink in release and opt-in optimized debug. ABI-specific test APKs.
+Size optimization: four OCR languages (RU/EN/DE/FR) bundled; 21 additional pinned language models downloaded only on explicit request and available offline thereafter. R8/resource shrink in release and opt-in optimized debug. ABI-specific test APKs.

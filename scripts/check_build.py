@@ -65,7 +65,7 @@ models = app / "build/generated/ocr-assets"
 model_meta = json.loads((models/"ocr-models.json").read_text())
 assert len(model_meta["sha256"]) == 25
 assert set(model_meta["size"]) == set(model_meta["sha256"])
-assert {p.stem for p in (models/"tessdata").glob("*.traineddata")} == set(model_meta["bundled"]) == {"eng","fin","rus","est"}
+assert {p.stem for p in (models/"tessdata").glob("*.traineddata")} == set(model_meta["bundled"]) == {"rus","eng","deu","fra"}
 assert all(10000 < n <= 20*1024*1024 for n in model_meta["size"].values())
 print("OCR assets: four bundled, 21 optional; all 25 pinned hashes and sizes")
 assert not list((app / "build/outputs").rglob("*.apk"))

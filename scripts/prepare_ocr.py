@@ -9,7 +9,7 @@ import json
 
 REV = "65727574dfcd264acbb0c3e07860e4e9e9b22185"
 LANGS = "eng fin rus est swe nor dan deu fra spa ita pol lit lav nld por ces slk hun ron bul hrv slv ell ukr".split()
-BUNDLED = {"eng", "fin", "rus", "est"}
+BUNDLED = {"rus", "eng", "deu", "fra"}
 out = Path(sys.argv[1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 target = out / "tessdata"
