@@ -50,6 +50,6 @@ import java.time.LocalDate
   }
  },confirmButton={TextButton(enabled=valid&&!busy,onClick={
   busy=true;failed=false;val snapshot=choices.values.toList()
-  scope.launch{try{db.importReceiptStock(receipt.receipt.documentId,snapshot);onClose()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
+  scope.launch{try{db.importReceiptStock(receipt,snapshot);onClose()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
  }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})
 }

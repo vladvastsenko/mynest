@@ -35,11 +35,13 @@ suspend fun NestDatabase.addShortage(productId:String)=withTransaction {
  }
 }
 data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String)
-suspend fun NestDatabase.importReceiptStock(documentId:String,choices:List<ReceiptStockChoice>)=withTransaction{
+suspend fun NestDatabase.importReceiptStock(expected:ReceiptBundle,choices:List<ReceiptStockChoice>)=withTransaction{
+ val documentId=expected.receipt.documentId
  require(choices.isNotEmpty()&&choices.map{it.position}.distinct().size==choices.size)
  val doc=inventory().document(documentId)?:error("Missing document")
  require(shopping().imported(documentId).isEmpty()&&shopping().countHash(doc.sha256)==0) // Prevent replay, including reimport of the same original file.
  val bundle=receipts().get(documentId)?:error("Missing receipt")
+ require(bundle.receipt==expected.receipt&&bundle.lines.sortedBy{it.position}==expected.lines.sortedBy{it.position})
  val received=LocalDate.parse(bundle.receipt.date).toString()
  for(choice in choices){
   val line=bundle.lines.single{it.position==choice.position}

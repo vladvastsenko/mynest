@@ -27,6 +27,7 @@ import java.time.*
 object WarrantyNotifications {
     private const val ACTION = "fi.vladi.mynest.CHECK_WARRANTIES"
     private const val CHANNEL = "calendar-reminders"
+    private const val STOCK_CHANNEL = "stock-reminders"
     private val lock = Mutex()
     private fun scheduleAt(context: Context, instant:Instant) {
         val manager = context.getSystemService(AlarmManager::class.java)
@@ -54,16 +55,18 @@ object WarrantyNotifications {
             val manager = context.getSystemService(NotificationManager::class.java)
             val localized=localizedContext(context)
             manager.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.calendar),NotificationManager.IMPORTANCE_DEFAULT))
-            if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return@withLock
+            manager.createNotificationChannel(NotificationChannel(STOCK_CHANNEL,localized.getString(R.string.s_low),NotificationManager.IMPORTANCE_DEFAULT))
             val stockPrefs=context.getSharedPreferences("stock-delivery",Context.MODE_PRIVATE)
             val previous=stockPrefs.getStringSet("delivered",emptySet()).orEmpty()
             val newlyLow=low-previous
-            if(newlyLow.isNotEmpty()){
+            val stockEnabled=manager.getNotificationChannel(STOCK_CHANNEL)?.importance!=NotificationManager.IMPORTANCE_NONE
+            if(stockEnabled&&newlyLow.isNotEmpty()){
                 val open=PendingIntent.getActivity(context,103,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                manager.notify(104,NotificationCompat.Builder(localized,CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
+                manager.notify(104,NotificationCompat.Builder(localized,STOCK_CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
             }
-            stockPrefs.edit().putStringSet("delivered",low).apply()
+            stockPrefs.edit().putStringSet("delivered",if(stockEnabled)low else previous.intersect(low)).apply()
             if(low.isEmpty())manager.cancel(104)
+            if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return@withLock
             val prefs=context.getSharedPreferences("calendar-delivery",Context.MODE_PRIVATE)
             val activeMileage=mileage.map{it.key}.toSet()
             val delivered=prefs.all.filter{(key,value)->value is Long && (value>=now.minusSeconds(7*86400L).epochSecond || key in activeMileage)}.keys
