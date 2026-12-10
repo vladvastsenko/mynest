@@ -96,29 +96,32 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  var result by remember{mutableIntStateOf(0)};var delete by remember{mutableStateOf(false)}
  var pendingPassword by remember{mutableStateOf<CharArray?>(null)}
  DisposableEffect(Unit){onDispose{pendingPassword?.fill('\u0000')}}
- fun runBackup(uri:Uri?,restore:Boolean){
+ fun runBackup(uri:Uri?,operation:String){
+  val restore=operation=="restore"
   val password=pendingPassword;pendingPassword=null
   if(uri==null||password==null){password?.fill('\u0000');return}
   busy=true;result=0
   scope.launch{
    try{
     if(restore){store.restore(uri,password);onRestored()}
+    else if(operation=="verify"){store.verify(uri,password);result=R.string.sec_verify_done}
     else{
      val settings=prefs.values.first()
      val language=AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore(',')
      store.export(uri,password,BackupSettings(settings,language));result=R.string.sec_backup_done
     }
-   }catch(e:CancellationException){throw e}catch(_:Exception){result=if(restore)R.string.sec_restore_failed else R.string.sec_backup_failed}
+   }catch(e:CancellationException){throw e}catch(_:Exception){result=when(operation){"restore"->R.string.sec_restore_failed;"verify"->R.string.sec_verify_failed;else->R.string.sec_backup_failed}}
    finally{password.fill('\u0000');busy=false}
   }
  }
- val save=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")){uri->runBackup(uri,false)}
- val load=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->runBackup(uri,true)}
+ val save=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")){uri->runBackup(uri,"backup")}
+ val load=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->runBackup(uri,"restore")}
+ val verify=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->runBackup(uri,"verify")}
  if(delete)DeleteDataDialog(activity){delete=false}
  if(mode in setOf("pin","disable","bio","bio_off"))PinEditor(mode,enabled,lock,activity,{mode=""},{revision++;onChanged();mode=""})
- if(mode=="backup"||mode=="restore")BackupPasswordDialog(mode=="restore",{mode=""}){password->
-  val restore=mode=="restore";mode="";result=0;pendingPassword?.fill('\u0000');pendingPassword=password
-  try{if(restore)load.launch(arrayOf("*/*"))else save.launch("MyNest-"+LocalDate.now()+".mynest")}
+ if(mode in setOf("backup","restore","verify"))BackupPasswordDialog(mode,{mode=""}){password->
+  val operation=mode;mode="";result=0;pendingPassword?.fill('\u0000');pendingPassword=password
+  try{when(operation){"restore"->load.launch(arrayOf("*/*"));"verify"->verify.launch(arrayOf("*/*"));else->save.launch("MyNest-"+LocalDate.now()+".mynest")}}
   catch(_:Exception){pendingPassword?.fill('\u0000');pendingPassword=null;result=R.string.operation_failed}
  }
  Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -136,8 +139,9 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   Text(stringResource(R.string.sec_backup_hint))
   Button(onClick={mode="backup"},enabled=!busy&&pendingPassword==null){Text(stringResource(R.string.sec_create_backup))}
   OutlinedButton(onClick={mode="restore"},enabled=!busy&&pendingPassword==null){Text(stringResource(R.string.sec_restore))}
+  OutlinedButton(onClick={mode="verify"},enabled=!busy&&pendingPassword==null){Text(stringResource(R.string.sec_verify))}
   if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
-  if(result!=0)Text(stringResource(result),color=if(result==R.string.sec_backup_done)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+  if(result!=0)Text(stringResource(result),color=if(result==R.string.sec_backup_done||result==R.string.sec_verify_done)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
   HorizontalDivider()
   OutlinedButton(onClick={delete=true},enabled=!busy&&pendingPassword==null){Text(stringResource(R.string.sec_delete_all),color=MaterialTheme.colorScheme.error)}
  }
@@ -172,13 +176,14 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   }
  }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun BackupPasswordDialog(restore:Boolean,onClose:()->Unit,onGo:(CharArray)->Unit){
+@Composable private fun BackupPasswordDialog(operation:String,onClose:()->Unit,onGo:(CharArray)->Unit){
  var password by remember{mutableStateOf("")};var repeat by remember{mutableStateOf("")};var confirmed by remember{mutableStateOf(false)}
- val valid=password.length in 12..256&&(restore&&confirmed||!restore&&password==repeat)
- AlertDialog(onDismissRequest=onClose,title={Text(stringResource(if(restore)R.string.sec_restore else R.string.sec_create_backup))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+ val restore=operation=="restore";val creating=operation=="backup"
+ val valid=password.length in 12..256&&when(operation){"restore"->confirmed;"verify"->true;else->password==repeat}
+ AlertDialog(onDismissRequest=onClose,title={Text(stringResource(when(operation){"restore"->R.string.sec_restore;"verify"->R.string.sec_verify;else->R.string.sec_create_backup}))},text={Column(Modifier.verticalScroll(rememberScrollState())){
   Text(stringResource(R.string.sec_password_hint))
   if(restore){Text(stringResource(R.string.sec_restore_warning));Row(verticalAlignment=Alignment.CenterVertically){Checkbox(confirmed,{confirmed=it});Text(stringResource(R.string.sec_understand))}}
   SecretField(password,{password=it},R.string.sec_password,false)
-  if(!restore)SecretField(repeat,{repeat=it},R.string.sec_confirm,false)
+  if(creating)SecretField(repeat,{repeat=it},R.string.sec_confirm,false)
  }},confirmButton={TextButton(enabled=valid,onClick={val chars=password.toCharArray();password="";repeat="";onGo(chars)}){Text(stringResource(R.string.continue_action))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Patikrinti kopiją</string>
+    <string name="sec_verify_done">Kopijos autentifikacija sėkminga</string>
+    <string name="sec_verify_failed">Kopijos patikra nepavyko.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Sicherung prüfen</string>
+    <string name="sec_verify_done">Authentifizierung der Sicherung erfolgreich</string>
+    <string name="sec_verify_failed">Sicherungsprüfung fehlgeschlagen.</string>
+</resources>

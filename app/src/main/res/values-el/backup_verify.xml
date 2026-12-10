@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Επαλήθευση αντιγράφου</string>
+    <string name="sec_verify_done">Επιτυχής πιστοποίηση αντιγράφου</string>
+    <string name="sec_verify_failed">Αποτυχία επαλήθευσης αντιγράφου.</string>
+</resources>

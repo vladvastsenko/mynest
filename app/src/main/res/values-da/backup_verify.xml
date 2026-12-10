@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Kontrollér sikkerhedskopi</string>
+    <string name="sec_verify_done">Godkendelse af sikkerhedskopi lykkedes</string>
+    <string name="sec_verify_failed">Kontrol af sikkerhedskopi mislykkedes.</string>
+</resources>

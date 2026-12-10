@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Mentés ellenőrzése</string>
+    <string name="sec_verify_done">A mentés hitelesítése sikeres</string>
+    <string name="sec_verify_failed">A mentés ellenőrzése sikertelen.</string>
+</resources>

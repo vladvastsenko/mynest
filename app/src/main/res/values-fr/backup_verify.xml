@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Vérifier la sauvegarde</string>
+    <string name="sec_verify_done">Authentification de la sauvegarde réussie</string>
+    <string name="sec_verify_failed">Échec de la vérification de la sauvegarde.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Verifică backupul</string>
+    <string name="sec_verify_done">Autentificarea backupului a reușit</string>
+    <string name="sec_verify_failed">Verificarea backupului a eșuat.</string>
+</resources>

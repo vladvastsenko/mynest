@@ -29,4 +29,20 @@ class SecurityRulesTest{
   assertFalse(backupPasswordValid("123456".toCharArray()))
   assertTrue(backupPasswordValid("long password".toCharArray()))
  }
+
+ @Test fun terminalFrameAndEmptyPayload(){
+  val password="long test password".toCharArray()
+  val a=ByteArrayOutputStream();writePortable(a,password){}
+  assertEquals(42,readPortable(ByteArrayInputStream(a.toByteArray()),password){42})
+  assertTrue(runCatching{readPortable(ByteArrayInputStream(a.toByteArray().copyOf(36)),password){42}}.isFailure)
+  val b=ByteArrayOutputStream();writePortable(b,password){}
+  assertFalse(a.toByteArray().contentEquals(b.toByteArray()))
+ }
+ @Test fun rejectsReorderedAuthenticatedFrames(){
+  val password="long test password".toCharArray()
+  val a=ByteArrayOutputStream();writePortable(a,password){it.write(ByteArray(131072){(it%251).toByte()})}
+  val raw=a.toByteArray();val n=65536+20
+  val swapped=raw.copyOfRange(0,36)+raw.copyOfRange(36+n,36+2*n)+raw.copyOfRange(36,36+n)+raw.copyOfRange(36+2*n,raw.size)
+  assertTrue(runCatching{readPortable(ByteArrayInputStream(swapped),password){it.readFully(ByteArray(131072))}}.isFailure)
+ }
 }

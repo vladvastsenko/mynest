@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Provjeri kopiju</string>
+    <string name="sec_verify_done">Autentifikacija kopije uspjela</string>
+    <string name="sec_verify_failed">Provjera kopije nije uspjela.</string>
+</resources>

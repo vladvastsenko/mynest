@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Pārbaudīt dublējumu</string>
+    <string name="sec_verify_done">Dublējuma autentifikācija veiksmīga</string>
+    <string name="sec_verify_failed">Dublējuma pārbaude neizdevās.</string>
+</resources>

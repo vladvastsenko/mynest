@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Провери архива</string>
+    <string name="sec_verify_done">Удостоверяването на архива е успешно</string>
+    <string name="sec_verify_failed">Проверката на архива е неуспешна.</string>
+</resources>

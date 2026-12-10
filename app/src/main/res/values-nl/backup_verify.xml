@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Back-up controleren</string>
+    <string name="sec_verify_done">Authenticatie van back-up geslaagd</string>
+    <string name="sec_verify_failed">Back-upcontrole mislukt.</string>
+</resources>

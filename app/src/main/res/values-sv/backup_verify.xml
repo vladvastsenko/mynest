@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Verifiera säkerhetskopia</string>
+    <string name="sec_verify_done">Säkerhetskopians autentisering lyckades</string>
+    <string name="sec_verify_failed">Verifiering av säkerhetskopian misslyckades.</string>
+</resources>

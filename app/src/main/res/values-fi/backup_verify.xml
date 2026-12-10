@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Tarkista varmuuskopio</string>
+    <string name="sec_verify_done">Varmuuskopion todennus onnistui</string>
+    <string name="sec_verify_failed">Varmuuskopion tarkistus epäonnistui.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Kontrolli varukoopiat</string>
+    <string name="sec_verify_done">Varukoopia autentimine õnnestus</string>
+    <string name="sec_verify_failed">Varukoopia kontroll ebaõnnestus.</string>
+</resources>

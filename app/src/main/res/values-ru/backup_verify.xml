@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Проверить резервную копию</string>
+    <string name="sec_verify_done">Подлинность и целостность шифрования подтверждены</string>
+    <string name="sec_verify_failed">Не удалось проверить резервную копию.</string>
+</resources>

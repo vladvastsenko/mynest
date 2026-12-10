@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Verificar copia</string>
+    <string name="sec_verify_done">Autenticación de la copia correcta</string>
+    <string name="sec_verify_failed">Error al verificar la copia.</string>
+</resources>

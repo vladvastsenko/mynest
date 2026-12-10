@@ -1,0 +1,5 @@
+<resources>
+    <string name="sec_verify">Ověřit zálohu</string>
+    <string name="sec_verify_done">Ověření pravosti zálohy úspěšné</string>
+    <string name="sec_verify_failed">Kontrola zálohy selhala.</string>
+</resources>

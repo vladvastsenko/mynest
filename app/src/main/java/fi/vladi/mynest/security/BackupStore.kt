@@ -11,6 +11,8 @@ import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
 import java.io.*
 import java.security.MessageDigest
+import java.security.DigestInputStream
+import java.security.DigestOutputStream
 
 internal const val BACKUP_SCHEMA=11
 // Parents precede children. The restore-settings journal is internal, not user data.
@@ -67,19 +69,43 @@ private fun checkDocuments(db:SupportSQLiteDatabase,checkActive:()->Unit){
 }
 private fun checkDatabase(db:SupportSQLiteDatabase,checkActive:()->Unit){
  db.query("PRAGMA foreign_key_check").use{require(!it.moveToFirst())}
- db.query("PRAGMA quick_check").use{require(it.moveToFirst()&&it.getString(0)=="ok"&&!it.moveToNext())}
+ db.query("PRAGMA integrity_check").use{require(it.moveToFirst()&&it.getString(0)=="ok"&&!it.moveToNext())}
  checkDocuments(db,checkActive)
 }
 internal class BackupStore(private val context:Context,private val db:NestDatabase){
  suspend fun export(uri:Uri,password:CharArray,settings:BackupSettings)=withContext(Dispatchers.IO){
   require(uri.scheme=="content")
-  val snapshot=encodeSettings(settings);decodeSettings(snapshot)
+  val digest=MessageDigest.getInstance("SHA-256")
+  val raw=context.contentResolver.openOutputStream(uri,"wt")?:error("Cannot open backup")
+  exportTo(DigestOutputStream(raw,digest),password,settings)
+  val expected=digest.digest()
+  // Verify the exact bytes that the provider actually returns after the file was closed.
+  val actual=MessageDigest.getInstance("SHA-256")
+  context.contentResolver.openInputStream(uri)?.use{input->
+   DigestInputStream(BufferedInputStream(input),actual).use{verified->verifyStream(verified,password)}
+  }?:error("Cannot verify backup")
+  require(MessageDigest.isEqual(expected,actual.digest()))
+ }
+ suspend fun verify(uri:Uri,password:CharArray)=withContext(Dispatchers.IO){
+  require(uri.scheme=="content")
+  context.contentResolver.openInputStream(uri)?.use{verifyStream(BufferedInputStream(it),password)}?:error("Cannot open backup")
+ }
+ private suspend fun verifyStream(input:InputStream,password:CharArray){
   val job=currentCoroutineContext()
-  // A single Room transaction holds a consistent snapshot, including document chunks.
-  db.withTransaction{
-   val sql=db.openHelper.writableDatabase
-   checkDatabase(sql){job.ensureActive()}
-   context.contentResolver.openOutputStream(uri,"wt")?.use{raw->
+  // Authentication of all frames and the terminal marker without modifying the database.
+  readPortable(input,password){data->
+   require(data.readInt()==BACKUP_SCHEMA);decodeSettings(data.bytes(8192));require(data.readInt()==backupTables.size)
+   val block=ByteArray(65536)
+   try{while(true){job.ensureActive();if(data.read(block)<0)break}}finally{block.fill(0)}
+  }
+ }
+ internal suspend fun exportTo(output:OutputStream,password:CharArray,settings:BackupSettings)=withContext(Dispatchers.IO){
+  output.use{raw->
+   val snapshot=encodeSettings(settings);decodeSettings(snapshot)
+   val job=currentCoroutineContext()
+   db.withTransaction{
+    val sql=db.openHelper.writableDatabase
+    checkDatabase(sql){job.ensureActive()}
     writePortable(BufferedOutputStream(raw),password){out->
      out.writeInt(BACKUP_SCHEMA);out.bytes(snapshot);out.writeInt(backupTables.size)
      var rows=0
@@ -95,15 +121,19 @@ internal class BackupStore(private val context:Context,private val db:NestDataba
       }
      }
     }
-   }?:error("Cannot open backup")
+   }
   }
  }
  suspend fun restore(uri:Uri,password:CharArray)=withContext(Dispatchers.IO){
   require(uri.scheme=="content")
+  restoreFrom(context.contentResolver.openInputStream(uri)?:error("Cannot open backup"),password)
+ }
+ internal suspend fun restoreFrom(source:InputStream,password:CharArray)=withContext(Dispatchers.IO){
   val job=currentCoroutineContext()
-  db.withTransaction{
+  // Close the input within the transaction too, so any provider error rolls back.
+  try{db.withTransaction{
    val sql=db.openHelper.writableDatabase
-   context.contentResolver.openInputStream(uri)?.use{raw->
+   source.use{raw->
     readPortable(BufferedInputStream(raw),password){input->
      require(input.readInt()==BACKUP_SCHEMA)
      val snapshot=input.bytes(8192);decodeSettings(snapshot)
@@ -127,8 +157,8 @@ internal class BackupStore(private val context:Context,private val db:NestDataba
      checkDatabase(sql){job.ensureActive()}
      check(sql.insert("restore_journal",SQLiteDatabase.CONFLICT_REPLACE,ContentValues().apply{put("id","pending");put("payload",snapshot)})!=-1L)
     }
-   }?:error("Cannot open backup")
+   }
    job.ensureActive()
-  }
+  }}finally{runCatching{source.close()}}
  }
 }
