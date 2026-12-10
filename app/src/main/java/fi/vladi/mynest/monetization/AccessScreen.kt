@@ -21,6 +21,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.AccessMode
+import fi.vladi.mynest.feature.security.DeleteDataDialog
 
 private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
     val period=Period.parse(raw).multipliedBy(cycles.coerceAtLeast(1))
@@ -33,6 +34,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
 @Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,onClose:()->Unit){
     val locale=LocalConfiguration.current.locales[0]
     var showPrivacy by remember{mutableStateOf(false)}
+    var reset by remember{mutableStateOf(false)}
     Dialog(onDismissRequest={if(!blocked)onClose()},properties=DialogProperties(dismissOnBackPress=!blocked,dismissOnClickOutside=false,usePlatformDefaultWidth=false)){
         Surface(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp),shape=MaterialTheme.shapes.large){
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -56,9 +58,11 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                 TextButton(onClick={showPrivacy=!showPrivacy}){Text(stringResource(R.string.privacy_title))}
                 if(showPrivacy){Text(stringResource(R.string.privacy_household));Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.privacy_permissions));Text(stringResource(R.string.privacy_delete))}
                 if(ads.privacyRequired&&state.mode==AccessMode.FREE_ONLINE)TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}
+                if(blocked)TextButton(onClick={reset=true}){Text(stringResource(R.string.sec_delete_all),color=MaterialTheme.colorScheme.error)}
                 if(blocked)TextButton(onClick={activity.finish()}){Text(stringResource(R.string.back))}
                 else TextButton(onClick=onClose){Text(stringResource(R.string.back))}
             }
         }
     }
+    if(reset)DeleteDataDialog(activity){reset=false}
 }

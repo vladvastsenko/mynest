@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.os.Build
 import android.Manifest
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.net.Uri
 import android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
 import android.provider.Settings.EXTRA_APP_PACKAGE
@@ -70,6 +73,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appLock:AppLock
     private var locked by mutableStateOf(true)
     private var stoppedAt:Long?=null
+    private val screenOff=object:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){if(intent.action==Intent.ACTION_SCREEN_OFF&&::appLock.isInitialized)lockNow()}}
+    private var screenReceiverRegistered=false
     private lateinit var playAccess:PlayAccess
     private lateinit var ads:AdController
     private var calendarLaunch by mutableIntStateOf(0)
@@ -93,6 +98,8 @@ class MainActivity : AppCompatActivity() {
         if(sharedFiles.isEmpty())consumeShare(intent)
         playAccess=PlayAccess(applicationContext)
         ads=AdController(this)
+        androidx.core.content.ContextCompat.registerReceiver(this,screenOff,IntentFilter(Intent.ACTION_SCREEN_OFF),androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenReceiverRegistered=true
         val prefs = SettingsRepository(applicationContext)
         setContent {
             val access by playAccess.state.collectAsStateWithLifecycle()
@@ -128,7 +135,7 @@ class MainActivity : AppCompatActivity() {
     private fun lockNow(){if(appLock.enabled){locked=true;ads.enable(false);updateSecureWindow()}}
     override fun onStop(){stoppedAt=SystemClock.elapsedRealtime();if(::appLock.isInitialized&&appLock.enabled&&getSystemService(KeyguardManager::class.java).isKeyguardLocked)lockNow();super.onStop()}
     override fun onResume(){super.onResume();if(::appLock.isInitialized&&appLock.enabled&&stoppedAt?.let{SystemClock.elapsedRealtime()-it>=LOCK_AFTER_MS}==true)lockNow();stoppedAt=null}
-    override fun onDestroy(){if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
+    override fun onDestroy(){if(screenReceiverRegistered){unregisterReceiver(screenOff);screenReceiverRegistered=false};if(::ads.isInitialized)ads.enable(false);if(::playAccess.isInitialized)playAccess.close();super.onDestroy()}
     override fun onSaveInstanceState(outState:Bundle){outState.putStringArrayList("pending_share",ArrayList(sharedFiles.map{it.toString()}));super.onSaveInstanceState(outState)}
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
 }

@@ -1,5 +1,6 @@
 package fi.vladi.mynest.feature.security
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.Context
@@ -48,7 +49,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   keyboardOptions=KeyboardOptions(keyboardType=if(numeric)KeyboardType.NumberPassword else KeyboardType.Password,autoCorrectEnabled=false),
   modifier=Modifier.fillMaxWidth())
 }
-@Composable internal fun DeleteDataDialog(activity:AppCompatActivity,onClose:()->Unit){
+@Composable internal fun DeleteDataDialog(activity:Activity,onClose:()->Unit){
  var confirmed by remember{mutableStateOf(false)}
  var failed by remember{mutableStateOf(false)}
  AlertDialog(onDismissRequest=onClose,title={Text(stringResource(R.string.sec_delete_all))},text={Column(Modifier.verticalScroll(rememberScrollState())){
