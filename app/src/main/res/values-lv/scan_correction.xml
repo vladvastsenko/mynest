@@ -1,0 +1,6 @@
+<resources>
+    <string name="correct_scan">Labot skenējumu</string>
+    <string name="scan_corners">Velciet četrus stūrus uz dokumenta malām. Oriģināls nemainās.</string>
+    <string name="rotate_scan">Pagriezt</string>
+    <string name="scan_contrast">Palielināt kontrastu</string>
+</resources>

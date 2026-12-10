@@ -292,6 +292,12 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     if(viewer) FullDocumentViewer(document,store,page,pageCount?:0,onPage={page=it},onClose={viewer=false})
     val receipt by remember(document.id,receiptDao){receiptDao.observe(document.id)}.collectAsStateWithLifecycle(initialValue=null)
     var receiptOpen by rememberSaveable(document.id){mutableStateOf(false)}
+    var correctionOpen by rememberSaveable(document.id){mutableStateOf(false)}
+    if(correctionOpen) ScanCorrection(document,store,page,onClose={correctionOpen=false}){image->
+        val recognized=LocalOcr(context).recognize(image,ocrLanguage)
+        check(recognized.isNotBlank())
+        text=if(text.isBlank())recognized else text+"\\n\\n"+recognized
+    }
     if(receiptOpen){
         val config=Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(ocrLanguage))}
         val localized=context.createConfigurationContext(config)
@@ -334,6 +340,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                     finally{ocrBusy=false}
                 }
             }){Text(stringResource(R.string.recognize_text))}
+            OutlinedButton(onClick={correctionOpen=true},enabled=!busy&&!ocrBusy&&(pageCount?:0)>0){Text(stringResource(R.string.correct_scan))}
             if(ocrBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(ocrFailed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
         }

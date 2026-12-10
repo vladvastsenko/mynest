@@ -1,0 +1,6 @@
+<resources>
+    <string name="correct_scan">Исправить скан</string>
+    <string name="scan_corners">Перетащите четыре угла к краям документа. Оригинал не изменится.</string>
+    <string name="rotate_scan">Повернуть</string>
+    <string name="scan_contrast">Повысить контраст</string>
+</resources>

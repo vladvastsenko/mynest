@@ -1,0 +1,6 @@
+<resources>
+    <string name="correct_scan">Opraviť sken</string>
+    <string name="scan_corners">Presuňte štyri rohy k okrajom dokumentu. Originál sa nemení.</string>
+    <string name="rotate_scan">Otočiť</string>
+    <string name="scan_contrast">Zvýšiť kontrast</string>
+</resources>

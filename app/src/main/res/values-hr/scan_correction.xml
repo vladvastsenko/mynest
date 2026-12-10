@@ -1,0 +1,6 @@
+<resources>
+    <string name="correct_scan">Ispravi sken</string>
+    <string name="scan_corners">Povucite četiri kuta na rubove dokumenta. Izvornik ostaje nepromijenjen.</string>
+    <string name="rotate_scan">Zakreni</string>
+    <string name="scan_contrast">Povećaj kontrast</string>
+</resources>

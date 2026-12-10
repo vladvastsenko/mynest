@@ -1,0 +1,6 @@
+<resources>
+    <string name="correct_scan">Correggi scansione</string>
+    <string name="scan_corners">Trascina i quattro angoli ai bordi del documento. L’originale non cambia.</string>
+    <string name="rotate_scan">Ruota</string>
+    <string name="scan_contrast">Aumenta contrasto</string>
+</resources>
