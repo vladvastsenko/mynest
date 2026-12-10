@@ -53,3 +53,14 @@ val prepareOcrModels by tasks.registering(Exec::class) {
     commandLine("python3", rootProject.file("scripts/prepare_ocr.py"), output.get().asFile)
 }
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(prepareOcrModels) }
+
+tasks.register("auditPlayNativeDependencies") {
+    doLast {
+        val artifacts = configurations.getByName("releaseRuntimeClasspath").resolvedConfiguration.resolvedArtifacts
+        val files = artifacts.filter { it.file.extension == "aar" || it.file.extension == "jar" }.map { it.file.absolutePath }
+        check(files.isNotEmpty())
+        val output = layout.buildDirectory.file("play-runtime-artifacts.txt").get().asFile
+        output.parentFile.mkdirs()
+        output.writeText(files.distinct().sorted().joinToString("\n"))
+    }
+}
