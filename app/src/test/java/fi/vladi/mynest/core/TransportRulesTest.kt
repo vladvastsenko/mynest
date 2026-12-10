@@ -26,4 +26,19 @@ class TransportRulesTest {
         val costs=transportExpenseSources(listOf(log,log.copy(id="l2")),listOf(receipt))
         assertEquals(1,costs.size);assertEquals(350L,costs.single().minor)
     }
+
+    @Test fun validatesHistoricalOdometer(){
+        val first=VehicleLog(id="a",vehicleId="v",kind="mileage",date="2026-01-01",km=100,title="Read")
+        val last=first.copy(id="b",date="2026-03-01",km=300)
+        val middle=first.copy(id="c",date="2026-02-01",km=200)
+        assertTrue(odometerConsistent(middle,listOf(first,last)))
+        assertFalse(odometerConsistent(middle.copy(km=350),listOf(first,last)))
+        assertFalse(odometerConsistent(middle.copy(km=99),listOf(first,last)))
+    }
+    @Test fun incompleteReceiptFallsBackToEnteredAmountWithoutDuplicating(){
+        val log=VehicleLog(id="a",vehicleId="v",kind="fuel",date="2026-01-01",km=100,title="Fuel",costMinor=500,documentId="d")
+        val receipt=Receipt("d","","","",null)
+        val values=transportExpenseSources(listOf(log,log.copy(id="b")),listOf(receipt))
+        assertEquals(1,values.size);assertEquals(500L,values.single().minor);assertEquals("receipt:d",values.single().sourceKey)
+    }
 }

@@ -8,6 +8,7 @@ data class Receipt(@PrimaryKey val documentId:String,val merchant:String,val dat
 data class ReceiptLine(val documentId:String,val position:Int,val name:String,val quantity:String,val unitMinor:Long?,val amountMinor:Long?)
 data class ReceiptBundle(@Embedded val receipt:Receipt,@Relation(parentColumn="documentId",entityColumn="documentId")val lines:List<ReceiptLine>)
 @Dao interface ReceiptDao {
+    @Query("SELECT * FROM receipts") fun all():Flow<List<Receipt>>
     @Transaction @Query("SELECT * FROM receipts WHERE documentId=:id") fun observe(id:String):Flow<ReceiptBundle?>
     @Upsert suspend fun upsert(receipt:Receipt)
     @Query("DELETE FROM receipt_lines WHERE documentId=:id") suspend fun clearLines(id:String)

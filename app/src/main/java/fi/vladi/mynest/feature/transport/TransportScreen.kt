@@ -40,6 +40,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     val logs by remember(dao){dao.logs()}.collectAsStateWithLifecycle(emptyList())
     val plans by remember(dao){dao.plans()}.collectAsStateWithLifecycle(emptyList())
     val links by remember(dao){dao.links()}.collectAsStateWithLifecycle(emptyList())
+    val receipts by remember(db){db.receipts().all()}.collectAsStateWithLifecycle(emptyList())
     val docs by remember(db){db.inventory().documents()}.collectAsStateWithLifecycle(emptyList())
     var selected by rememberSaveable{mutableStateOf(initialRecord)}
     var search by rememberSaveable{mutableStateOf("")}
@@ -63,7 +64,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
         val v=vehicle
-        if(uri!=null&&v!=null)work{exportVehicle(context,v,logs.filter{it.vehicleId==v.id},plans.filter{it.vehicleId==v.id},docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}},uri)}
+        if(uri!=null&&v!=null)work{exportVehicle(context,v,logs.filter{it.vehicleId==v.id},plans.filter{it.vehicleId==v.id},docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||logs.any{it.vehicleId==v.id&&it.documentId==d.id}},uri,receipts)}
     }
     BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
     if(deleteId.isNotBlank())AlertDialog(onDismissRequest={deleteId=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},
@@ -78,7 +79,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         val schedule=plans.filter{it.vehicleId==v.id}
         val linked=docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||history.any{it.documentId==d.id}}
         val plan=schedule.firstOrNull{it.id==completeId}
-        if(mode=="log")LogEditor(v,history.firstOrNull{it.id==editId},plan,currency,linked,store,onClose={mode="";completeId=""},onSave={log->
+        if(mode=="log")LogEditor(v,history.firstOrNull{it.id==editId},plan,currency,docs,store,history,onClose={mode="";completeId=""},onSave={log->
             work{if(plan!=null)dao.complete(plan,log)else dao.saveLog(log);mode="";completeId=""}
         })
         if(mode=="plan")PlanEditor(v,schedule.firstOrNull{it.id==editId},onClose={mode=""},onSave={p->work{dao.savePlan(p);mode=""}})
@@ -103,13 +104,12 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
             item{
                 Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
                     Text(stringResource(R.string.v_statistics),style=MaterialTheme.typography.titleMedium)
-                    history.filter{it.costMinor!=null&&it.documentId==null}.groupBy{it.currency}.forEach{(cur,entries)->
-                        val total=entries.fold(BigInteger.ZERO){s,e->s+BigInteger.valueOf(e.costMinor!!)}
+                    transportExpenseSources(history,receipts).groupBy{it.currency}.forEach{(cur,entries)->
+                        val total=entries.fold(BigInteger.ZERO){s,e->s+BigInteger.valueOf(e.minor)}
                         Text(stringResource(R.string.expenses)+": "+java.math.BigDecimal(total,java.util.Currency.getInstance(cur).defaultFractionDigits).toPlainString()+" "+cur)
                     }
-                    val linkedCosts=history.count{it.documentId!=null}
-                    if(linkedCosts>0)Text(stringResource(R.string.v_receipt_cost_hint),style=MaterialTheme.typography.bodySmall)
-                    val fuel=history.filter{it.kind=="fuel"}.map{FuelReading(it.km,it.quantity,it.full)}
+
+                    val fuel=history.filter{it.kind=="fuel"}.sortedWith(compareBy({it.date},{it.km?:Long.MAX_VALUE},{it.id})).map{FuelReading(it.km,it.quantity,it.full)}
                     consumptionPer100(fuel)?.let{Text(stringResource(R.string.v_consumption)+": "+it.toPlainString()+" L/100 km")}
                 }}
             }
@@ -190,7 +190,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         TField(months,{months=it},R.string.v_repeat_months);TField(interval,{interval=it},R.string.v_repeat_km);TField(days,{days=it},R.string.reminder_days);TField(notes,{notes=it},R.string.notes)
     }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun LogEditor(v:Vehicle,l:VehicleLog?,p:VehiclePlan?,currency:String,docs:List<NestDocument>,store:DocumentStore,onClose:()->Unit,onSave:(VehicleLog)->Unit){
+@Composable private fun LogEditor(v:Vehicle,l:VehicleLog?,p:VehiclePlan?,currency:String,docs:List<NestDocument>,store:DocumentStore,history:List<VehicleLog>,onClose:()->Unit,onSave:(VehicleLog)->Unit){
     val id=rememberSaveable{l?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf(l?.kind?:p?.kind?:"mileage")}
     var date by rememberSaveable{mutableStateOf(l?.date?:LocalDate.now().toString())};var km by rememberSaveable{mutableStateOf(l?.km?.toString().orEmpty())}
@@ -200,15 +200,17 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     var document by rememberSaveable{mutableStateOf(l?.documentId.orEmpty())};var docOpen by remember{mutableStateOf(false)}
     var ocrOpen by remember{mutableStateOf(false)};var raw by rememberSaveable{mutableStateOf("")};var failed by remember{mutableStateOf(false)};var busy by remember{mutableStateOf(false)}
     val context=LocalContext.current.applicationContext;val scope=rememberCoroutineScope()
-    val language=suggestedLanguage(LocalConfiguration.current.locales[0].language)
-    val label=stringResource(kindLabels.getValue(kind));val mileageLabel=stringResource(R.string.v_mileage)
+    var language by rememberSaveable{mutableStateOf(suggestedLanguage(context.resources.configuration.locales[0].language))}
+    var languageOpen by remember{mutableStateOf(false)}
+    val label=stringResource(kindLabels.getValue(kind))
     val result=runCatching{
-        val d=LocalDate.parse(date);val k=parseOdometer(km);require((kind!="mileage"&&p?.repeatKm==null)||k!=null)
+        val d=LocalDate.parse(date);require(!d.isAfter(LocalDate.now()));val k=parseOdometer(km);require((kind!="mileage"&&p?.repeatKm==null)||k!=null)
         val c=cur.trim().uppercase(Locale.ROOT);require(java.util.Currency.getInstance(c).defaultFractionDigits in 0..4)
         val q=if(kind in listOf("fuel","charge"))parseFuelVolume(quantity)else ""
         require(kind !in listOf("fuel","charge")||q.isNotBlank())
-        VehicleLog(id,v.id,kind,d.toString(),k,title.ifBlank{label},notes,q,kind=="fuel"&&full,parseMoneyMinor(cost,c),c,document.takeIf{it.isNotBlank()})
+        VehicleLog(id,v.id,kind,d.toString(),k,title.ifBlank{label},notes,q,kind=="fuel"&&full,parseMoneyMinor(cost,c),c,document.takeIf{it.isNotBlank()}).also{require(odometerConsistent(it,history))}
     }.getOrNull()
+    if(languageOpen)ChoiceDialog(R.string.ocr_language,languages.map{it.tag to it.label},{languageOpen=false},{language=it;languageOpen=false})
     if(docOpen)ChoiceDialog(R.string.link_document,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},{docOpen=false},{document=it;docOpen=false})
     if(ocrOpen)AlertDialog(onDismissRequest={if(!busy)ocrOpen=false},title={Text(stringResource(R.string.recognize_text))},text={Column(Modifier.verticalScroll(rememberScrollState())){
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -222,12 +224,16 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         if(kind in listOf("fuel","charge")){TField(quantity,{quantity=it},if(kind=="fuel")R.string.v_litres else R.string.v_kwh);if(kind=="fuel")Row{Checkbox(full,{full=it});Text(stringResource(R.string.v_full))}}
         TField(cost,{cost=it},R.string.price);TField(cur,{cur=it},R.string.currency);TField(notes,{notes=it},R.string.notes)
         OutlinedButton(onClick={docOpen=true}){Text(docs.firstOrNull{it.id==document}?.title?:stringResource(R.string.link_document))}
+        if(result==null)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)
         val doc=docs.firstOrNull{it.id==document}
+        if(doc!=null)TextButton(onClick={languageOpen=true}){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==language}.label)}
         if(doc!=null)OutlinedButton(onClick={
             ocrOpen=true;busy=true;failed=false
             scope.launch{try{
                 raw=doc.recognizedText.ifBlank{val image=store.preview(doc,maxSide=2400);try{LocalOcr(context).recognize(image,language)}finally{image.recycle()}}
-                odometerHint(raw,mileageLabel).takeIf{it.isNotBlank()}?.let{km=it}
+                val cfg=android.content.res.Configuration(context.resources.configuration).apply{setLocale(Locale.forLanguageTag(language))}
+                val localized=context.createConfigurationContext(cfg)
+                odometerHint(raw,localized.getString(R.string.v_mileage).substringBefore(" (")).takeIf{it.isNotBlank()}?.let{km=it}
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}finally{busy=false}}
         },enabled=!busy){Text(stringResource(R.string.recognize_text))}
     }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!busy){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})

@@ -11,11 +11,16 @@ import fi.vladi.mynest.data.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal suspend fun exportVehicle(context:Context,v:Vehicle,logs:List<VehicleLog>,plans:List<VehiclePlan>,docs:List<NestDocument>,uri:Uri)=withContext(Dispatchers.IO){
+internal suspend fun exportVehicle(context:Context,v:Vehicle,logs:List<VehicleLog>,plans:List<VehiclePlan>,docs:List<NestDocument>,uri:Uri,receipts:List<Receipt>)=withContext(Dispatchers.IO){
     val lines=mutableListOf("MyNest — "+context.getString(R.string.transport),v.title,context.getString(typeLabels.getValue(v.type)),listOf(v.make,v.model,v.year?.toString().orEmpty(),v.registration,v.vin,v.notes).filter{it.isNotBlank()}.joinToString(" · "),context.getString(R.string.v_plans))
     plans.forEach{p->lines.add(listOf(p.title,p.dueDate,p.dueKm?.let{"$it km"}.orEmpty(),p.notes).filter{it.isNotBlank()}.joinToString(" · "))}
     lines.add(context.getString(R.string.v_history))
     logs.forEach{l->lines.add(listOf(l.date,context.getString(kindLabels.getValue(l.kind)),l.title,l.km?.let{"$it km"}.orEmpty(),l.quantity.takeIf{it.isNotBlank()}?.let{it+if(l.kind=="charge")" kWh" else " L"}.orEmpty(),formatMoneyMinor(l.costMinor,l.currency).takeIf{it.isNotBlank()}?.let{it+" "+l.currency}.orEmpty(),l.notes).filter{it.isNotBlank()}.joinToString(" · "))}
+    lines.add(context.getString(R.string.v_statistics))
+    transportExpenseSources(logs,receipts).groupBy{it.currency}.forEach{(cur,values)->
+        val minor=values.fold(java.math.BigInteger.ZERO){s,v->s+java.math.BigInteger.valueOf(v.minor)}
+        lines.add(context.getString(R.string.expenses)+": "+java.math.BigDecimal(minor,java.util.Currency.getInstance(cur).defaultFractionDigits).toPlainString()+" "+cur)
+    }
     lines.add(context.getString(R.string.documents));lines.addAll(docs.map{it.title})
     val pdf=PdfDocument();var page:PdfDocument.Page?=null
     try{

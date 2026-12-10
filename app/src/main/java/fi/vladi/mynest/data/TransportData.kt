@@ -21,7 +21,15 @@ data class VehicleDocument(val vehicleId:String,val documentId:String)
     @Query("SELECT * FROM vehicle_documents") fun links():Flow<List<VehicleDocument>>
     @Upsert suspend fun saveVehicle(v:Vehicle)
     @Query("DELETE FROM vehicles WHERE id=:id") suspend fun deleteVehicle(id:String)
-    @Upsert suspend fun saveLog(log:VehicleLog)
+    @Query("SELECT * FROM vehicle_logs WHERE vehicleId=:id") suspend fun vehicleHistory(id:String):List<VehicleLog>
+    @Upsert suspend fun upsertLog(log:VehicleLog)
+    @Transaction suspend fun saveLog(log:VehicleLog){
+        require(log.kind in transportKinds && log.title.isNotBlank())
+        require(!LocalDate.parse(log.date).isAfter(LocalDate.now()))
+        require(log.km==null||log.km in 0..100_000_000)
+        require(odometerConsistent(log,vehicleHistory(log.vehicleId)))
+        upsertLog(log)
+    }
     @Query("DELETE FROM vehicle_logs WHERE id=:id") suspend fun deleteLog(id:String)
     @Upsert suspend fun savePlan(plan:VehiclePlan)
     @Query("DELETE FROM vehicle_plans WHERE id=:id") suspend fun deletePlan(id:String)
@@ -42,11 +50,18 @@ data class VehicleDocument(val vehicleId:String,val documentId:String)
 data class TransportExpenseSource(val sourceKey:String,val date:String,val currency:String,val minor:Long,val vehicleId:String)
 fun transportExpenseSources(logs:List<VehicleLog>,receipts:List<Receipt>):List<TransportExpenseSource>{
     val byDoc=receipts.associateBy{it.documentId}
-    return logs.mapNotNull{l->
+    return logs.sortedWith(compareBy({it.date},{it.id})).mapNotNull{l->
         val receipt=l.documentId?.let{byDoc[it]}
-        if(receipt!=null)receipt.totalMinor?.let{TransportExpenseSource("receipt:"+receipt.documentId,receipt.date,receipt.currency,it,l.vehicleId)}
-        else l.costMinor?.let{TransportExpenseSource("vehicle-log:"+l.id,l.date,l.currency,it,l.vehicleId)}
+        if(receipt?.totalMinor!=null)TransportExpenseSource("receipt:"+receipt.documentId,receipt.date.ifBlank{l.date},receipt.currency,receipt.totalMinor,l.vehicleId)
+        else l.costMinor?.let{TransportExpenseSource(l.documentId?.let{"receipt:"+it}?:"vehicle-log:"+l.id,l.date,l.currency,it,l.vehicleId)}
     }.distinctBy{it.sourceKey}
 }
 fun mileageCrossing(plan:VehiclePlan,logs:List<VehicleLog>):String? =
     plan.dueKm?.let{target->logs.filter{it.vehicleId==plan.vehicleId&&(it.km?:-1)>=target}.minOfOrNull{it.date}}
+
+fun odometerConsistent(candidate:VehicleLog,history:List<VehicleLog>):Boolean{
+    val km=candidate.km?:return true
+    return history.filter{it.id!=candidate.id&&it.vehicleId==candidate.vehicleId&&it.km!=null}.all{other->
+        when{other.date<candidate.date->other.km!!<=km;other.date>candidate.date->other.km!!>=km;else->true}
+    }
+}
