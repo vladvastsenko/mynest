@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v11 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v12 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(11)
+fresh=database(12)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -40,7 +40,7 @@ migrated.execute("DELETE FROM documents WHERE id='d'")
 assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
-print("Migration 1->11, preserved household and shared-document deletion semantics verified")
+print("Migration 1->12, preserved household and shared-document deletion semantics verified")
 
 # Verify the direct upgrade of an existing populated v2 installation, too.
 v2=database(2)
@@ -167,7 +167,7 @@ print("Migration 9->10 preserves shopping, manual expense and receipt associatio
 
 v10=database(10)
 v10.execute("INSERT INTO manual_expenses VALUES ('m','Cost','2026-12-10','EUR',100,'personal','',NULL,'','')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_10_11")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_10_11")[1].split("val MIGRATION_11_12")[0]):
     v10.execute(sql)
 v10.commit()
 v10.execute("BEGIN")
@@ -177,3 +177,12 @@ v10.rollback()
 assert v10.execute("SELECT minor FROM manual_expenses").fetchone()==(100,)
 assert v10.execute("SELECT count(*) FROM restore_journal").fetchone()==(0,)
 print("Migration 10->11 and atomic restore journal rollback verified")
+
+v11=database(11)
+v11.execute("INSERT INTO manual_expenses VALUES ('m','Cost','2026-12-10','EUR',100,'personal','',NULL,'','')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_11_12")[1]):
+    v11.execute(sql)
+v11.execute("INSERT INTO incomes VALUES ('i','Salary','2026-12-10','EUR',500,'salary','')")
+assert v11.execute("SELECT minor FROM manual_expenses").fetchone()==(100,)
+assert v11.execute("SELECT minor FROM incomes").fetchone()==(500,)
+print("Migration 11->12 preserves expenses and supports independent income")

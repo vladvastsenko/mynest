@@ -14,14 +14,15 @@ import java.security.MessageDigest
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
 
-internal const val BACKUP_SCHEMA=11
+internal const val BACKUP_SCHEMA=12
 // Parents precede children. The restore-settings journal is internal, not user data.
 internal val backupTables=listOf(
  "households","assets","documents","warranties","document_chunks","asset_documents",
  "calendar_events","receipts","receipt_lines","vehicles","vehicle_logs","vehicle_plans","vehicle_documents",
  "stock_products","stock_batches","stock_movements","shopping_items","stock_receipt_imports",
- "care_plans","care_materials","care_logs","manual_expenses","expense_labels","expense_budgets"
+ "care_plans","care_materials","care_logs","manual_expenses","expense_labels","expense_budgets","incomes"
 )
+internal fun tablesForBackupSchema(schema:Int):List<String> = when(schema){11->backupTables.dropLast(1);BACKUP_SCHEMA->backupTables;else->error("Unsupported backup schema")}
 private const val MAX_CELL=4*1024*1024
 private const val MAX_ROWS=2_000_000
 private fun DataOutputStream.bytes(value:ByteArray){require(value.size<=MAX_CELL);writeInt(value.size);write(value)}
@@ -94,7 +95,7 @@ internal class BackupStore(private val context:Context,private val db:NestDataba
   val job=currentCoroutineContext()
   // Authentication of all frames and the terminal marker without modifying the database.
   readPortable(input,password){data->
-   require(data.readInt()==BACKUP_SCHEMA);decodeSettings(data.bytes(8192));require(data.readInt()==backupTables.size)
+   val tables=tablesForBackupSchema(data.readInt());decodeSettings(data.bytes(8192));require(data.readInt()==tables.size)
    val block=ByteArray(65536)
    try{while(true){job.ensureActive();if(data.read(block)<0)break}}finally{block.fill(0)}
   }
@@ -135,14 +136,14 @@ internal class BackupStore(private val context:Context,private val db:NestDataba
    val sql=db.openHelper.writableDatabase
    source.use{raw->
     readPortable(BufferedInputStream(raw),password){input->
-     require(input.readInt()==BACKUP_SCHEMA)
+     val tables=tablesForBackupSchema(input.readInt())
      val snapshot=input.bytes(8192);decodeSettings(snapshot)
-     require(input.readInt()==backupTables.size)
+     require(input.readInt()==tables.size)
      // All deletes, inserts, settings journal and final authentication are inside
      // the transaction. Exceptions (including bad tag or EOF) roll everything back.
      backupTables.asReversed().forEach{job.ensureActive();sql.execSQL("DELETE FROM "+it)}
      var rows=0
-     for(table in backupTables){
+     for(table in tables){
       job.ensureActive();require(input.readUTF()==table)
       val columns=sql.columns(table);require(input.readInt()==columns.size)
       repeat(columns.size){require(input.readUTF()==columns[it])}

@@ -31,6 +31,7 @@ class BackupDeviceTest {
     val raw=ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,raw);bitmap.recycle()
     val doc=DocumentStore(context,source).importBytes(raw.toByteArray(),"photo",asset.id)
     source.finance().save(ManualExpense(title="Expense",date="2020-01-01",currency="EUR",minor=123,documentId=doc))
+    source.incomes().save(Income(title="Salary",date="2020-01-01",currency="EUR",minor=500))
     val out=ByteArrayOutputStream();val password="portable device test password".toCharArray()
     val snapshot=BackupSettings(Settings(theme="dark",onboarded=true,country="FI",currency="EUR"),"ru")
     BackupStore(context,source).exportTo(out,password,snapshot)
@@ -45,6 +46,7 @@ class BackupDeviceTest {
     assertNotNull(target.inventory().asset(asset.id));assertNotNull(target.inventory().document(doc))
     assertEquals(snapshot,decodeSettings(target.restoreJournal().pending()!!.payload))
     target.openHelper.writableDatabase.query("SELECT minor FROM manual_expenses").use{assertTrue(it.moveToFirst());assertEquals(123L,it.getLong(0))}
+    target.openHelper.writableDatabase.query("SELECT minor FROM incomes").use{assertTrue(it.moveToFirst());assertEquals(500L,it.getLong(0))}
     password.fill('\u0000')
    }finally{source.close();target.close();names.forEach{context.deleteDatabase(it)}}
   }

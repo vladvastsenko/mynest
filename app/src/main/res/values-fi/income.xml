@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Tulot</string>
+    <string name="income_balance">Saldo</string>
+    <string name="income_filtered">Suodatetut tulot</string>
+</resources>

@@ -5,7 +5,7 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-val calendarModules = listOf("personal","assets","transport","supplies","care","documents","shopping","expenses")
+val calendarModules = listOf("personal","assets","transport","supplies","care","documents","shopping","expenses","income")
 val calendarRepeats = listOf("none","daily","weekly","monthly","yearly")
 const val MAX_REMINDER_MINUTES = 5_256_000
 data class CalendarEntry(

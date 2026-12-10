@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Income</string>
+    <string name="income_balance">Balance</string>
+    <string name="income_filtered">Filtered income</string>
+</resources>

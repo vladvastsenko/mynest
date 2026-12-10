@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Έσοδα</string>
+    <string name="income_balance">Υπόλοιπο</string>
+    <string name="income_filtered">Φιλτραρισμένα έσοδα</string>
+</resources>

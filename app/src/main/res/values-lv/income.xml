@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Ienākumi</string>
+    <string name="income_balance">Bilance</string>
+    <string name="income_filtered">Filtrētie ienākumi</string>
+</resources>

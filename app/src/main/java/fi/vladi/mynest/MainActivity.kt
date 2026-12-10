@@ -56,6 +56,7 @@ import fi.vladi.mynest.feature.stock.StockScreen
 import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
 import fi.vladi.mynest.feature.care.ExpenseOverview
+import fi.vladi.mynest.feature.finance.IncomeScreen
 import fi.vladi.mynest.feature.branding.LanguagePicker
 import fi.vladi.mynest.feature.branding.WelcomeArtwork
 import fi.vladi.mynest.feature.security.*
@@ -189,7 +190,7 @@ private val sections = listOf(
     Section("documents", R.string.documents, Icons.Outlined.Description, 0xFFDCECE8),
     Section("shopping", R.string.shopping, Icons.Outlined.ShoppingBasket, 0xFFF5E1D7),
     Section("expenses", R.string.expenses, Icons.Outlined.AccountBalanceWallet, 0xFFE9EDD6),
-    Section("calendar", R.string.calendar, Icons.Outlined.CalendarToday, 0xFFE1E6F4),
+    Section("income", R.string.income, Icons.Outlined.AccountBalanceWallet, 0xFFE1E6F4),
     Section("settings", R.string.settings, Icons.Outlined.Settings, 0xFFE7E9EB)
 )
 private sealed interface DatabaseUi {
@@ -241,6 +242,7 @@ private sealed interface DatabaseUi {
     val allProducts by remember(ready.db){ready.db.stock().products()}.collectAsStateWithLifecycle(emptyList())
     val allCare by remember(ready.db){ready.db.care().plans()}.collectAsStateWithLifecycle(emptyList())
     val allExpenses by remember(ready.db){ready.db.expenseEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
+    val allIncomes by remember(ready.db){ready.db.incomes().observe()}.collectAsStateWithLifecycle(emptyList())
     val allShopping by remember(ready.db){ready.db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
@@ -287,8 +289,8 @@ private sealed interface DatabaseUi {
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
-    val navSections = sections.filter { it.id in setOf("calendar", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","calendar")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
+    val navSections = sections.filter { it.id in setOf("income", "expenses", "settings") && it.id !in settings.dashboard.hidden }
+    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
@@ -307,7 +309,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } }) }
     ) { padding ->
         if(route == "home") {
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
@@ -318,7 +320,7 @@ private sealed interface DatabaseUi {
                         TextButton(onClick=onPlan){Text(if(access.mode==AccessMode.PREMIUM)"MyNest Premium" else "Free · Premium") }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
@@ -337,8 +339,10 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,initialRecord=linkedRecord) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,initialRecord=linkedRecord) }
             }
+        } else if (route == "income") {
+            key(route,linkedRecord){IncomeScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
         } else if (route == "expenses") {
             key(route,linkedRecord){ExpenseOverview(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "care") {

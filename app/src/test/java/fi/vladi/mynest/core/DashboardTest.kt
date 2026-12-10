@@ -4,7 +4,7 @@ import org.junit.Test
 class DashboardTest {
     @Test fun normalization() {
         val actual = DashboardLayout(listOf("calendar","calendar","unknown"),setOf("settings","assets","unknown")).normalized()
-        assertEquals("calendar",actual.order.first())
+        assertEquals("income",actual.order.first())
         assertEquals(dashboardSections.toSet(),actual.order.toSet())
         assertEquals(dashboardSections.size,actual.order.size)
         assertEquals(setOf("assets"),actual.hidden)

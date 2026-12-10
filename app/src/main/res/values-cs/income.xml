@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Příjmy</string>
+    <string name="income_balance">Zůstatek</string>
+    <string name="income_filtered">Filtrované příjmy</string>
+</resources>

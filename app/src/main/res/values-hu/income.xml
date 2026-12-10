@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Bevételek</string>
+    <string name="income_balance">Egyenleg</string>
+    <string name="income_filtered">Szűrt bevételek</string>
+</resources>

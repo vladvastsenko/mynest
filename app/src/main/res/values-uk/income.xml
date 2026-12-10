@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="income">Доходи</string>
+    <string name="income_balance">Баланс</string>
+    <string name="income_filtered">Відфільтровані доходи</string>
+</resources>
