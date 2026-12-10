@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.kapt")
 }
+val admobAppId = providers.gradleProperty("MYNEST_ADMOB_APP_ID").orElse("ca-app-pub-3940256099942544~3347511713")
+val admobBanner = providers.gradleProperty("MYNEST_ADMOB_BANNER_ID").orElse("ca-app-pub-3940256099942544/6300978111")
+val admobInterstitial = providers.gradleProperty("MYNEST_ADMOB_INTERSTITIAL_ID").orElse("ca-app-pub-3940256099942544/1033173712")
+val playKey = providers.gradleProperty("MYNEST_PLAY_LICENSE_KEY").orElse("")
 android {
     namespace = "fi.vladi.mynest"
     compileSdk = 36
@@ -13,15 +17,23 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.4.0"
+        manifestPlaceholders["admobAppId"] = admobAppId.get()
+        buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
+        buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")
+        buildConfigField("String", "PREMIUM_PRODUCT_ID", "\"mynest_premium\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/ocr-assets"))
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
 kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
 dependencies {
+    implementation("com.android.billingclient:billing:9.2.1")
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
@@ -65,3 +77,15 @@ tasks.register("auditPlayNativeDependencies") {
         output.writeText(files.distinct().sorted().joinToString("\n"))
     }
 }
+
+val verifyReleaseMonetization by tasks.registering {
+    doLast {
+        check(admobAppId.get().matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && !admobAppId.get().contains("3940256099942544"))
+        for(id in listOf(admobBanner.get(),admobInterstitial.get())) {
+            check(id.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}")) && !id.contains("3940256099942544"))
+        }
+        check(admobBanner.get()!=admobInterstitial.get())
+        check(playKey.get().matches(Regex("[A-Za-z0-9+/=]{200,}"))) { "Configure MyNest Play licensing public key" }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }

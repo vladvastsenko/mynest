@@ -26,7 +26,8 @@ code = "\n".join(p.read_text(encoding="utf-8") for p in Path("app/src/main/java"
 assert set(re.findall(r"(?<!android\.)R\.string\.(\w+)",code)) <= set(base)
 manifest = ET.parse("app/src/main/AndroidManifest.xml").getroot()
 assert manifest.find("application").attrib[ns+"allowBackup"] == "false"
-assert all(e.attrib.get("{http://schemas.android.com/tools}node") == "remove" for e in manifest.findall("uses-permission") if e.attrib.get(ns+"name") == "android.permission.INTERNET")
+assert any(e.attrib.get(ns+"name") == "android.permission.INTERNET" for e in manifest.findall("uses-permission"))
+assert any(e.attrib.get(ns+"name") == "com.google.android.gms.permission.AD_ID" and e.attrib.get("{http://schemas.android.com/tools}node")=="remove" for e in manifest.findall("uses-permission"))
 for name in ("backup_rules.xml", "data_extraction_rules.xml"):
     ET.parse(root/"xml"/name)
 print(f"Verified {len(expected)} locales, {len(translatable)} localized strings per locale, {len(base)-len(translatable)} shared strings, backup and network manifest policy")

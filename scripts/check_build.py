@@ -13,8 +13,9 @@ for p in manifests:
     root = ET.parse(p).getroot()
     assert root.find("application").get(ns+"allowBackup") == "false", p
     permissions = {e.get(ns+"name") for e in root if e.tag.startswith("uses-permission")}
-    assert not permissions.intersection({"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}), (p, permissions)
-print("Merged app manifest: no network permission; backup disabled")
+    assert {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "com.android.vending.BILLING"} <= permissions, (p, permissions)
+    assert "com.google.android.gms.permission.AD_ID" not in permissions
+print("Merged app manifest: network for billing and ads; AD_ID removed; backup disabled")
 schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/6.json"
 db = json.loads(schema.read_text(encoding="utf-8"))["database"]
 assert db["version"] == 6 and db["identityHash"]

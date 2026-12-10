@@ -1,0 +1,20 @@
+package fi.vladi.mynest.core
+
+const val OFFLINE_LEASE_MS = 7L * 24 * 60 * 60 * 1000
+enum class AccessMode { FREE_ONLINE, FREE_OFFLINE, PREMIUM }
+data class VerifiedLease(val wall:Long,val elapsed:Long,val boot:Int)
+fun leaseValid(lease:VerifiedLease?,wall:Long,elapsed:Long,boot:Int):Boolean {
+    if(lease==null||lease.wall<=0||wall<lease.wall)return false
+    val age=wall-lease.wall
+    if(age>=OFFLINE_LEASE_MS)return false
+    // Same boot: monotonic time limits clock manipulation and a backwards wall clock fails closed.
+    if(boot>=0&&boot==lease.boot){
+        if(elapsed<lease.elapsed||elapsed-lease.elapsed>=OFFLINE_LEASE_MS)return false
+    }
+    return true
+}
+fun accessMode(online:Boolean,premium:Boolean)=when {
+    premium->AccessMode.PREMIUM
+    online->AccessMode.FREE_ONLINE
+    else->AccessMode.FREE_OFFLINE
+}
