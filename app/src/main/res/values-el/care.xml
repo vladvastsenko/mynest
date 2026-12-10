@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Πλάνο συντήρησης</string>
+    <string name="c_materials">Απαιτούμενα υλικά</string>
+    <string name="c_repeat_days">Επανάληψη ανά (ημέρες)</string>
+    <string name="c_active">Ενεργό πλάνο</string>
+    <string name="c_consume">Αφαίρεση των αναφερόμενων υλικών από το απόθεμα</string>
+    <string name="c_receipt_review">Επιλέξτε ή δημιουργήστε προϊόντα και επιβεβαιώστε τις ποσότητες στις μονάδες τους. Οι μη επιλεγμένες γραμμές παραλείπονται. Εισαγάγετε κάθε απόδειξη μόνο μία φορά.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Vedligeholdelsesplan</string>
+    <string name="c_materials">Nødvendige materialer</string>
+    <string name="c_repeat_days">Gentag hver (dage)</string>
+    <string name="c_active">Aktiv plan</string>
+    <string name="c_consume">Træk angivne materialer fra lageret</string>
+    <string name="c_receipt_review">Vælg eller opret produkter og bekræft mængder i deres enheder. Ikke valgte linjer springes over. Importér hver kvittering én gang.</string>
+</resources>

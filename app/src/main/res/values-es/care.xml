@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Plan de mantenimiento</string>
+    <string name="c_materials">Materiales necesarios</string>
+    <string name="c_repeat_days">Repetir cada (días)</string>
+    <string name="c_active">Plan activo</string>
+    <string name="c_consume">Descontar del stock los materiales indicados</string>
+    <string name="c_receipt_review">Selecciona o crea productos y confirma cantidades en sus unidades. Se omiten las líneas no seleccionadas. Importa cada recibo una sola vez.</string>
+</resources>

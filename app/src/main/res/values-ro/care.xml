@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Plan de întreținere</string>
+    <string name="c_materials">Materiale necesare</string>
+    <string name="c_repeat_days">Repetă la fiecare (zile)</string>
+    <string name="c_active">Plan activ</string>
+    <string name="c_consume">Scade materialele indicate din stoc</string>
+    <string name="c_receipt_review">Selectează sau creează produse și confirmă cantitățile în unitățile lor. Rândurile neselectate sunt omise. Importă fiecare bon o singură dată.</string>
+</resources>

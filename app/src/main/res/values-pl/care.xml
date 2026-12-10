@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Plan konserwacji</string>
+    <string name="c_materials">Potrzebne materiały</string>
+    <string name="c_repeat_days">Powtarzaj co (dni)</string>
+    <string name="c_active">Aktywny plan</string>
+    <string name="c_consume">Odejmij wymienione materiały z zapasów</string>
+    <string name="c_receipt_review">Wybierz lub utwórz produkty i potwierdź ilości w ich jednostkach. Niewybrane wiersze zostaną pominięte. Importuj każdy paragon tylko raz.</string>
+</resources>

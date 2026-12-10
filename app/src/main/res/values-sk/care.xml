@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Plán údržby</string>
+    <string name="c_materials">Potrebné materiály</string>
+    <string name="c_repeat_days">Opakovať každých (dní)</string>
+    <string name="c_active">Aktívny plán</string>
+    <string name="c_consume">Odpočítať uvedené materiály zo zásob</string>
+    <string name="c_receipt_review">Vyberte alebo vytvorte produkty a potvrďte množstvá v ich jednotkách. Nevybrané riadky sa preskočia. Každý doklad importujte iba raz.</string>
+</resources>

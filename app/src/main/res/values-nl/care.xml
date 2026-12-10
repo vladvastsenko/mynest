@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Onderhoudsplan</string>
+    <string name="c_materials">Benodigde materialen</string>
+    <string name="c_repeat_days">Herhalen elke (dagen)</string>
+    <string name="c_active">Actief plan</string>
+    <string name="c_consume">Vermelde materialen van de voorraad aftrekken</string>
+    <string name="c_receipt_review">Selecteer of maak producten en bevestig hoeveelheden in hun eenheden. Niet-geselecteerde regels worden overgeslagen. Importeer elke bon slechts eenmaal.</string>
+</resources>

@@ -25,7 +25,7 @@ import java.time.LocalDate
  val valid=validDate&&choices.isNotEmpty()&&choices.values.all{c->(products.any{it.id==c.productId}||c.newProduct?.let{it.title.isNotBlank()&&it.unit.isNotBlank()}==true)&&runCatching{require(stockAmount(c.quantity).signum()>0);parseIsoDate(c.expiry)}.isSuccess}
  AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text(stringResource(R.string.s_from_receipt))},text={
   LazyColumn(Modifier.heightIn(max=420.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-   item{Text(stringResource(R.string.s_receipt_review));if(!validDate)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
+   item{Text(stringResource(R.string.c_receipt_review));if(!validDate)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
    items(receipt.lines.sortedBy{it.position},key={it.position}){line->
     var menu by remember{mutableStateOf(false)}
     val c=choices[line.position]

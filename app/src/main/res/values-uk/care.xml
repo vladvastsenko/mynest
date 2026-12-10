@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">План обслуговування</string>
+    <string name="c_materials">Необхідні матеріали</string>
+    <string name="c_repeat_days">Повторювати кожні (днів)</string>
+    <string name="c_active">Активний план</string>
+    <string name="c_consume">Списати зазначені матеріали із запасів</string>
+    <string name="c_receipt_review">Виберіть або створіть товари та підтвердьте кількість у їхніх одиницях. Невибрані рядки пропускаються. Кожен чек переноситься лише один раз.</string>
+</resources>

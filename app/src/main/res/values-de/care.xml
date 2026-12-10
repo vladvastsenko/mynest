@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Wartungsplan</string>
+    <string name="c_materials">Benötigte Materialien</string>
+    <string name="c_repeat_days">Wiederholen alle (Tage)</string>
+    <string name="c_active">Aktiver Plan</string>
+    <string name="c_consume">Aufgeführte Materialien vom Bestand abziehen</string>
+    <string name="c_receipt_review">Produkte auswählen oder erstellen und Mengen in deren Einheiten bestätigen. Nicht ausgewählte Zeilen werden übersprungen. Jeden Beleg nur einmal importieren.</string>
+</resources>

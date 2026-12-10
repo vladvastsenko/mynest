@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Priežiūros planas</string>
+    <string name="c_materials">Reikalingos medžiagos</string>
+    <string name="c_repeat_days">Kartoti kas (dienas)</string>
+    <string name="c_active">Aktyvus planas</string>
+    <string name="c_consume">Nurašyti nurodytas medžiagas iš atsargų</string>
+    <string name="c_receipt_review">Pasirinkite arba sukurkite produktus ir patvirtinkite kiekius jų vienetais. Nepasirinktos eilutės praleidžiamos. Kiekvieną kvitą importuokite tik kartą.</string>
+</resources>

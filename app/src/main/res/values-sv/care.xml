@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Underhållsplan</string>
+    <string name="c_materials">Material som behövs</string>
+    <string name="c_repeat_days">Upprepa var (dagar)</string>
+    <string name="c_active">Aktiv plan</string>
+    <string name="c_consume">Dra av angivet material från lagret</string>
+    <string name="c_receipt_review">Välj eller skapa produkter och bekräfta mängder i deras enheter. Ej valda rader hoppas över. Importera varje kvitto en gång.</string>
+</resources>

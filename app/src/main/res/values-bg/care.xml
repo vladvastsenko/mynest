@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">План за поддръжка</string>
+    <string name="c_materials">Необходими материали</string>
+    <string name="c_repeat_days">Повтаряй на (дни)</string>
+    <string name="c_active">Активен план</string>
+    <string name="c_consume">Приспадни посочените материали от наличностите</string>
+    <string name="c_receipt_review">Изберете или създайте продукти и потвърдете количествата в техните единици. Неизбраните редове се пропускат. Импортирайте всяка бележка само веднъж.</string>
+</resources>

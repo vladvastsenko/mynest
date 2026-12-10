@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Huoltosuunnitelma</string>
+    <string name="c_materials">Tarvittavat materiaalit</string>
+    <string name="c_repeat_days">Toistoväli (päivää)</string>
+    <string name="c_active">Aktiivinen suunnitelma</string>
+    <string name="c_consume">Vähennä luetellut materiaalit varastosta</string>
+    <string name="c_receipt_review">Valitse tai luo tuotteet ja vahvista määrät niiden yksiköissä. Valitsemattomat rivit ohitetaan. Tuo kuitti vain kerran.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Plan održavanja</string>
+    <string name="c_materials">Potrebni materijali</string>
+    <string name="c_repeat_days">Ponavljaj svakih (dana)</string>
+    <string name="c_active">Aktivan plan</string>
+    <string name="c_consume">Oduzmi navedene materijale od zaliha</string>
+    <string name="c_receipt_review">Odaberite ili stvorite proizvode i potvrdite količine u njihovim jedinicama. Neodabrani redci se preskaču. Svaki račun uvezite samo jednom.</string>
+</resources>

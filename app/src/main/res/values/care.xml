@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Maintenance plan</string>
+    <string name="c_materials">Required materials</string>
+    <string name="c_repeat_days">Repeat every (days)</string>
+    <string name="c_active">Active plan</string>
+    <string name="c_consume">Deduct listed materials from stock</string>
+    <string name="c_receipt_review">Select or create products and confirm quantities in their units. Unselected lines are skipped. Import each receipt only once.</string>
+</resources>

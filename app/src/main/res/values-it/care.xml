@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Piano di manutenzione</string>
+    <string name="c_materials">Materiali necessari</string>
+    <string name="c_repeat_days">Ripeti ogni (giorni)</string>
+    <string name="c_active">Piano attivo</string>
+    <string name="c_consume">Sottrai dalle scorte i materiali elencati</string>
+    <string name="c_receipt_review">Seleziona o crea prodotti e conferma le quantità nelle loro unità. Le righe non selezionate vengono saltate. Importa ogni scontrino una sola volta.</string>
+</resources>

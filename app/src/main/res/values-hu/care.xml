@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Karbantartási terv</string>
+    <string name="c_materials">Szükséges anyagok</string>
+    <string name="c_repeat_days">Ismétlés (naponta)</string>
+    <string name="c_active">Aktív terv</string>
+    <string name="c_consume">A felsorolt anyagok levonása a készletből</string>
+    <string name="c_receipt_review">Válasszon vagy hozzon létre termékeket és erősítse meg a mennyiségeket a saját egységükben. A ki nem választott sorok kimaradnak. Minden nyugtát csak egyszer importáljon.</string>
+</resources>

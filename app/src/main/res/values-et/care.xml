@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Hooldusplaan</string>
+    <string name="c_materials">Vajalikud materjalid</string>
+    <string name="c_repeat_days">Korda iga (päeva)</string>
+    <string name="c_active">Aktiivne plaan</string>
+    <string name="c_consume">Arva loetletud materjalid varudest maha</string>
+    <string name="c_receipt_review">Vali või loo tooted ja kinnita kogused nende ühikutes. Valimata read jäetakse vahele. Impordi iga tšekk ainult üks kord.</string>
+</resources>

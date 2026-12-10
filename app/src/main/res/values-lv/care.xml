@@ -1,0 +1,8 @@
+<resources>
+    <string name="c_plan">Apkopes plāns</string>
+    <string name="c_materials">Nepieciešamie materiāli</string>
+    <string name="c_repeat_days">Atkārtot ik (dienas)</string>
+    <string name="c_active">Aktīvs plāns</string>
+    <string name="c_consume">Norakstīt uzskaitītos materiālus no krājumiem</string>
+    <string name="c_receipt_review">Izvēlieties vai izveidojiet produktus un apstipriniet daudzumu to vienībās. Neatlasītās rindas izlaiž. Katru čeku importējiet tikai vienreiz.</string>
+</resources>
