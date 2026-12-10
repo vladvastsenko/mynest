@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Name der Einkaufsliste</string>
+    <string name="s_receive_warning">Nur einbuchen, wenn der Einkauf nicht bereits per Beleg hinzugefügt wurde.</string>
+</resources>

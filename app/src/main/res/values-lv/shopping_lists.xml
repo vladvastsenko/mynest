@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Iepirkumu saraksta nosaukums</string>
+    <string name="s_receive_warning">Saņemiet tikai tad, ja pirkums vēl nav pievienots no čeka.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Indkøbslistens navn</string>
+    <string name="s_receive_warning">Modtag kun hvis købet ikke allerede er tilføjet fra en kvittering.</string>
+</resources>

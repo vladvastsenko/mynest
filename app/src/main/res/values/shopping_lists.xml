@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Shopping list name</string>
+    <string name="s_receive_warning">Receive only if this purchase has not already been added from a receipt.</string>
+</resources>

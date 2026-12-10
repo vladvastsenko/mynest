@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Nome lista della spesa</string>
+    <string name="s_receive_warning">Registra l’entrata solo se l’acquisto non è già stato aggiunto da uno scontrino.</string>
+</resources>

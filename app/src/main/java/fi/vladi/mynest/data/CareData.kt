@@ -70,6 +70,6 @@ suspend fun NestDatabase.addCareMaterialToShopping(planId:String,productId:Strin
  if(stockAmount(needed).signum()>0){
   val old=shopping().linked(productId)
   val q=if(old!=null&&!old.done&&old.quantity.isNotBlank())stockText(stockAmount(needed).max(stockAmount(old.quantity)))else needed
-  shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,q,p.unit,p.id,false))
+  shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,q,p.unit,p.id,false,old?.listName.orEmpty()))
  }
 }

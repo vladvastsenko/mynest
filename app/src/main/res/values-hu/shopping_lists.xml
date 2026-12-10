@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Bevásárlólista neve</string>
+    <string name="s_receive_warning">Csak akkor vételezze be, ha a vásárlást még nem adta hozzá nyugtából.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Naziv popisa za kupnju</string>
+    <string name="s_receive_warning">Primite samo ako kupnja već nije dodana s računa.</string>
+</resources>

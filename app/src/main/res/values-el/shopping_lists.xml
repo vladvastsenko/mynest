@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Όνομα λίστας αγορών</string>
+    <string name="s_receive_warning">Παραλάβετε μόνο αν η αγορά δεν έχει ήδη προστεθεί από απόδειξη.</string>
+</resources>

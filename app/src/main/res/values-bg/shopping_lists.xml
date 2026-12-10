@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Име на списъка за покупки</string>
+    <string name="s_receive_warning">Приемайте само ако покупката още не е добавена от бележка.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Nazwa listy zakupów</string>
+    <string name="s_receive_warning">Przyjmij tylko, jeśli zakupu nie dodano już z paragonu.</string>
+</resources>

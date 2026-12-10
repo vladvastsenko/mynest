@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Назва списку покупок</string>
+    <string name="s_receive_warning">Приймайте товар лише якщо цю покупку ще не додано з чека.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Názov nákupného zoznamu</string>
+    <string name="s_receive_warning">Prijmite iba vtedy, ak nákup ešte nebol pridaný z dokladu.</string>
+</resources>

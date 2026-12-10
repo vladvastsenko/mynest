@@ -7,7 +7,7 @@ import java.util.UUID
 import java.math.BigDecimal
 
 @Entity(tableName="shopping_items",indices=[Index(value=["productId"],unique=true)],foreignKeys=[ForeignKey(entity=StockProduct::class,parentColumns=["id"],childColumns=["productId"],onDelete=ForeignKey.SET_NULL)])
-data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),val title:String,val quantity:String="",val unit:String="",val productId:String?=null,val done:Boolean=false)
+data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),val title:String,val quantity:String="",val unit:String="",val productId:String?=null,val done:Boolean=false,@ColumnInfo(defaultValue="''") val listName:String="")
 @Entity(tableName="stock_receipt_imports",indices=[Index("documentId"),Index("documentHash")])
 data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String,val documentHash:String)
 @Dao interface ShoppingDao{
@@ -32,7 +32,8 @@ suspend fun NestDatabase.addShortage(productId:String)=withTransaction {
  val q=shortage(total,p.minimum)
  if(stockAmount(q).signum()>0){
   val old=shopping().linked(productId)
-  shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,q,p.unit,p.id,false))
+  val target=if(old!=null&&!old.done&&old.quantity.isNotBlank())stockText(stockAmount(q).max(stockAmount(old.quantity)))else q
+  shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),p.title,target,p.unit,p.id,false,old?.listName.orEmpty()))
  }
 }
 data class ReceiptStockChoice(val position:Int,val productId:String,val quantity:String,val expiry:String,val newProduct:StockProduct?=null)

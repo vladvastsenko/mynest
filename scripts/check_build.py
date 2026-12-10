@@ -16,9 +16,9 @@ for p in manifests:
     assert {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "com.android.vending.BILLING"} <= permissions, (p, permissions)
     assert not permissions.intersection({"com.google.android.gms.permission.AD_ID","android.permission.ACCESS_ADSERVICES_AD_ID","android.permission.FOREGROUND_SERVICE"})
 print("Merged app manifest: network for billing and ads; AD_ID removed; backup disabled")
-schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/8.json"
+schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/9.json"
 db = json.loads(schema.read_text(encoding="utf-8"))["database"]
-assert db["version"] == 8 and db["identityHash"]
+assert db["version"] == 9 and db["identityHash"]
 assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements", "shopping_items", "stock_receipt_imports", "care_plans", "care_materials", "care_logs"}
 print("Room schema exported:", schema)
 print("MYNEST_SCHEMA=" + json.dumps(json.loads(schema.read_text(encoding="utf-8")), ensure_ascii=False))

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Ostunimekirja nimi</string>
+    <string name="s_receive_warning">Võta vastu ainult siis, kui ostu ei ole juba tšekilt lisatud.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Název nákupního seznamu</string>
+    <string name="s_receive_warning">Přijměte pouze tehdy, pokud nákup ještě nebyl přidán z účtenky.</string>
+</resources>

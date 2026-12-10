@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Numele listei de cumpărături</string>
+    <string name="s_receive_warning">Recepționează doar dacă achiziția nu a fost deja adăugată din bon.</string>
+</resources>

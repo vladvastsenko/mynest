@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Nombre de la lista de compras</string>
+    <string name="s_receive_warning">Recibe solo si la compra no se ha añadido ya desde un recibo.</string>
+</resources>

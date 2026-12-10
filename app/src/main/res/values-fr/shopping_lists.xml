@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Nom de la liste de courses</string>
+    <string name="s_receive_warning">Réceptionnez uniquement si cet achat n’a pas déjà été ajouté depuis un reçu.</string>
+</resources>

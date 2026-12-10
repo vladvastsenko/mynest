@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Pirkinių sąrašo pavadinimas</string>
+    <string name="s_receive_warning">Priimkite tik jei pirkinys dar nepridėtas iš kvito.</string>
+</resources>

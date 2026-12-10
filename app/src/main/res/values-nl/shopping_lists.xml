@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Naam boodschappenlijst</string>
+    <string name="s_receive_warning">Ontvang alleen als deze aankoop niet al via een bon is toegevoegd.</string>
+</resources>

@@ -17,6 +17,8 @@ import java.util.UUID
 
 @Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,onStock:(String)->Unit){
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
+ var listFilter by rememberSaveable{mutableStateOf<String?>(null)}
+ var filterOpen by remember{mutableStateOf(false)}
  var editing by rememberSaveable{mutableStateOf<String?>(null)}
  var receiving by rememberSaveable{mutableStateOf<String?>(null)}
  var deleting by rememberSaveable{mutableStateOf<String?>(null)}
@@ -29,13 +31,15 @@ import java.util.UUID
   var title by rememberSaveable(editing){mutableStateOf(old?.title.orEmpty())}
   var quantity by rememberSaveable(editing){mutableStateOf(old?.quantity.orEmpty())}
   var unit by rememberSaveable(editing){mutableStateOf(old?.unit.orEmpty())}
+  var listName by rememberSaveable(editing){mutableStateOf(old?.listName?:listFilter.orEmpty())}
   val valid=title.isNotBlank()&&(quantity.isBlank()||runCatching{stockAmount(quantity).signum()>0}.getOrDefault(false))
   AlertDialog(onDismissRequest={if(!busy)editing=null},title={Text(stringResource(R.string.shopping))},text={Column{
    OutlinedTextField(title,{title=it},label={Text(stringResource(R.string.item_title))},enabled=old?.productId==null&&!busy)
    OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
    OutlinedTextField(unit,{unit=it},label={Text(stringResource(R.string.units))},enabled=old?.productId==null&&!busy)
+   OutlinedTextField(listName,{listName=it},label={Text(stringResource(R.string.s_list_name))},enabled=!busy)
   }},confirmButton={TextButton(enabled=valid&&!busy,onClick={work{
-    db.shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false));editing=null
+    db.shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false,listName.trim()));editing=null
   }}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
  }
  val purchase=items.firstOrNull{it.id==receiving}
@@ -45,6 +49,7 @@ import java.util.UUID
   val valid=runCatching{require(stockAmount(quantity).signum()>0);parseIsoDate(expiry)}.isSuccess
   AlertDialog(onDismissRequest={if(!busy)receiving=null},title={Text(stringResource(R.string.s_receive))},text={Column{
    Text(purchase.title+" · "+purchase.unit)
+   Text(stringResource(R.string.s_receive_warning),style=MaterialTheme.typography.bodySmall)
    OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
    OutlinedTextField(expiry,{expiry=it},label={Text(stringResource(R.string.expiry_date)+" YYYY-MM-DD")},enabled=!busy)
    if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
@@ -55,8 +60,12 @@ import java.util.UUID
   if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
   if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
   item{Button(onClick={editing=""},enabled=!busy){Text("+ "+stringResource(R.string.shopping))}}
-  items(items,key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
-   Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
+  item{Box{OutlinedButton(onClick={filterOpen=true}){Text(listFilter?.ifBlank{stringResource(R.string.shopping)}?:stringResource(R.string.all_modules))};DropdownMenu(expanded=filterOpen,onDismissRequest={filterOpen=false}){
+    DropdownMenuItem(text={Text(stringResource(R.string.all_modules))},onClick={listFilter=null;filterOpen=false})
+    (listOf("")+items.map{it.listName}).distinct().sorted().forEach{name->DropdownMenuItem(text={Text(name.ifBlank{stringResource(R.string.shopping)})},onClick={listFilter=name;filterOpen=false})}
+  }}}
+  items(items.filter{listFilter==null||it.listName==listFilter},key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
+   Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(entry.listName);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
    Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
    if(entry.productId!=null&&!entry.done)OutlinedButton(onClick={receiving=entry.id},enabled=!busy){Text(stringResource(R.string.s_receive))}
    entry.productId?.let{id->TextButton(onClick={onStock(id)}){Text(stringResource(R.string.open_record))}}

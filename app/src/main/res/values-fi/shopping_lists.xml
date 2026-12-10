@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Ostoslistan nimi</string>
+    <string name="s_receive_warning">Lisää varastoon vain, jos ostosta ei ole jo tuotu kuitista.</string>
+</resources>

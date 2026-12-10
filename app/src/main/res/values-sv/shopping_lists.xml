@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Inköpslistans namn</string>
+    <string name="s_receive_warning">Ta emot endast om köpet inte redan har lagts till från ett kvitto.</string>
+</resources>

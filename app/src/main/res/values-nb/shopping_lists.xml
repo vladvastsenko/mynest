@@ -1,0 +1,4 @@
+<resources>
+    <string name="s_list_name">Navn på handleliste</string>
+    <string name="s_receive_warning">Motta bare hvis kjøpet ikke allerede er lagt til fra en kvittering.</string>
+</resources>
