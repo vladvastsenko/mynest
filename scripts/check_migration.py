@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v2 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v3 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -41,3 +41,21 @@ assert migrated.execute("SELECT count(*) FROM document_chunks").fetchone()==(0,)
 assert migrated.execute("SELECT count(*) FROM asset_documents").fetchone()==(0,)
 assert migrated.execute("PRAGMA foreign_key_check").fetchall()==[]
 print("Migration 1->3, preserved household and shared-document deletion semantics verified")
+
+# Verify the direct upgrade of an existing populated v2 installation, too.
+v2=database(2)
+v2.execute("INSERT INTO households VALUES ('default','Existing household')")
+v2.execute("INSERT INTO assets VALUES ('a','Existing asset','','','','','', '',NULL,'EUR','','')")
+v2.execute("INSERT INTO warranties VALUES ('w','a',12,'2027-01-01',30,'')")
+v2.execute("INSERT INTO documents VALUES ('d','Existing PDF','application/pdf','hash',1,'insurance','','2027-01-01','')")
+v2.execute("INSERT INTO asset_documents VALUES ('a','d')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_2_3")[1]):
+    v2.execute(sql)
+assert v2.execute("SELECT title FROM assets").fetchone()==("Existing asset",)
+assert v2.execute("SELECT title FROM documents").fetchone()==("Existing PDF",)
+assert v2.execute("SELECT count(*) FROM warranties").fetchone()==(1,)
+assert v2.execute("SELECT count(*) FROM asset_documents").fetchone()==(1,)
+v2.execute("INSERT INTO calendar_events VALUES ('e','Appointment','2026-12-10','09:00','assets','a','monthly','0,60','')")
+assert v2.execute("SELECT reminders FROM calendar_events").fetchone()==("0,60",)
+assert not v2.execute("PRAGMA foreign_key_check").fetchall()
+print("Direct migration 2->3 preserves assets, documents, warranty and links; calendar inserts verified")
