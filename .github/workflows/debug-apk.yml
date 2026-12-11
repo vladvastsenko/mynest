@@ -1,4 +1,4 @@
-name: MyNest ARM64 APK (permanent test signature)
+name: MyNest ARM64 APK (four signing secrets)
 on:
   workflow_dispatch:
   push:
@@ -32,6 +32,7 @@ jobs:
           MYNEST_KEYSTORE_BASE64: ${{ secrets.MYNEST_KEYSTORE_BASE64 }}
           MYNEST_KEYSTORE_PASSWORD: ${{ secrets.MYNEST_KEYSTORE_PASSWORD }}
           MYNEST_KEY_ALIAS: ${{ secrets.MYNEST_KEY_ALIAS }}
+          MYNEST_KEY_PASSWORD: ${{ secrets.MYNEST_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
@@ -39,6 +40,7 @@ jobs:
           : "${MYNEST_KEYSTORE_BASE64:?Missing MyNest keystore secret}"
           : "${MYNEST_KEYSTORE_PASSWORD:?Missing MyNest keystore password}"
           : "${MYNEST_KEY_ALIAS:?Missing MyNest key alias}"
+          : "${MYNEST_KEY_PASSWORD:?Missing MyNest key password}"
           signing_dir="$(mktemp -d "$RUNNER_TEMP/mynest-signing.XXXXXX")"
           trap 'rm -rf -- "$signing_dir"' EXIT
           printf "%s" "$MYNEST_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/mynest.p12"
@@ -50,7 +52,7 @@ jobs:
           mkdir -p dist
           output=dist/MyNest-0.7.1-arm64-debug.apk
           "$tools/zipalign" -c -P 16 4 "$apk"
-          "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEYSTORE_PASSWORD --out "$output" "$apk"
+          "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEY_PASSWORD --out "$output" "$apk"
           "$tools/apksigner" verify --verbose --print-certs "$output" | tee "$signing_dir/verification.txt"
           actual="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' "$signing_dir/verification.txt")"
           test "$actual" = "$expected"
