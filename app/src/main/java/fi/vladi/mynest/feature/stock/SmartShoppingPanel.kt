@@ -9,12 +9,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.data.*
 import java.time.LocalDate
 import java.time.YearMonth
 import java.math.BigInteger
 
 @Composable internal fun SmartShoppingPanel(db:NestDatabase,tab:Int,listName:String,busy:Boolean,onAdd:(List<ShoppingSuggestion>)->Unit){
+ val premium=LocalPremiumUi.current
  val products by remember(db){db.stock().products()}.collectAsStateWithLifecycle(emptyList())
  val batches by remember(db){db.stock().batches()}.collectAsStateWithLifecycle(emptyList())
  val moves by remember(db){db.stock().movements()}.collectAsStateWithLifecycle(emptyList())
@@ -67,6 +69,7 @@ import java.math.BigInteger
     val max=series.maxOfOrNull{it.total.abs()}?:BigInteger.ZERO
     Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
      Text(moneyText(series.last().total,code),style=MaterialTheme.typography.headlineSmall)
+     if(premium.allowed){
      series.forEach{row->
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(row.month);Text(moneyText(row.total,code))}
       LinearProgressIndicator(progress={if(max.signum()==0)0f else (row.total.abs().toDouble()/max.toDouble()).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
@@ -82,13 +85,16 @@ import java.math.BigInteger
      current.filter{it.receipt.currency==code&&it.receipt.totalMinor!=null}.groupBy{it.receipt.merchant}.entries.sortedByDescending{e->e.value.sumOf{it.receipt.totalMinor?:0L}}.forEach{(merchant,rows)->
       if(merchant.isNotBlank())Text(merchant+" · "+moneyText(rows.fold(BigInteger.ZERO){a,b->a+BigInteger.valueOf(b.receipt.totalMinor!!)},code))
      }
+     }else OutlinedButton(onClick=premium.open){Text(stringResource(R.string.v_statistics)+" · Premium")}
     }}
    }
+   if(premium.allowed){
    Text(stringResource(R.string.smart_price_history),style=MaterialTheme.typography.titleLarge)
    OutlinedTextField(search,{search=it},label={Text(stringResource(R.string.search))},singleLine=true,modifier=Modifier.fillMaxWidth())
    val prices=remember(receipts){purchasePrices(receipts)}
    if(search.isNotBlank())prices.filter{it.title.contains(search,true)&&runCatching{validateExpenseCurrency(it.currency)}.isSuccess}.take(100).forEach{p->
     ListItem(headlineContent={Text(p.title)},supportingContent={Text(p.merchant+" · "+p.date)},trailingContent={Text(moneyText(BigInteger.valueOf(p.minor),p.currency))})
+   }
    }
    Text(stringResource(R.string.smart_manual_history),style=MaterialTheme.typography.titleLarge)
    manual.filter{it.date.startsWith(month+"-")}.take(100).forEach{p->ListItem(headlineContent={Text(p.title)},supportingContent={Text(p.date+" · "+p.quantity+" "+p.unit)})}

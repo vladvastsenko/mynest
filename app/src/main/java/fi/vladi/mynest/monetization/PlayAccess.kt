@@ -16,7 +16,7 @@ import java.security.spec.X509EncodedKeySpec
 
 internal data class PricePhase(val price:String,val period:String,val cycles:Int)
 internal data class PlanOffer(val token:String,val phases:List<PricePhase>,val trial:Boolean)
-internal data class AccessState(val mode:AccessMode=AccessMode.FREE_OFFLINE,val checked:Boolean=false,val busy:Boolean=false,val error:Boolean=false,val pending:Boolean=false,val offers:List<PlanOffer> = emptyList())
+internal data class AccessState(val mode:AccessMode=AccessMode.FREE_OFFLINE,val checked:Boolean=false,val busy:Boolean=false,val error:Boolean=false,val pending:Boolean=false,val offers:List<PlanOffer> = emptyList(),val testPlan:TestPlan=TestPlan.REAL)
 internal fun hasInternet(context:Context):Boolean {
     val cm=context.getSystemService(ConnectivityManager::class.java)
     val caps=cm.getNetworkCapabilities(cm.activeNetwork)?:return false
@@ -24,7 +24,20 @@ internal fun hasInternet(context:Context):Boolean {
 }
 internal class PlayAccess(private val context:Context):PurchasesUpdatedListener {
     private val cache=LeaseStore(context)
-    private val mutable=MutableStateFlow(AccessState(mode=accessMode(hasInternet(context),cache.valid())))
+    // Process-only QA selection. No fake purchase, no change to lease, no backup.
+    private companion object { @Volatile var qa=TestPlan.REAL }
+    private fun test()=if(BuildConfig.DEBUG)qa else TestPlan.REAL
+    private fun initial():AccessState{
+        val t=test()
+        return AccessState(mode=effectiveAccess(hasInternet(context),cache.valid(),BuildConfig.DEBUG,t),checked=t!=TestPlan.REAL,testPlan=t)
+    }
+    private val mutable=MutableStateFlow(initial())
+    fun selectTest(plan:TestPlan){
+        if(!BuildConfig.DEBUG||closed)return
+        generation++;details=null;qa=plan
+        mutable.value=initial()
+        if(plan==TestPlan.REAL)refresh()
+    }
     val state=mutable.asStateFlow()
     private var details:ProductDetails?=null
     private var connecting=false
@@ -36,20 +49,21 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     fun tick(){
         if(closed)return
         val old=mutable.value
-        val mode=accessMode(hasInternet(context),cache.valid())
+        val mode=effectiveAccess(hasInternet(context),cache.valid(),BuildConfig.DEBUG,test())
+        if(test()!=TestPlan.REAL){mutable.value=AccessState(mode=mode,checked=true,testPlan=test());return}
         val recheck=(old.mode==AccessMode.PREMIUM && mode!=AccessMode.PREMIUM)||(old.mode==AccessMode.FREE_OFFLINE && mode==AccessMode.FREE_ONLINE)
         mutable.value=old.copy(mode=mode,checked=if(recheck)false else old.checked)
     }
     fun refresh(){
         tick()
-        if(closed||!hasInternet(context)||connecting||mutable.value.busy)return
+        if(closed||test()!=TestPlan.REAL||!hasInternet(context)||connecting||mutable.value.busy)return
         mutable.value=mutable.value.copy(busy=true,error=false)
         if(client.isReady){query();return}
         connecting=true
         client.startConnection(object:BillingClientStateListener{
             override fun onBillingSetupFinished(result:BillingResult){
                 connecting=false
-                if(closed)return
+                if(closed||test()!=TestPlan.REAL)return
                 if(result.responseCode==BillingClient.BillingResponseCode.OK)query()
                 else mutable.value=mutable.value.copy(busy=false,error=true)
             }
@@ -57,6 +71,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         })
     }
     private fun query(){
+        if(closed||test()!=TestPlan.REAL)return
         val request=++generation
         client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()){result,purchases->
             if(closed||request!=generation)return@queryPurchasesAsync
@@ -96,8 +111,9 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     }.getOrDefault(false)
     private fun loadOffers(){
         val product=QueryProductDetailsParams.Product.newBuilder().setProductId(BuildConfig.PREMIUM_PRODUCT_ID).setProductType(BillingClient.ProductType.SUBS).build()
+        val request=generation
         client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()){result,response->
-            if(closed)return@queryProductDetailsAsync
+            if(closed||request!=generation||test()!=TestPlan.REAL)return@queryProductDetailsAsync
             details=response.productDetailsList.firstOrNull()
             val offers=details?.subscriptionOfferDetails.orEmpty().filter{it.basePlanId=="monthly"}.map{offer->
                 PlanOffer(offer.offerToken,offer.pricingPhases.pricingPhaseList.map{PricePhase(it.formattedPrice,it.billingPeriod,it.billingCycleCount)},offer.pricingPhases.pricingPhaseList.any{it.priceAmountMicros==0L})
@@ -106,6 +122,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         }
     }
     fun buy(activity:Activity,token:String){
+        if(test()!=TestPlan.REAL)return
         val p=details?:return
         if(!hasInternet(context)||mutable.value.mode==AccessMode.PREMIUM||!client.isReady||BuildConfig.PLAY_LICENSE_KEY.isBlank()){mutable.value=mutable.value.copy(error=true);return}
         if(mutable.value.offers.none{it.token==token})return
@@ -114,7 +131,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         if(result.responseCode!=BillingClient.BillingResponseCode.OK)mutable.value=mutable.value.copy(error=true)
     }
     override fun onPurchasesUpdated(result:BillingResult,purchases:MutableList<Purchase>?){
-        if(closed)return
+        if(closed||test()!=TestPlan.REAL)return
         if(result.responseCode==BillingClient.BillingResponseCode.OK||result.responseCode==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED){
             mutable.value=mutable.value.copy(busy=true);query()
         }else if(result.responseCode!=BillingClient.BillingResponseCode.USER_CANCELED)mutable.value=mutable.value.copy(error=true,busy=false)

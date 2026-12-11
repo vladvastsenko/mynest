@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Kehittäjän testitila</string>
+    <string name="qa_hint">Vain testi-APK. Vahvista laitteen tunnistus. Simulaatio ei luo ostosta.</string>
+    <string name="premium_extra">Älykkäät ostokset, laajat tilastot, hintahistoria, raporttien vienti, salatut varmuuskopiot ja lisäteemat.</string>
+    <string name="premium_themes">Premium-teemat</string>
+    <string name="theme_ocean">Meri</string>
+    <string name="theme_sand">Hiekka</string>
+    <string name="theme_lavender">Laventeli</string>
+</resources>

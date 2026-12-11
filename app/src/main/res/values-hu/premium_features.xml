@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Fejlesztői tesztmód</string>
+    <string name="qa_hint">Csak teszt APK. Erősítse meg az eszközhitelesítést. A szimuláció nem hoz létre vásárlást.</string>
+    <string name="premium_extra">Okos vásárlás, bővített statisztika, ártörténet, jelentésexport, titkosított mentés és további témák.</string>
+    <string name="premium_themes">Premium témák</string>
+    <string name="theme_ocean">Óceán</string>
+    <string name="theme_sand">Homok</string>
+    <string name="theme_lavender">Levendula</string>
+</resources>

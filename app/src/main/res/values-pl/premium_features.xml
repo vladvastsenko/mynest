@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Tryb testowy</string>
+    <string name="qa_hint">Tylko testowy APK. Potwierdź uwierzytelnienie urządzenia. Symulacja nie tworzy zakupu.</string>
+    <string name="premium_extra">Inteligentne zakupy, rozszerzone statystyki, historia cen, eksport raportów, szyfrowane kopie i dodatkowe motywy.</string>
+    <string name="premium_themes">Motywy Premium</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sand">Piasek</string>
+    <string name="theme_lavender">Lawenda</string>
+</resources>

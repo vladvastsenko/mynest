@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Mode test développeur</string>
+    <string name="qa_hint">APK de test uniquement. Confirmez le déverrouillage. La simulation ne crée aucun achat.</string>
+    <string name="premium_extra">Achats intelligents, statistiques avancées, historique des prix, export de rapports, sauvegardes chiffrées et thèmes supplémentaires.</string>
+    <string name="premium_themes">Thèmes Premium</string>
+    <string name="theme_ocean">Océan</string>
+    <string name="theme_sand">Sable</string>
+    <string name="theme_lavender">Lavande</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Тестовый режим разработчика</string>
+    <string name="qa_hint">Только тестовый APK. Подтвердите разблокировку устройства. Имитация подписки не создаёт покупку.</string>
+    <string name="premium_extra">Умные покупки, расширенная статистика, история цен, экспорт отчётов, создание зашифрованных копий и дополнительные темы.</string>
+    <string name="premium_themes">Темы Premium</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_sand">Песок</string>
+    <string name="theme_lavender">Лаванда</string>
+</resources>

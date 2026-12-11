@@ -149,9 +149,16 @@ class MainActivity : AppCompatActivity() {
             }
             LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
             LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
-            val dark = when(s?.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            val chosenTheme=effectiveTheme(s?.theme?:"system",access.mode==AccessMode.PREMIUM)
+            val dark = when(chosenTheme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
-            MaterialTheme(colorScheme = if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))) {
+            val colors=when(chosenTheme){
+                "ocean"->lightColorScheme(primary=Color(0xFF285F85),background=Color(0xFFEDF5FA),surface=Color.White,onBackground=Color(0xFF163B52))
+                "sand"->lightColorScheme(primary=Color(0xFF895A2B),background=Color(0xFFFFF3DF),surface=Color.White,onBackground=Color(0xFF59402A))
+                "lavender"->lightColorScheme(primary=Color(0xFF725091),background=Color(0xFFF5EFFA),surface=Color.White,onBackground=Color(0xFF403052))
+                else->if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))
+            }
+            MaterialTheme(colorScheme=colors) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     if(s == null) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator()}
                     else if(!s.onboarded&&!locked) LanguagePicker(suggestedLanguage(Locale.getDefault().language),firstRun=true,busy=savingLanguage) { tag ->
@@ -168,8 +175,8 @@ class MainActivity : AppCompatActivity() {
                     else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
                     else {
-                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}
-                        if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE){showPlan=false}
+                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}}
+                        if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester){showPlan=false}
                     }
                 }
             }
@@ -407,6 +414,11 @@ private sealed interface DatabaseUi {
                 item { Text(stringResource(R.string.theme)) }
                 items(listOf("system" to R.string.system, "light" to R.string.light, "dark" to R.string.dark)) { (value,label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(settings.theme == value, { scope.launch { prefs.setTheme(value) } }); Text(stringResource(label)) }
+                }
+                item { Text(stringResource(R.string.premium_themes));
+                    listOf("ocean" to R.string.theme_ocean,"sand" to R.string.theme_sand,"lavender" to R.string.theme_lavender).forEach{(value,label)->
+                        Row(verticalAlignment=Alignment.CenterVertically){RadioButton(settings.theme==value&&access.mode==AccessMode.PREMIUM,{if(access.mode==AccessMode.PREMIUM)scope.launch{prefs.setTheme(value)}else onPlan()});Text(stringResource(label)+if(access.mode==AccessMode.PREMIUM)"" else " · Premium")}
+                    }
                 }
                 item { OutlinedButton(onClick = {
                     if (Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Λειτουργία δοκιμής</string>
+    <string name="qa_hint">Μόνο δοκιμαστικό APK. Επιβεβαιώστε την ταυτοποίηση συσκευής. Η προσομοίωση δεν δημιουργεί αγορά.</string>
+    <string name="premium_extra">Έξυπνες αγορές, προηγμένα στατιστικά, ιστορικό τιμών, εξαγωγή αναφορών, κρυπτογραφημένα αντίγραφα και επιπλέον θέματα.</string>
+    <string name="premium_themes">Θέματα Premium</string>
+    <string name="theme_ocean">Ωκεανός</string>
+    <string name="theme_sand">Άμμος</string>
+    <string name="theme_lavender">Λεβάντα</string>
+</resources>

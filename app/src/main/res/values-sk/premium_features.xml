@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Testovací režim</string>
+    <string name="qa_hint">Iba testovacie APK. Potvrďte overenie zariadenia. Simulácia nevytvorí nákup.</string>
+    <string name="premium_extra">Inteligentné nákupy, rozšírená štatistika, história cien, export výkazov, šifrované zálohy a ďalšie motívy.</string>
+    <string name="premium_themes">Motívy Premium</string>
+    <string name="theme_ocean">Oceán</string>
+    <string name="theme_sand">Piesok</string>
+    <string name="theme_lavender">Levanduľa</string>
+</resources>

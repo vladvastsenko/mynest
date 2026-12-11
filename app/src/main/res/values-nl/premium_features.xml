@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Ontwikkelaarstestmodus</string>
+    <string name="qa_hint">Alleen test-APK. Bevestig apparaatauthenticatie. Simulatie maakt geen aankoop.</string>
+    <string name="premium_extra">Slim winkelen, uitgebreide statistiek, prijshistorie, rapportexport, versleutelde back-ups en extra thema’s.</string>
+    <string name="premium_themes">Premiumthema’s</string>
+    <string name="theme_ocean">Oceaan</string>
+    <string name="theme_sand">Zand</string>
+    <string name="theme_lavender">Lavendel</string>
+</resources>

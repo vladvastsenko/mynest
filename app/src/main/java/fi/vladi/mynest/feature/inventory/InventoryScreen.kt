@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ import java.util.Locale
 
 @Composable
 fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier: Modifier = Modifier, initialRecord:String="") {
+    val premium=LocalPremiumUi.current
     val context = LocalContext.current.applicationContext
     val dao = db.inventory()
     val store = remember(db, context) { DocumentStore(context, db) }
@@ -71,7 +73,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }
     val reportContext = LocalContext.current
     val exportReport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        if (uri != null) perform { exportInventory(reportContext, dao, assets, uri,store) }
+        if (uri != null && premium.allowed) perform { exportInventory(reportContext, dao, assets, uri,store) }
     }
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null && document != null) perform { store.export(document, uri) }
@@ -129,7 +131,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onDeleteWarranty = { id -> perform { dao.deleteWarranty(id) } })
             route == "assets" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Button(onClick = { selectedAsset = null; sourceDoc=null; draftModel="";draftSerial="";editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
-                item { OutlinedButton(onClick = { exportReport.launch("MyNest-inventory.pdf") }, enabled = assets.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_inventory)) } }
+                item { OutlinedButton(onClick = { premium.run{exportReport.launch("MyNest-inventory.pdf")} }, enabled = assets.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_inventory)+premium.suffix) } }
                 item { Field(search, { search = it }, R.string.search) }
                 if (assets.isEmpty()) item { Text(stringResource(R.string.empty_assets)) }
                 items(assets.filter { a -> listOf(a.title,a.category,a.manufacturer,a.model,a.serial,a.location).any { it.contains(search, true) } }, key = { it.id }) { a ->

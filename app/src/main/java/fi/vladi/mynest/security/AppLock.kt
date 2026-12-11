@@ -90,6 +90,7 @@ internal class AppLock(private val activity:AppCompatActivity){
   if(!enabled){done(true);return}
   authenticate{ok->done(ok&&runCatching{if(prefs.contains("verifier"))persist(true);true}.getOrDefault(false))}
  }
+ fun authenticateTester(done:(Boolean)->Unit){authenticate(done)}
  fun configure(value:Boolean,done:(Boolean)->Unit){
   if(value==enabled){done(true);return}
   authenticate{ok->done(ok&&runCatching{persist(value);true}.getOrDefault(false))}

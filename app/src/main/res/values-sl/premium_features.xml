@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Preizkusni način</string>
+    <string name="qa_hint">Samo testni APK. Potrdite preverjanje naprave. Simulacija ne ustvari nakupa.</string>
+    <string name="premium_extra">Pametni nakupi, napredna statistika, zgodovina cen, izvoz poročil, šifrirane kopije in dodatne teme.</string>
+    <string name="premium_themes">Teme Premium</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sand">Pesek</string>
+    <string name="theme_lavender">Sivka</string>
+</resources>

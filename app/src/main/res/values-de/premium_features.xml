@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Entwicklertestmodus</string>
+    <string name="qa_hint">Nur Test-APK. Geräteauthentifizierung bestätigen. Simulation erzeugt keinen Kauf.</string>
+    <string name="premium_extra">Intelligente Einkäufe, erweiterte Statistik, Preisverlauf, Berichtexport, verschlüsselte Sicherungen und weitere Designs.</string>
+    <string name="premium_themes">Premium-Designs</string>
+    <string name="theme_ocean">Ozean</string>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_lavender">Lavendel</string>
+</resources>

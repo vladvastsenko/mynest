@@ -21,6 +21,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
@@ -38,6 +39,7 @@ internal val typeLabels=mapOf("car" to R.string.v_car,"motorcycle" to R.string.v
 internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.string.v_service,"repair" to R.string.v_repair,"oil" to R.string.v_oil,"filter" to R.string.v_filter,"belt" to R.string.v_belt,"tyres" to R.string.v_tyres,"insurance" to R.string.insurance_category,"inspection" to R.string.v_inspection,"fuel" to R.string.v_fuel,"charge" to R.string.v_charge,"other" to R.string.other_category)
 
 @Composable fun TransportScreen(db:NestDatabase,currency:String,modifier:Modifier=Modifier,initialRecord:String="",onOpenDocument:(String)->Unit){
+    val premium=LocalPremiumUi.current
     val context=LocalContext.current
     val dao=remember(db){db.transport()}
     val store=remember(db){DocumentStore(context.applicationContext,db)}
@@ -74,7 +76,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
         val v=vehicle
-        if(uri!=null&&v!=null)work{exportVehicle(context,v,logs.filter{it.vehicleId==v.id},plans.filter{it.vehicleId==v.id},docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||logs.any{it.vehicleId==v.id&&it.documentId==d.id}},uri,receipts)}
+        if(uri!=null&&v!=null&&premium.allowed)work{exportVehicle(context,v,logs.filter{it.vehicleId==v.id},plans.filter{it.vehicleId==v.id},docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||logs.any{it.vehicleId==v.id&&it.documentId==d.id}},uri,receipts)}
     }
     BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
     if(deleteId.isNotBlank())AlertDialog(onDismissRequest={deleteId=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},
@@ -150,7 +152,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
                 OutlinedButton(onClick={mode="link"},enabled=!busy){Text(stringResource(R.string.link_document))}
             }
             items(linked,key={it.id}){d->Row{TextButton(onClick={onOpenDocument(d.id)},modifier=Modifier.weight(1f)){Text(d.title)};if(links.any{it.vehicleId==v.id&&it.documentId==d.id})TextButton(onClick={deleteType="link";deleteId=d.id},enabled=!busy){Text(stringResource(R.string.unlink_document))}}}
-            item{OutlinedButton(onClick={export.launch("MyNest-transport.pdf")},enabled=!busy){Text(stringResource(R.string.export_document)+" PDF")};TextButton(onClick={selected=""}){Text(stringResource(R.string.back))}}
+            item{OutlinedButton(onClick={premium.run{export.launch("MyNest-transport.pdf")}},enabled=!busy){Text(stringResource(R.string.export_document)+" PDF"+premium.suffix)};TextButton(onClick={selected=""}){Text(stringResource(R.string.back))}}
         }
     }else LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(busy||loaded==null)item{LinearProgressIndicator(Modifier.fillMaxWidth())}

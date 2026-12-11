@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Developer test mode</string>
+    <string name="qa_hint">Debug APK only. Confirm device authentication. Simulated access never creates a purchase.</string>
+    <string name="premium_extra">Smart shopping, advanced statistics, price history, report exports, encrypted backup creation and additional themes.</string>
+    <string name="premium_themes">Premium themes</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_lavender">Lavender</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Modo de prueba</string>
+    <string name="qa_hint">Solo APK de prueba. Confirma la autenticación del dispositivo. La simulación no crea compras.</string>
+    <string name="premium_extra">Compras inteligentes, estadísticas avanzadas, historial de precios, exportación de informes, copias cifradas y temas adicionales.</string>
+    <string name="premium_themes">Temas Premium</string>
+    <string name="theme_ocean">Océano</string>
+    <string name="theme_sand">Arena</string>
+    <string name="theme_lavender">Lavanda</string>
+</resources>

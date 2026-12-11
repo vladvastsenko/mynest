@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Testa režīms</string>
+    <string name="qa_hint">Tikai testa APK. Apstipriniet ierīces autentifikāciju. Simulācija neveido pirkumu.</string>
+    <string name="premium_extra">Viedie pirkumi, paplašināta statistika, cenu vēsture, pārskatu eksports, šifrētas kopijas un papildu tēmas.</string>
+    <string name="premium_themes">Premium tēmas</string>
+    <string name="theme_ocean">Okeāns</string>
+    <string name="theme_sand">Smiltis</string>
+    <string name="theme_lavender">Lavanda</string>
+</resources>

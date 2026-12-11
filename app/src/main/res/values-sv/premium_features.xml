@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Utvecklartestläge</string>
+    <string name="qa_hint">Endast test-APK. Bekräfta enhetsautentisering. Simulering skapar inget köp.</string>
+    <string name="premium_extra">Smarta inköp, utökad statistik, prishistorik, rapportexport, krypterade säkerhetskopior och fler teman.</string>
+    <string name="premium_themes">Premiumteman</string>
+    <string name="theme_ocean">Hav</string>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_lavender">Lavendel</string>
+</resources>

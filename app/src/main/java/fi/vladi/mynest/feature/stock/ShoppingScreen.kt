@@ -10,12 +10,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
 import java.util.UUID
 
 @Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onStock:(String)->Unit){
+ val premium=LocalPremiumUi.current
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
  val preferences by remember(db){db.home().preferences()}.collectAsStateWithLifecycle(emptyList())
  var tab by rememberSaveable{mutableIntStateOf(0)}
@@ -68,11 +70,12 @@ import java.util.UUID
     FilterChip(selected=tab==1,onClick={tab=1},label={Text(stringResource(R.string.smart_statistics))},modifier=Modifier.weight(1f))
    }
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-    FilterChip(selected=tab==2,onClick={tab=2},label={Text(stringResource(R.string.smart_suggestions))},modifier=Modifier.weight(1f))
+    FilterChip(selected=tab==2,onClick={premium.run{tab=2}},label={Text(stringResource(R.string.smart_suggestions)+premium.suffix)},modifier=Modifier.weight(1f))
     FilterChip(selected=tab==3,onClick={tab=3},label={Text(stringResource(R.string.h_favorites))},modifier=Modifier.weight(1f))
    }
   }}
-  if(tab!=0){
+  if(tab==2&&!premium.allowed){item{OutlinedButton(onClick=premium.open){Text("Premium")}}}
+  else if(tab!=0){
    item{SmartShoppingPanel(db,tab,listFilter.orEmpty(),busy,onAdd={selected->work{db.addSmartPurchases(selected,listFilter.orEmpty());tab=0;recordFilter=""}})}
   }else{
   item{Button(onClick={editing=""},enabled=!busy){Text("+ "+stringResource(R.string.shopping))}}

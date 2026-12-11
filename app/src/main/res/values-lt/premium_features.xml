@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Testavimo režimas</string>
+    <string name="qa_hint">Tik bandomasis APK. Patvirtinkite įrenginio autentifikavimą. Simuliacija nesukuria pirkimo.</string>
+    <string name="premium_extra">Išmanūs pirkiniai, išplėstinė statistika, kainų istorija, ataskaitų eksportas, šifruotos kopijos ir papildomos temos.</string>
+    <string name="premium_themes">Premium temos</string>
+    <string name="theme_ocean">Vandenynas</string>
+    <string name="theme_sand">Smėlis</string>
+    <string name="theme_lavender">Levanda</string>
+</resources>

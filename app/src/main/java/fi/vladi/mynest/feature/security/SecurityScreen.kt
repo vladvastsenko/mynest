@@ -22,6 +22,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.security.*
 import fi.vladi.mynest.reminders.WarrantyNotifications
@@ -78,6 +79,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  }
 }
 @Composable internal fun SecurityScreen(activity:AppCompatActivity,db:NestDatabase,prefs:SettingsRepository,lock:AppLock,modifier:Modifier=Modifier,onChanged:()->Unit,onLock:()->Unit,onRestored:()->Unit){
+ val premium=LocalPremiumUi.current
  val context=activity.applicationContext
  val store=remember(db){BackupStore(context,db)}
  val scope=rememberCoroutineScope()
@@ -92,7 +94,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  fun runBackup(uri:Uri?,operation:String){
   val restore=operation=="restore"
   val password=pendingPassword;pendingPassword=null
-  if(uri==null||password==null){password?.fill('\u0000');return}
+  if(uri==null||password==null||operation=="backup"&&!premium.allowed){password?.fill('\u0000');return}
   busy=true;result=0
   scope.launch{
    try{
@@ -111,7 +113,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  val load=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->runBackup(uri,"restore")}
  val verify=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->runBackup(uri,"verify")}
  if(delete)DeleteDataDialog(activity){delete=false}
- if(mode in setOf("backup","restore","verify"))BackupPasswordDialog(mode,{mode=""}){password->
+ if(mode in setOf("backup","restore","verify")&&(mode!="backup"||premium.allowed))BackupPasswordDialog(mode,{mode=""}){password->
   val operation=mode;mode="";result=0;pendingPassword?.fill('\u0000');pendingPassword=password
   try{when(operation){"restore"->load.launch(arrayOf("*/*"));"verify"->verify.launch(arrayOf("*/*"));else->save.launch("MyNest-"+LocalDate.now()+".mynest")}}
   catch(_:Exception){pendingPassword?.fill('\u0000');pendingPassword=null;result=R.string.operation_failed}
@@ -135,7 +137,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   HorizontalDivider()
   Text(stringResource(R.string.sec_backup),style=MaterialTheme.typography.titleLarge)
   Text(stringResource(R.string.sec_backup_hint))
-  Button(onClick={mode="backup"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_create_backup))}
+  Button(onClick={premium.run{mode="backup"}},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_create_backup)+premium.suffix)}
   OutlinedButton(onClick={mode="restore"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_restore))}
   OutlinedButton(onClick={mode="verify"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_verify))}
   if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())

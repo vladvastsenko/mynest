@@ -19,7 +19,7 @@ internal fun decodeSettings(bytes:ByteArray):BackupSettings{
   val theme=input.readUTF();val onboarded=input.readBoolean();val country=input.readUTF();val currency=input.readUTF();val units=input.readUTF()
   val order=input.readUTF().split(",").filter{it.isNotBlank()};val hidden=input.readUTF().split(",").filter{it.isNotBlank()}.toSet()
   val language=input.readUTF()
-  require(input.read()==-1&&theme in setOf("system","light","dark")&&units in setOf("metric","imperial"))
+  require(input.read()==-1&&theme in (setOf("system","light","dark")+premiumThemes)&&units in setOf("metric","imperial"))
   require(country.isBlank()||country.matches(Regex("[A-Z]{2}")))
   require(currency.isBlank()||Currency.getInstance(currency).defaultFractionDigits in 0..4)
   require(language.isBlank()||languages.any{it.tag==language})

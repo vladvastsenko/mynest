@@ -23,3 +23,13 @@ fun allowAdRequests(mode:AccessMode,checked:Boolean,error:Boolean,pending:Boolea
     mode==AccessMode.FREE_ONLINE&&checked&&!error&&!pending&&onboarded
 fun shouldShowInterstitial(returns:Int,elapsedSinceLast:Long,available:Boolean):Boolean =
     returns>=20&&elapsedSinceLast>=300_000&&available
+
+// QA choice is ignored in every non-debug build; never a paid lease.
+enum class TestPlan { REAL, FREE, PREMIUM }
+fun effectiveAccess(online:Boolean,paid:Boolean,debug:Boolean,test:TestPlan):AccessMode = when {
+ debug&&test==TestPlan.PREMIUM->AccessMode.PREMIUM
+ debug&&test==TestPlan.FREE->accessMode(online,false)
+ else->accessMode(online,paid)
+}
+val premiumThemes=setOf("ocean","sand","lavender")
+fun effectiveTheme(theme:String,premium:Boolean)=if(theme in premiumThemes&&!premium)"system" else theme

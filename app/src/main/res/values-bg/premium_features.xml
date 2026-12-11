@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Тестов режим</string>
+    <string name="qa_hint">Само тестов APK. Потвърдете удостоверяването на устройството. Симулацията не създава покупка.</string>
+    <string name="premium_extra">Умни покупки, разширена статистика, история на цените, експорт на отчети, криптирани копия и допълнителни теми.</string>
+    <string name="premium_themes">Premium теми</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_sand">Пясък</string>
+    <string name="theme_lavender">Лавандула</string>
+</resources>

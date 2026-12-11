@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
@@ -43,6 +44,7 @@ internal fun categoryName(context:android.content.Context,key:String):String=cat
 }
 private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List<ExpenseBudget>,val all:List<ExpenseEntry>,val filter:ExpenseFilter)
 @Composable internal fun ExpenseOverview(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String="",onOpen:(String,String)->Unit){
+ val premium=LocalPremiumUi.current
  val all by remember(db){db.expenseEntriesFlow(true)}.collectAsStateWithLifecycle(emptyList())
  val entries=all.filterNot{it.hidden}
  val manual by remember(db){db.finance().expenses()}.collectAsStateWithLifecycle(emptyList())
@@ -86,7 +88,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  var report by remember{mutableStateOf<FinanceReport?>(null)}
  val exporter=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri:Uri?->
   val snapshot=report;report=null
-  if(uri!=null&&snapshot!=null)work{exportExpenses(context,uri,snapshot.entries,snapshot.budgets,snapshot.all,snapshot.filter)}
+  if(uri!=null&&snapshot!=null&&premium.allowed)work{exportExpenses(context,uri,snapshot.entries,snapshot.budgets,snapshot.all,snapshot.filter)}
  }
  if(editManual!=null){
   val old=manual.firstOrNull{it.id==editManual}
@@ -111,7 +113,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    FinanceChoice(category,listOf("" to stringResource(R.string.f_all))+categories.map{it to categoryName(it)},R.string.item_category,{category=it})
    if(recordFilter.isNotBlank())TextButton(onClick={recordFilter=""}){Text(stringResource(R.string.f_all))}
    Row{Checkbox(showHidden,{showHidden=it});Text(stringResource(R.string.f_show_excluded))}
-   OutlinedButton(onClick={report=FinanceReport(totals.toList(),budgetRows.toList(),entries.toList(),filter);exporter.launch("MyNest-expenses-"+LocalDate.now()+".pdf")},enabled=!busy){Text(stringResource(R.string.export_document)+" PDF")}
+   OutlinedButton(onClick={premium.run{report=FinanceReport(totals.toList(),budgetRows.toList(),entries.toList(),filter);exporter.launch("MyNest-expenses-"+LocalDate.now()+".pdf")}},enabled=!busy){Text(stringResource(R.string.export_document)+" PDF"+premium.suffix)}
   }
   item{Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Text(stringResource(R.string.receipt_total),style=MaterialTheme.typography.titleMedium)
@@ -128,10 +130,12 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    }}
   }
   item{Text(stringResource(R.string.v_statistics)+" · "+graphCurrency,style=MaterialTheme.typography.titleLarge)
+   if(premium.allowed){
    val chartEntries=filterExpenses(entries,filter.copy(month="",currency=graphCurrency)).filter{recordFilter.isBlank()||it.key==recordFilter||recordFilter in it.sourceKeys}
    FinanceBars(monthlySeries(chartEntries,graphCurrency,runCatching{YearMonth.parse(month)}.getOrDefault(YearMonth.now())),graphCurrency)
    Text(stringResource(R.string.item_category),style=MaterialTheme.typography.titleMedium)
    FinanceBars(categorySeries(totals,graphCurrency).map{categoryName(it.first) to it.second},graphCurrency)
+   }else OutlinedButton(onClick=premium.open){Text(stringResource(R.string.v_statistics)+" · Premium")}
   }
   item{Text(stringResource(R.string.v_history),style=MaterialTheme.typography.titleLarge)}
   items(visible,key={it.key}){e->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){

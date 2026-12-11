@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Utviklertestmodus</string>
+    <string name="qa_hint">Bare test-APK. Bekreft enhetsautentisering. Simulering oppretter ikke kjøp.</string>
+    <string name="premium_extra">Smarte kjøp, utvidet statistikk, prishistorikk, rapporteksport, krypterte sikkerhetskopier og flere temaer.</string>
+    <string name="premium_themes">Premiumtemaer</string>
+    <string name="theme_ocean">Hav</string>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_lavender">Lavendel</string>
+</resources>

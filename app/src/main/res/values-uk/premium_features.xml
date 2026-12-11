@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Тестовий режим</string>
+    <string name="qa_hint">Лише тестовий APK. Підтвердьте розблокування пристрою. Імітація не створює покупку.</string>
+    <string name="premium_extra">Розумні покупки, розширена статистика, історія цін, експорт звітів, зашифровані копії та додаткові теми.</string>
+    <string name="premium_themes">Теми Premium</string>
+    <string name="theme_ocean">Океан</string>
+    <string name="theme_sand">Пісок</string>
+    <string name="theme_lavender">Лаванда</string>
+</resources>

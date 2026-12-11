@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Arendaja testrežiim</string>
+    <string name="qa_hint">Ainult test-APK. Kinnita seadme autentimine. Simulatsioon ei loo ostu.</string>
+    <string name="premium_extra">Nutikad ostud, täiendav statistika, hinnaajalugu, aruannete eksport, krüpteeritud varukoopiad ja lisateemad.</string>
+    <string name="premium_themes">Premium-teemad</string>
+    <string name="theme_ocean">Ookean</string>
+    <string name="theme_sand">Liiv</string>
+    <string name="theme_lavender">Lavendel</string>
+</resources>

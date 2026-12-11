@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fi.vladi.mynest.R
+import fi.vladi.mynest.BuildConfig
+import fi.vladi.mynest.core.TestPlan
 import fi.vladi.mynest.core.AccessMode
 import fi.vladi.mynest.feature.security.DeleteDataDialog
 
@@ -32,7 +34,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
     if(period.days!=0)measures.add(Measure(period.days,MeasureUnit.DAY))
     MeasureFormat.getInstance(locale,MeasureFormat.FormatWidth.WIDE).formatMeasures(*measures.toTypedArray())
 }.getOrDefault(raw)
-@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,onClose:()->Unit){
+@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,authenticate:((Boolean)->Unit)->Unit,onClose:()->Unit){
     val locale=LocalConfiguration.current.locales[0]
     var showPrivacy by remember{mutableStateOf(false)}
     var reset by remember{mutableStateOf(false)}
@@ -62,7 +64,20 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                         }
                     }
                 }
+                Text(stringResource(R.string.premium_extra),style=MaterialTheme.typography.bodyMedium)
+                if(BuildConfig.DEBUG){
+                    var authenticating by remember{mutableStateOf(false)}
+                    var denied by remember{mutableStateOf(false)}
+                    Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.qa_hint),style=MaterialTheme.typography.bodySmall)
+                    TestPlan.entries.forEach{plan->
+                        val label=when(plan){TestPlan.REAL->"Google Play";TestPlan.FREE->"Free";TestPlan.PREMIUM->"Premium"}
+                        FilterChip(selected=state.testPlan==plan,onClick={authenticating=true;denied=false;authenticate{ok->authenticating=false;denied=!ok;if(ok)access.selectTest(plan)}},label={Text(label)},enabled=!authenticating)
+                    }
+                    if(denied)Text(stringResource(R.string.sec_auth_failed),color=MaterialTheme.colorScheme.error)
+                }
                 Text(stringResource(R.string.offline_limit),style=MaterialTheme.typography.bodySmall)
+                if(state.testPlan==TestPlan.REAL){
                 if(state.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(state.error)Text(stringResource(R.string.billing_unavailable),color=MaterialTheme.colorScheme.error)
                 if(state.pending)Text(stringResource(R.string.payment_pending))
@@ -76,6 +91,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                 Text(stringResource(R.string.subscription_terms),style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={access.refresh()},enabled=!state.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.restore_purchase))}
                 OutlinedButton(onClick={runCatching{activity.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/account/subscriptions?sku=mynest_premium&package=fi.vladi.mynest")))}}){Text(stringResource(R.string.manage_subscription))}
+                }
                 TextButton(onClick={showPrivacy=!showPrivacy}){Text(stringResource(R.string.privacy_title))}
                 if(showPrivacy){Text(stringResource(R.string.privacy_household));Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.privacy_permissions));Text(stringResource(R.string.privacy_delete))}
                 if(ads.privacyRequired&&state.mode==AccessMode.FREE_ONLINE)TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}

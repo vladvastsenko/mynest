@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Testovací režim</string>
+    <string name="qa_hint">Pouze testovací APK. Potvrďte ověření zařízení. Simulace nevytvoří nákup.</string>
+    <string name="premium_extra">Chytré nákupy, rozšířená statistika, historie cen, export výkazů, šifrované zálohy a další motivy.</string>
+    <string name="premium_themes">Motivy Premium</string>
+    <string name="theme_ocean">Oceán</string>
+    <string name="theme_sand">Písek</string>
+    <string name="theme_lavender">Levandule</string>
+</resources>

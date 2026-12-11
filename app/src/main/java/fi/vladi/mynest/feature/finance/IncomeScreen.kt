@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import kotlinx.coroutines.*
@@ -31,6 +32,7 @@ import java.util.UUID
     }
 }
 @Composable internal fun IncomeScreen(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String=""){
+    val premium=LocalPremiumUi.current
     val entries by remember(db){db.incomes().observe()}.collectAsStateWithLifecycle(emptyList())
     val expenses by remember(db){db.expenseEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
     val scope=rememberCoroutineScope()
@@ -72,6 +74,7 @@ import java.util.UUID
                 Text(stringResource(R.string.expenses)+": "+moneyText(spending,code))
                 Text(stringResource(R.string.income_balance)+": "+moneyText(balance,code),style=MaterialTheme.typography.titleLarge,color=if(balance.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 if(category.isNotBlank()||query.isNotBlank()||record.isNotBlank())Text(stringResource(R.string.income_filtered)+": "+moneyText(incomeTotal(visible,code),code))
+                if(premium.allowed){
                 val end=runCatching{YearMonth.parse(month)}.getOrDefault(YearMonth.now())
                 val series=(5L downTo 0L).map{offset->val m=end.minusMonths(offset).toString();m to incomeTotal(entries,code,m)}
                 val max=series.maxOfOrNull{it.second}?:BigInteger.ZERO
@@ -79,6 +82,7 @@ import java.util.UUID
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(m);Text(moneyText(total,code))}
                     LinearProgressIndicator(progress={if(max.signum()==0)0f else (total.toDouble()/max.toDouble()).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
                 }
+                }else OutlinedButton(onClick=premium.open){Text(stringResource(R.string.v_statistics)+" · Premium")}
             }}
         }
         items(visible,key={it.id}){value->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp)){

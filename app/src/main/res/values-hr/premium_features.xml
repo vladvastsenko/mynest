@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Testni način</string>
+    <string name="qa_hint">Samo testni APK. Potvrdite autentifikaciju uređaja. Simulacija ne stvara kupnju.</string>
+    <string name="premium_extra">Pametne kupnje, napredna statistika, povijest cijena, izvoz izvještaja, šifrirane kopije i dodatne teme.</string>
+    <string name="premium_themes">Premium teme</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sand">Pijesak</string>
+    <string name="theme_lavender">Lavanda</string>
+</resources>

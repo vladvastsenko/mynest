@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Modalità test</string>
+    <string name="qa_hint">Solo APK di test. Conferma autenticazione del dispositivo. La simulazione non crea acquisti.</string>
+    <string name="premium_extra">Acquisti intelligenti, statistiche avanzate, storico prezzi, esportazione rapporti, backup cifrati e temi aggiuntivi.</string>
+    <string name="premium_themes">Temi Premium</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_sand">Sabbia</string>
+    <string name="theme_lavender">Lavanda</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="qa_title">Mod de testare</string>
+    <string name="qa_hint">Doar APK de test. Confirmă autentificarea dispozitivului. Simularea nu creează achiziții.</string>
+    <string name="premium_extra">Cumpărături inteligente, statistici avansate, istoricul prețurilor, export de rapoarte, copii criptate și teme suplimentare.</string>
+    <string name="premium_themes">Teme Premium</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_sand">Nisip</string>
+    <string name="theme_lavender">Lavandă</string>
+</resources>
