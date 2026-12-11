@@ -1,4 +1,4 @@
-name: MyNest optimized ARM64 APK (crown and camera update)
+name: MyNest optimized ARM64 APK (household expansion)
 on:
   workflow_dispatch:
   push:
