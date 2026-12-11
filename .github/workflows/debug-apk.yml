@@ -1,4 +1,4 @@
-name: MyNest optimized ARM64 APK (household expansion)
+name: MyNest ARM64 APK (permanent test signature)
 on:
   workflow_dispatch:
   push:
@@ -27,15 +27,36 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and assemble debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_OPTIMIZED_DEBUG=true -PMYNEST_TEST_ABI=arm64-v8a --no-daemon --stacktrace
-      - name: Verify APK signature and alignment
+      - name: Sign APK with permanent MyNest test key
+        env:
+          MYNEST_KEYSTORE_BASE64: ${{ secrets.MYNEST_KEYSTORE_BASE64 }}
+          MYNEST_KEYSTORE_PASSWORD: ${{ secrets.MYNEST_KEYSTORE_PASSWORD }}
+          MYNEST_KEY_ALIAS: ${{ secrets.MYNEST_KEY_ALIAS }}
+        shell: bash
         run: |
+          set -euo pipefail
+          umask 077
+          : "${MYNEST_KEYSTORE_BASE64:?Missing MyNest keystore secret}"
+          : "${MYNEST_KEYSTORE_PASSWORD:?Missing MyNest keystore password}"
+          : "${MYNEST_KEY_ALIAS:?Missing MyNest key alias}"
+          signing_dir="$(mktemp -d "$RUNNER_TEMP/mynest-signing.XXXXXX")"
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          printf "%s" "$MYNEST_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/mynest.p12"
+          unset MYNEST_KEYSTORE_BASE64
+          keytool -exportcert -storetype PKCS12 -keystore "$signing_dir/mynest.p12" -alias "$MYNEST_KEY_ALIAS" -storepass:env MYNEST_KEYSTORE_PASSWORD -file "$signing_dir/signer.der"
+          expected="$(sha256sum "$signing_dir/signer.der" | cut -d " " -f 1)"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
           apk=app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
           mkdir -p dist
-          cp "$apk" dist/MyNest-0.7.1-arm64-debug.apk
-          cd dist
-          sha256sum MyNest-0.7.1-arm64-debug.apk > SHA256SUMS.txt
+          output=dist/MyNest-0.7.1-arm64-debug.apk
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEYSTORE_PASSWORD --out "$output" "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$output" | tee "$signing_dir/verification.txt"
+          actual="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' "$signing_dir/verification.txt")"
+          test "$actual" = "$expected"
+          "$tools/zipalign" -c -P 16 4 "$output"
+          printf "%s\n" "$actual" > dist/SIGNER-SHA256.txt
+          (cd dist && sha256sum MyNest-0.7.1-arm64-debug.apk > SHA256SUMS.txt)
       - name: Measure APK contents
         run: python3 scripts/apk_size.py dist/MyNest-0.7.1-arm64-debug.apk | tee dist/size-report.txt
       - uses: actions/upload-artifact@v4
