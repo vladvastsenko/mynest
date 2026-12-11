@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Ütemezett titkosított mentések</string>
+    <string name="auto_backup_hint">Naponta vagy hetente a kiválasztott mappába. Android késleltetheti. Premium szükséges. A kész másolatok megmaradnak.</string>
+    <string name="auto_backup_last">Utolsó sikeres mentés</string>
+    <string name="auto_backup_now">Mentés most</string>
+    <string name="auto_backup_stop">Ütemezett mentések leállítása</string>
+    <string name="auto_backup_folder">Mappa és ütemezés kiválasztása</string>
+    <string name="auto_backup_password">A jelszót Android Keystore titkosítja. Tárolja külön a visszaállításhoz.</string>
+</resources>

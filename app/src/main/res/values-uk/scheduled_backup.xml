@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Заплановані зашифровані копії</string>
+    <string name="auto_backup_hint">Щодня або щотижня в обрану папку. Android може затримувати. Потрібен Premium. Готові копії зберігаються.</string>
+    <string name="auto_backup_last">Остання успішна копія</string>
+    <string name="auto_backup_now">Створити копію зараз</string>
+    <string name="auto_backup_stop">Вимкнути заплановані копії</string>
+    <string name="auto_backup_folder">Обрати папку та розклад</string>
+    <string name="auto_backup_password">Пароль зашифровано Android Keystore. Збережіть його окремо для відновлення.</string>
+</resources>

@@ -142,6 +142,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   OutlinedButton(onClick={mode="verify"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_verify))}
   if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
   if(result!=0)Text(stringResource(result),color=if(result==R.string.sec_backup_done||result==R.string.sec_verify_done)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+  ScheduledBackupPanel(context,enabled=!busy&&!authenticating&&pendingPassword==null)
   HorizontalDivider()
   OutlinedButton(onClick={delete=true},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_delete_all),color=MaterialTheme.colorScheme.error)}
  }

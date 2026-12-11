@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Plánované šifrované zálohy</string>
+    <string name="auto_backup_hint">Denně nebo týdně do vybrané složky. Android může zpozdit. Vyžaduje Premium. Hotové kopie zůstanou.</string>
+    <string name="auto_backup_last">Poslední úspěšná záloha</string>
+    <string name="auto_backup_now">Zálohovat nyní</string>
+    <string name="auto_backup_stop">Zastavit plánované zálohy</string>
+    <string name="auto_backup_folder">Vybrat složku a plán</string>
+    <string name="auto_backup_password">Heslo šifruje Android Keystore. Uchovejte je zvlášť pro obnovu.</string>
+</resources>

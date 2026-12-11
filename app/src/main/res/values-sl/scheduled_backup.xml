@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Načrtovane šifrirane kopije</string>
+    <string name="auto_backup_hint">Dnevno ali tedensko v izbrano mapo. Android lahko zakasni. Zahteva Premium. Dokončane kopije ostanejo.</string>
+    <string name="auto_backup_last">Zadnja uspešna kopija</string>
+    <string name="auto_backup_now">Ustvari kopijo zdaj</string>
+    <string name="auto_backup_stop">Ustavi načrtovane kopije</string>
+    <string name="auto_backup_folder">Izberi mapo in urnik</string>
+    <string name="auto_backup_password">Geslo šifrira Android Keystore. Shrani ga ločeno za obnovitev.</string>
+</resources>

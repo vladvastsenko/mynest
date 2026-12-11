@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Planlagte krypterede sikkerhedskopier</string>
+    <string name="auto_backup_hint">Dagligt eller ugentligt i valgt mappe. Android kan forsinke. Premium kræves. Færdige kopier bevares.</string>
+    <string name="auto_backup_last">Seneste vellykkede kopi</string>
+    <string name="auto_backup_now">Sikkerhedskopiér nu</string>
+    <string name="auto_backup_stop">Stop planlagte kopier</string>
+    <string name="auto_backup_folder">Vælg mappe og tidsplan</string>
+    <string name="auto_backup_password">Adgangskoden krypteres med Android Keystore. Gem den separat til gendannelse.</string>
+</resources>

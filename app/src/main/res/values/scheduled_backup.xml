@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Scheduled encrypted backups</string>
+    <string name="auto_backup_hint">Daily or weekly backups to your chosen folder. Android may delay them. Requires verified Premium. Existing files are retained.</string>
+    <string name="auto_backup_last">Last successful backup</string>
+    <string name="auto_backup_now">Run backup now</string>
+    <string name="auto_backup_stop">Stop scheduled backups</string>
+    <string name="auto_backup_folder">Choose backup folder and schedule</string>
+    <string name="auto_backup_password">Your password is encrypted by Android Keystore for unattended backups. Keep it separately for restoration.</string>
+</resources>

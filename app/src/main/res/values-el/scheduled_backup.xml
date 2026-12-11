@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Προγραμματισμένα κρυπτογραφημένα αντίγραφα</string>
+    <string name="auto_backup_hint">Καθημερινά ή εβδομαδιαία στον επιλεγμένο φάκελο. Το Android μπορεί να καθυστερήσει. Απαιτεί Premium. Τα ολοκληρωμένα αντίγραφα διατηρούνται.</string>
+    <string name="auto_backup_last">Τελευταίο επιτυχές αντίγραφο</string>
+    <string name="auto_backup_now">Δημιουργία αντιγράφου τώρα</string>
+    <string name="auto_backup_stop">Διακοπή προγραμματισμένων αντιγράφων</string>
+    <string name="auto_backup_folder">Επιλογή φακέλου και προγράμματος</string>
+    <string name="auto_backup_password">Το Android Keystore κρυπτογραφεί τον κωδικό. Φυλάξτε τον χωριστά για επαναφορά.</string>
+</resources>

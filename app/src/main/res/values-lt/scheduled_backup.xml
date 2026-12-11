@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Suplanuotos šifruotos kopijos</string>
+    <string name="auto_backup_hint">Kasdien arba kas savaitę pasirinktame aplanke. Android gali vėluoti. Reikia Premium. Baigtos kopijos išlieka.</string>
+    <string name="auto_backup_last">Paskutinė sėkminga kopija</string>
+    <string name="auto_backup_now">Kurti kopiją dabar</string>
+    <string name="auto_backup_stop">Stabdyti suplanuotas kopijas</string>
+    <string name="auto_backup_folder">Pasirinkti aplanką ir grafiką</string>
+    <string name="auto_backup_password">Slaptažodis šifruojamas Android Keystore. Saugokite jį atskirai atkūrimui.</string>
+</resources>

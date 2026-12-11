@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Ajastetut salatut varmuuskopiot</string>
+    <string name="auto_backup_hint">Päivittäin tai viikoittain valittuun kansioon. Android voi viivästyttää. Vaatii Premiumin. Valmiit kopiot säilyvät.</string>
+    <string name="auto_backup_last">Viimeisin onnistunut kopio</string>
+    <string name="auto_backup_now">Varmuuskopioi nyt</string>
+    <string name="auto_backup_stop">Lopeta ajastetut kopiot</string>
+    <string name="auto_backup_folder">Valitse kansio ja aikataulu</string>
+    <string name="auto_backup_password">Salasana salataan Android Keystoressa. Säilytä se erikseen palautusta varten.</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Планирани криптирани копия</string>
+    <string name="auto_backup_hint">Всеки ден или седмица в избраната папка. Android може да забави. Изисква Premium. Готовите копия се запазват.</string>
+    <string name="auto_backup_last">Последно успешно копие</string>
+    <string name="auto_backup_now">Създай копие сега</string>
+    <string name="auto_backup_stop">Спри планираните копия</string>
+    <string name="auto_backup_folder">Избери папка и график</string>
+    <string name="auto_backup_password">Паролата е криптирана от Android Keystore. Запазете я отделно за възстановяване.</string>
+</resources>

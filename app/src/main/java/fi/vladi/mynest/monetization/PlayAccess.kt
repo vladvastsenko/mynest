@@ -25,7 +25,10 @@ internal fun hasInternet(context:Context):Boolean {
 internal class PlayAccess(private val context:Context):PurchasesUpdatedListener {
     private val cache=LeaseStore(context)
     // Process-only QA selection. No fake purchase, no change to lease, no backup.
-    private companion object { @Volatile var qa=TestPlan.REAL }
+    companion object {
+        @Volatile private var qa=TestPlan.REAL
+        fun permitsScheduledBackup(context:Context):Boolean=effectiveAccess(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,qa)==AccessMode.PREMIUM
+    }
     private fun test()=if(BuildConfig.DEBUG)qa else TestPlan.REAL
     private fun initial():AccessState{
         val t=test()

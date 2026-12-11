@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Sauvegardes chiffrées planifiées</string>
+    <string name="auto_backup_hint">Chaque jour ou semaine dans le dossier choisi. Android peut les retarder. Premium requis. Copies terminées conservées.</string>
+    <string name="auto_backup_last">Dernière sauvegarde réussie</string>
+    <string name="auto_backup_now">Sauvegarder maintenant</string>
+    <string name="auto_backup_stop">Arrêter les sauvegardes planifiées</string>
+    <string name="auto_backup_folder">Choisir dossier et planning</string>
+    <string name="auto_backup_password">Le mot de passe est chiffré par Android Keystore. Conservez-le séparément pour restaurer.</string>
+</resources>

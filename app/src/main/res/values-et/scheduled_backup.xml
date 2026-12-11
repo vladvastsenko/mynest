@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Ajastatud krüpteeritud varukoopiad</string>
+    <string name="auto_backup_hint">Iga päev või nädal valitud kausta. Android võib viivitada. Vajalik Premium. Valmis koopiad säilivad.</string>
+    <string name="auto_backup_last">Viimane edukas koopia</string>
+    <string name="auto_backup_now">Varunda kohe</string>
+    <string name="auto_backup_stop">Peata ajastatud koopiad</string>
+    <string name="auto_backup_folder">Vali kaust ja ajakava</string>
+    <string name="auto_backup_password">Parool krüpteeritakse Android Keystore abil. Hoia seda taastamiseks eraldi.</string>
+</resources>

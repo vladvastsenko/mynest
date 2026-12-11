@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Автоматические зашифрованные копии</string>
+    <string name="auto_backup_hint">Ежедневно или еженедельно в выбранную папку. Android может задерживать запуск. Требуется Premium. Готовые копии сохраняются.</string>
+    <string name="auto_backup_last">Последняя успешная копия</string>
+    <string name="auto_backup_now">Создать копию сейчас</string>
+    <string name="auto_backup_stop">Отключить автоматические копии</string>
+    <string name="auto_backup_folder">Выбрать папку и расписание</string>
+    <string name="auto_backup_password">Пароль защищён Android Keystore для автоматического копирования. Сохраните его отдельно для восстановления.</string>
+</resources>

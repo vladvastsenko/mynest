@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Geplande versleutelde back-ups</string>
+    <string name="auto_backup_hint">Dagelijks of wekelijks in gekozen map. Android kan vertragen. Premium vereist. Voltooide kopieën blijven.</string>
+    <string name="auto_backup_last">Laatste geslaagde back-up</string>
+    <string name="auto_backup_now">Nu back-up maken</string>
+    <string name="auto_backup_stop">Geplande back-ups stoppen</string>
+    <string name="auto_backup_folder">Map en planning kiezen</string>
+    <string name="auto_backup_password">Android Keystore versleutelt het wachtwoord. Bewaar het apart voor herstel.</string>
+</resources>

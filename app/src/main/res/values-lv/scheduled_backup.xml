@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Plānotas šifrētas kopijas</string>
+    <string name="auto_backup_hint">Katru dienu vai nedēļu izvēlētajā mapē. Android var aizkavēt. Nepieciešams Premium. Pabeigtās kopijas paliek.</string>
+    <string name="auto_backup_last">Pēdējā veiksmīgā kopija</string>
+    <string name="auto_backup_now">Veidot kopiju tagad</string>
+    <string name="auto_backup_stop">Apturēt plānotās kopijas</string>
+    <string name="auto_backup_folder">Izvēlēties mapi un grafiku</string>
+    <string name="auto_backup_password">Paroli šifrē Android Keystore. Glabājiet to atsevišķi atjaunošanai.</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Geplante verschlüsselte Sicherungen</string>
+    <string name="auto_backup_hint">Täglich oder wöchentlich im gewählten Ordner. Android kann verzögern. Premium erforderlich. Fertige Kopien bleiben.</string>
+    <string name="auto_backup_last">Letzte erfolgreiche Sicherung</string>
+    <string name="auto_backup_now">Jetzt sichern</string>
+    <string name="auto_backup_stop">Geplante Sicherungen stoppen</string>
+    <string name="auto_backup_folder">Ordner und Zeitplan wählen</string>
+    <string name="auto_backup_password">Das Passwort wird durch Android Keystore verschlüsselt. Bewahren Sie es separat für die Wiederherstellung auf.</string>
+</resources>

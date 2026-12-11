@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Copii criptate programate</string>
+    <string name="auto_backup_hint">Zilnic sau săptămânal în folderul ales. Android poate întârzia. Necesită Premium. Copiile finalizate rămân.</string>
+    <string name="auto_backup_last">Ultima copie reușită</string>
+    <string name="auto_backup_now">Creează copie acum</string>
+    <string name="auto_backup_stop">Oprește copiile programate</string>
+    <string name="auto_backup_folder">Alege folderul și programul</string>
+    <string name="auto_backup_password">Android Keystore criptează parola. Păstreaz-o separat pentru restaurare.</string>
+</resources>

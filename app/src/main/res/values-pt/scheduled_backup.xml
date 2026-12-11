@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Cópias cifradas agendadas</string>
+    <string name="auto_backup_hint">Diárias ou semanais na pasta escolhida. Android pode atrasar. Requer Premium. Cópias concluídas são mantidas.</string>
+    <string name="auto_backup_last">Última cópia bem-sucedida</string>
+    <string name="auto_backup_now">Criar cópia agora</string>
+    <string name="auto_backup_stop">Parar cópias agendadas</string>
+    <string name="auto_backup_folder">Escolher pasta e horário</string>
+    <string name="auto_backup_password">Android Keystore cifra a palavra-passe. Guarde-a separadamente para restauro.</string>
+</resources>

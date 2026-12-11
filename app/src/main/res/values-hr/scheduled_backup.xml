@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Planirane šifrirane kopije</string>
+    <string name="auto_backup_hint">Dnevno ili tjedno u odabranu mapu. Android može odgoditi. Potreban Premium. Dovršene kopije ostaju.</string>
+    <string name="auto_backup_last">Zadnja uspješna kopija</string>
+    <string name="auto_backup_now">Izradi kopiju sada</string>
+    <string name="auto_backup_stop">Zaustavi planirane kopije</string>
+    <string name="auto_backup_folder">Odaberi mapu i raspored</string>
+    <string name="auto_backup_password">Android Keystore šifrira lozinku. Sačuvajte je zasebno za obnovu.</string>
+</resources>

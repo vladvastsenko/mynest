@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Zaplanowane szyfrowane kopie</string>
+    <string name="auto_backup_hint">Codziennie lub co tydzień w wybranym folderze. Android może opóźniać. Wymaga Premium. Gotowe kopie pozostają.</string>
+    <string name="auto_backup_last">Ostatnia udana kopia</string>
+    <string name="auto_backup_now">Utwórz kopię teraz</string>
+    <string name="auto_backup_stop">Zatrzymaj zaplanowane kopie</string>
+    <string name="auto_backup_folder">Wybierz folder i harmonogram</string>
+    <string name="auto_backup_password">Hasło szyfrowane przez Android Keystore. Zachowaj je osobno do przywracania.</string>
+</resources>

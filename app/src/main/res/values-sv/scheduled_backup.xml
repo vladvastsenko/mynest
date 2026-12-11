@@ -1,0 +1,9 @@
+<resources>
+    <string name="auto_backup_title">Schemalagda krypterade säkerhetskopior</string>
+    <string name="auto_backup_hint">Dagligen eller veckovis i vald mapp. Android kan fördröja. Premium krävs. Klara kopior sparas.</string>
+    <string name="auto_backup_last">Senaste lyckade kopia</string>
+    <string name="auto_backup_now">Säkerhetskopiera nu</string>
+    <string name="auto_backup_stop">Stoppa schemalagda kopior</string>
+    <string name="auto_backup_folder">Välj mapp och schema</string>
+    <string name="auto_backup_password">Lösenordet krypteras med Android Keystore. Spara det separat för återställning.</string>
+</resources>
