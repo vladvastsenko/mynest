@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Epuizare estimată a stocului</string>
+    <string name="premium_compare_prices">Ultimele prețuri înregistrate pe magazin</string>
+    <string name="premium_basket">Estimare parțială a coșului</string>
+    <string name="premium_price_hint">Prețuri unitare înregistrate și nume exacte, fără conversii sau prețuri live. Potriviri / articole active.</string>
+    <string name="premium_next_month">Estimare luna viitoare</string>
+    <string name="premium_forecast_hint">Luni încheiate înregistrate și plăți planificate. Plățile restante sunt excluse.</string>
+    <string name="premium_budget_plan">Creează bugete sugerate</string>
+    <string name="premium_budget_hint">Creează bugetele lipsă pe categorii pentru luna viitoare. Limitele existente rămân.</string>
+</resources>

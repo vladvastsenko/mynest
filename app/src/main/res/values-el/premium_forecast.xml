@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Εκτίμηση εξάντλησης αποθέματος</string>
+    <string name="premium_compare_prices">Τελευταίες καταγεγραμμένες τιμές καταστημάτων</string>
+    <string name="premium_basket">Μερική εκτίμηση καλαθιού</string>
+    <string name="premium_price_hint">Καταγεγραμμένες τιμές μονάδας και ακριβή ονόματα, χωρίς μετατροπές ή ζωντανές τιμές. Αντιστοιχίες / ενεργά είδη.</string>
+    <string name="premium_next_month">Εκτίμηση επόμενου μήνα</string>
+    <string name="premium_forecast_hint">Καταγεγραμμένοι ολοκληρωμένοι μήνες και προγραμματισμένες πληρωμές. Δεν περιλαμβάνονται ληξιπρόθεσμες πληρωμές.</string>
+    <string name="premium_budget_plan">Δημιουργία προτεινόμενων προϋπολογισμών</string>
+    <string name="premium_budget_hint">Δημιουργία προϋπολογισμών κατηγοριών που λείπουν για τον επόμενο μήνα. Τα υπάρχοντα όρια παραμένουν.</string>
+</resources>

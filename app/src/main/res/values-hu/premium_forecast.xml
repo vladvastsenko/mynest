@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Készlet kifogyásának becslése</string>
+    <string name="premium_compare_prices">Legutóbbi rögzített bolti árak</string>
+    <string name="premium_basket">Részleges kosárbecslés</string>
+    <string name="premium_price_hint">Rögzített egységárak és pontos nevek, átváltás és élő árak nélkül. Találatok / aktív tételek.</string>
+    <string name="premium_next_month">Következő havi becslés</string>
+    <string name="premium_forecast_hint">Rögzített lezárt hónapok és tervezett fizetések. Lejárt fizetések nélkül.</string>
+    <string name="premium_budget_plan">Javasolt költségvetések létrehozása</string>
+    <string name="premium_budget_hint">Hiányzó kategóriakeretek létrehozása a következő hónapra. Meglévő limitek változatlanok.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Krājumu izsīkuma prognoze</string>
+    <string name="premium_compare_prices">Pēdējās reģistrētās veikalu cenas</string>
+    <string name="premium_basket">Daļējs groza novērtējums</string>
+    <string name="premium_price_hint">Reģistrētas vienību cenas un precīzi nosaukumi, bez pārrēķina un tiešsaistes cenām. Atbilstības / aktīvās preces.</string>
+    <string name="premium_next_month">Nākamā mēneša novērtējums</string>
+    <string name="premium_forecast_hint">Reģistrētie noslēgtie mēneši un plānotie maksājumi. Kavētie maksājumi nav iekļauti.</string>
+    <string name="premium_budget_plan">Izveidot ieteiktos budžetus</string>
+    <string name="premium_budget_hint">Izveidot trūkstošos kategoriju budžetus nākamajam mēnesim. Esošie limiti nemainās.</string>
+</resources>

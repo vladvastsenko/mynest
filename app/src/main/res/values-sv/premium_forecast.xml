@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Beräknad lagerbrist</string>
+    <string name="premium_compare_prices">Senaste registrerade butikspriser</string>
+    <string name="premium_basket">Delvis uppskattad varukorg</string>
+    <string name="premium_price_hint">Registrerade styckpriser och exakta namn, inga omräkningar eller livepriser. Träffar / aktiva varor.</string>
+    <string name="premium_next_month">Prognos för nästa månad</string>
+    <string name="premium_forecast_hint">Registrerade avslutade månader och planerade betalningar. Förfallna betalningar ingår inte.</string>
+    <string name="premium_budget_plan">Skapa föreslagna budgetar</string>
+    <string name="premium_budget_hint">Skapa saknade kategoribudgetar för nästa månad. Befintliga gränser ändras inte.</string>
+</resources>

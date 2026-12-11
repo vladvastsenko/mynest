@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Arvio varaston loppumisesta</string>
+    <string name="premium_compare_prices">Viimeisimmät tallennetut hinnat</string>
+    <string name="premium_basket">Ostoskorin osittainen arvio</string>
+    <string name="premium_price_hint">Tallennetut yksikköhinnat ja tarkat nimet, ei yksikkömuunnoksia tai reaaliaikaisia hintoja. Osumat / aktiiviset tuotteet.</string>
+    <string name="premium_next_month">Ensi kuun arvio</string>
+    <string name="premium_forecast_hint">Perustuu kirjattuihin päättyneisiin kuukausiin ja suunniteltuihin maksuihin. Ei takuu; erääntyneet maksut eivät sisälly.</string>
+    <string name="premium_budget_plan">Luo ehdotetut budjetit</string>
+    <string name="premium_budget_hint">Luo puuttuvat luokkabudjetit ensi kuulle. Nykyiset rajat eivät muutu.</string>
+</resources>

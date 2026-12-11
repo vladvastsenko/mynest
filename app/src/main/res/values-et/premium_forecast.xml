@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Varude lõppemise prognoos</string>
+    <string name="premium_compare_prices">Viimased salvestatud poehinnad</string>
+    <string name="premium_basket">Ostukorvi osaline hinnang</string>
+    <string name="premium_price_hint">Salvestatud ühikuhinnad ja täpsed nimed, ilma ühikute teisenduse või reaalajas hindadeta. Vasted / aktiivsed tooted.</string>
+    <string name="premium_next_month">Järgmise kuu hinnang</string>
+    <string name="premium_forecast_hint">Põhineb lõppenud kuudel ja plaanitud maksetel. Viivises maksed ei sisaldu.</string>
+    <string name="premium_budget_plan">Loo soovitatud eelarved</string>
+    <string name="premium_budget_hint">Loo puuduvad kategooriaeelarved järgmiseks kuuks. Olemasolevad piirid ei muutu.</string>
+</resources>

@@ -1,5 +1,6 @@
 package fi.vladi.mynest.feature.care
 import android.net.Uri
+import androidx.room.withTransaction
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -86,6 +87,13 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  val links=mapOf("assets" to assets.map{it.id to it.title},"transport" to vehicles.map{it.id to it.title},"care" to care.map{it.id to it.title},"supplies" to products.map{it.id to it.title},"shopping" to shopping.map{it.id to it.title},"documents" to docs.map{it.id to it.title},"calendar" to events.filter{!it.id.startsWith("care-plan:")}.map{it.id to it.title})+homeRecordLinks(homePayments,pets)
  fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  var report by remember{mutableStateOf<FinanceReport?>(null)}
+ var tableRows by remember{mutableStateOf<List<ExpenseEntry>?>(null)}
+ val csv=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){uri->val rows=tableRows;tableRows=null;if(uri!=null&&rows!=null&&premium.allowed)work{exportFinanceTable(context,uri,rows,false)}}
+ val xlsx=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")){uri->val rows=tableRows;tableRows=null;if(uri!=null&&rows!=null&&premium.allowed)work{exportFinanceTable(context,uri,rows,true)}}
+ var forecastConfirm by rememberSaveable{mutableStateOf(false)}
+ val forecast=remember(entries,homePayments,graphCurrency){monthlyForecast(entries,homePayments,graphCurrency,LocalDate.now())}
+ val proposed=forecast.categories.filter{(cat,total)->total.signum()>0&&total.bitLength()<63&&validExpenseCategory(cat)&&budgets.none{it.month==forecast.month.toString()&&it.currency==graphCurrency&&it.category==cat}}
+ if(forecastConfirm&&premium.allowed)AlertDialog(onDismissRequest={forecastConfirm=false},title={Text(stringResource(R.string.premium_budget_plan))},text={Text(stringResource(R.string.premium_budget_hint))},confirmButton={TextButton(enabled=!busy&&proposed.isNotEmpty(),onClick={work{db.withTransaction{proposed.forEach{(cat,total)->db.finance().saveBudget(ExpenseBudget(forecast.month.toString(),graphCurrency,cat,total.toLong()))}};forecastConfirm=false}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={forecastConfirm=false}){Text(stringResource(R.string.back))}})
  val exporter=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri:Uri?->
   val snapshot=report;report=null
   if(uri!=null&&snapshot!=null&&premium.allowed)work{exportExpenses(context,uri,snapshot.entries,snapshot.budgets,snapshot.all,snapshot.filter)}
@@ -114,6 +122,10 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    if(recordFilter.isNotBlank())TextButton(onClick={recordFilter=""}){Text(stringResource(R.string.f_all))}
    Row{Checkbox(showHidden,{showHidden=it});Text(stringResource(R.string.f_show_excluded))}
    OutlinedButton(onClick={premium.run{report=FinanceReport(totals.toList(),budgetRows.toList(),entries.toList(),filter);exporter.launch("MyNest-expenses-"+LocalDate.now()+".pdf")}},enabled=!busy){Text(stringResource(R.string.export_document)+" PDF"+premium.suffix)}
+   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    OutlinedButton(onClick={premium.run{tableRows=totals.toList();csv.launch("MyNest-expenses-"+LocalDate.now()+".csv")}},enabled=!busy){Text("CSV"+premium.suffix)}
+    OutlinedButton(onClick={premium.run{tableRows=totals.toList();xlsx.launch("MyNest-expenses-"+LocalDate.now()+".xlsx")}},enabled=!busy){Text("Excel"+premium.suffix)}
+   }
   }
   item{Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Text(stringResource(R.string.receipt_total),style=MaterialTheme.typography.titleMedium)
@@ -131,6 +143,12 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
   }
   item{Text(stringResource(R.string.v_statistics)+" · "+graphCurrency,style=MaterialTheme.typography.titleLarge)
    if(premium.allowed){
+   Text(stringResource(R.string.premium_next_month)+" · "+forecast.month,style=MaterialTheme.typography.titleMedium)
+   Text(moneyText(forecast.total,graphCurrency),style=MaterialTheme.typography.titleLarge)
+   Text(stringResource(R.string.premium_forecast_hint),style=MaterialTheme.typography.bodySmall)
+   if(forecast.historyMonths==0)Text(stringResource(R.string.smart_no_history))
+   forecast.categories.forEach{(cat,total)->Text(categoryName(cat)+" · "+moneyText(total,graphCurrency))}
+   OutlinedButton(onClick={forecastConfirm=true},enabled=!busy&&proposed.isNotEmpty()){Text(stringResource(R.string.premium_budget_plan))}
    val chartEntries=filterExpenses(entries,filter.copy(month="",currency=graphCurrency)).filter{recordFilter.isBlank()||it.key==recordFilter||recordFilter in it.sourceKeys}
    FinanceBars(monthlySeries(chartEntries,graphCurrency,runCatching{YearMonth.parse(month)}.getOrDefault(YearMonth.now())),graphCurrency)
    Text(stringResource(R.string.item_category),style=MaterialTheme.typography.titleMedium)

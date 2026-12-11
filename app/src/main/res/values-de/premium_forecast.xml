@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Geschätztes Vorratsende</string>
+    <string name="premium_compare_prices">Letzte erfasste Ladenpreise</string>
+    <string name="premium_basket">Teilweise Warenkorbschätzung</string>
+    <string name="premium_price_hint">Nur erfasste Stückpreise und genaue Namen; keine Umrechnung oder Livepreise. Treffer / aktive Artikel.</string>
+    <string name="premium_next_month">Schätzung für nächsten Monat</string>
+    <string name="premium_forecast_hint">Erfasste abgeschlossene Monate und geplante Zahlungen; keine Garantie. Überfällige Zahlungen fehlen.</string>
+    <string name="premium_budget_plan">Vorgeschlagene Budgets erstellen</string>
+    <string name="premium_budget_hint">Fehlende Kategorienbudgets für nächsten Monat erstellen. Bestehende Limits bleiben.</string>
+</resources>

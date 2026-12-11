@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Atsargų išsekimo prognozė</string>
+    <string name="premium_compare_prices">Paskutinės įrašytos parduotuvių kainos</string>
+    <string name="premium_basket">Dalinis krepšelio įvertis</string>
+    <string name="premium_price_hint">Įrašytos vieneto kainos ir tikslūs pavadinimai, be perskaičiavimo ar tiesioginių kainų. Atitiktys / aktyvios prekės.</string>
+    <string name="premium_next_month">Kito mėnesio įvertis</string>
+    <string name="premium_forecast_hint">Įrašyti pasibaigę mėnesiai ir planuojami mokėjimai. Pradelsti mokėjimai neįtraukti.</string>
+    <string name="premium_budget_plan">Kurti siūlomus biudžetus</string>
+    <string name="premium_budget_hint">Sukurti trūkstamus kategorijų biudžetus kitam mėnesiui. Esami limitai nesikeičia.</string>
+</resources>

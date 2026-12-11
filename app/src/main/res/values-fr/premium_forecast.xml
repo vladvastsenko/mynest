@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Épuisement estimé du stock</string>
+    <string name="premium_compare_prices">Derniers prix enregistrés par magasin</string>
+    <string name="premium_basket">Estimation partielle du panier</string>
+    <string name="premium_price_hint">Prix unitaires enregistrés et noms exacts, sans conversion ni prix en direct. Correspondances / articles actifs.</string>
+    <string name="premium_next_month">Estimation du mois prochain</string>
+    <string name="premium_forecast_hint">Selon les mois clos enregistrés et les paiements prévus. Hors paiements en retard.</string>
+    <string name="premium_budget_plan">Créer les budgets proposés</string>
+    <string name="premium_budget_hint">Créer les budgets manquants par catégorie pour le mois prochain. Les limites existantes restent.</string>
+</resources>

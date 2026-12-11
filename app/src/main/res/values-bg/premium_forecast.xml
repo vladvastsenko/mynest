@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Прогноза за изчерпване на запасите</string>
+    <string name="premium_compare_prices">Последни записани цени по магазини</string>
+    <string name="premium_basket">Частична оценка на кошницата</string>
+    <string name="premium_price_hint">Записани единични цени и точни имена, без преобразуване или цени на живо. Съвпадения / активни стоки.</string>
+    <string name="premium_next_month">Оценка за следващия месец</string>
+    <string name="premium_forecast_hint">Записани приключили месеци и планирани плащания. Просрочени плащания не са включени.</string>
+    <string name="premium_budget_plan">Създай предложени бюджети</string>
+    <string name="premium_budget_hint">Създай липсващи бюджети по категории за следващия месец. Съществуващите лимити остават.</string>
+</resources>

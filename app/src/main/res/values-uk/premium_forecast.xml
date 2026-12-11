@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Прогноз вичерпання запасів</string>
+    <string name="premium_compare_prices">Останні записані ціни магазинів</string>
+    <string name="premium_basket">Часткова оцінка кошика</string>
+    <string name="premium_price_hint">Записані ціни за одиницю та точні назви, без перерахунку й поточних цін. Збіги / активні товари.</string>
+    <string name="premium_next_month">Прогноз наступного місяця</string>
+    <string name="premium_forecast_hint">Записані завершені місяці та планові платежі. Прострочені платежі не враховано.</string>
+    <string name="premium_budget_plan">Створити рекомендовані бюджети</string>
+    <string name="premium_budget_hint">Створити відсутні бюджети за категоріями на наступний місяць. Наявні ліміти не зміняться.</string>
+</resources>

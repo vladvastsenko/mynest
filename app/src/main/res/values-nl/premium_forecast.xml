@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Geschat einde voorraad</string>
+    <string name="premium_compare_prices">Laatste geregistreerde winkelprijzen</string>
+    <string name="premium_basket">Gedeeltelijke mandraming</string>
+    <string name="premium_price_hint">Geregistreerde eenheidsprijzen en exacte namen, geen omrekening of liveprijzen. Matches / actieve artikelen.</string>
+    <string name="premium_next_month">Raming volgende maand</string>
+    <string name="premium_forecast_hint">Afgesloten geregistreerde maanden en geplande betalingen. Achterstallige betalingen uitgesloten.</string>
+    <string name="premium_budget_plan">Voorgestelde budgetten maken</string>
+    <string name="premium_budget_hint">Maak ontbrekende categoriebudgetten voor volgende maand. Bestaande limieten blijven.</string>
+</resources>

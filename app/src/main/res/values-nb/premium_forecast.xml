@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Anslått tomt lager</string>
+    <string name="premium_compare_prices">Siste registrerte butikkpriser</string>
+    <string name="premium_basket">Delvis handlekurvestimat</string>
+    <string name="premium_price_hint">Registrerte enhetspriser og eksakte navn, ingen enhetsomregning eller sanntidspriser. Treff / aktive varer.</string>
+    <string name="premium_next_month">Estimat for neste måned</string>
+    <string name="premium_forecast_hint">Registrerte avsluttede måneder og planlagte betalinger. Forfalte betalinger er utelatt.</string>
+    <string name="premium_budget_plan">Opprett foreslåtte budsjetter</string>
+    <string name="premium_budget_hint">Opprett manglende kategoribudsjetter for neste måned. Eksisterende grenser endres ikke.</string>
+</resources>

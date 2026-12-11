@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Esaurimento scorte stimato</string>
+    <string name="premium_compare_prices">Ultimi prezzi registrati per negozio</string>
+    <string name="premium_basket">Stima parziale del carrello</string>
+    <string name="premium_price_hint">Prezzi unitari registrati e nomi esatti, senza conversioni o prezzi in tempo reale. Corrispondenze / articoli attivi.</string>
+    <string name="premium_next_month">Stima del prossimo mese</string>
+    <string name="premium_forecast_hint">Mesi conclusi registrati e pagamenti previsti. Esclusi pagamenti scaduti.</string>
+    <string name="premium_budget_plan">Crea budget suggeriti</string>
+    <string name="premium_budget_hint">Crea budget per categorie mancanti del prossimo mese. I limiti esistenti non cambiano.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Esgotamento estimado</string>
+    <string name="premium_compare_prices">Últimos preços registados por loja</string>
+    <string name="premium_basket">Estimativa parcial do cabaz</string>
+    <string name="premium_price_hint">Preços unitários registados e nomes exatos, sem conversão ou preços em direto. Correspondências / artigos ativos.</string>
+    <string name="premium_next_month">Estimativa do próximo mês</string>
+    <string name="premium_forecast_hint">Meses concluídos registados e pagamentos previstos. Exclui pagamentos em atraso.</string>
+    <string name="premium_budget_plan">Criar orçamentos sugeridos</string>
+    <string name="premium_budget_hint">Criar orçamentos de categorias em falta para o próximo mês. Limites existentes mantêm-se.</string>
+</resources>

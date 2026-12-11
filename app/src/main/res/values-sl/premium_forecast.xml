@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Ocena izčrpanja zalog</string>
+    <string name="premium_compare_prices">Zadnje zabeležene cene trgovin</string>
+    <string name="premium_basket">Delna ocena košarice</string>
+    <string name="premium_price_hint">Zabeležene cene enot in natančni nazivi, brez pretvorbe ali živih cen. Ujemanja / aktivni izdelki.</string>
+    <string name="premium_next_month">Ocena naslednjega meseca</string>
+    <string name="premium_forecast_hint">Zabeleženi zaključeni meseci in načrtovana plačila. Zapadla plačila niso vključena.</string>
+    <string name="premium_budget_plan">Ustvari predlagane proračune</string>
+    <string name="premium_budget_hint">Ustvari manjkajoče kategorijske proračune za naslednji mesec. Obstoječe omejitve ostanejo.</string>
+</resources>

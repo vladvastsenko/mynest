@@ -92,6 +92,18 @@ import java.math.BigInteger
    Text(stringResource(R.string.smart_price_history),style=MaterialTheme.typography.titleLarge)
    OutlinedTextField(search,{search=it},label={Text(stringResource(R.string.search))},singleLine=true,modifier=Modifier.fillMaxWidth())
    val prices=remember(receipts){purchasePrices(receipts)}
+   if(search.isNotBlank()){
+    val exact=prices.filter{purchaseKey(it.title)==purchaseKey(search)}
+    exact.map{it.currency}.distinct().filter{runCatching{validateExpenseCurrency(it)}.isSuccess}.forEach{code->
+     Text(stringResource(R.string.premium_compare_prices)+" · "+code,style=MaterialTheme.typography.titleMedium)
+     latestPricesByStore(exact,search,code).forEach{p->Text(p.merchant+" · "+p.date+" · "+moneyText(BigInteger.valueOf(p.minor),code))}
+    }
+   }
+   currencies.forEach{code->
+    val estimate=basketEstimate(items.filter{listName.isBlank()||it.listName==listName},prices,code)
+    if(estimate.items>0)Text(stringResource(R.string.premium_basket)+": "+moneyText(estimate.total,code)+" ("+estimate.matched+"/"+estimate.items+")")
+   }
+   Text(stringResource(R.string.premium_price_hint),style=MaterialTheme.typography.bodySmall)
    if(search.isNotBlank())prices.filter{it.title.contains(search,true)&&runCatching{validateExpenseCurrency(it.currency)}.isSuccess}.take(100).forEach{p->
     ListItem(headlineContent={Text(p.title)},supportingContent={Text(p.merchant+" · "+p.date)},trailingContent={Text(moneyText(BigInteger.valueOf(p.minor),p.currency))})
    }

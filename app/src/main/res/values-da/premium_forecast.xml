@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Anslået lagertømning</string>
+    <string name="premium_compare_prices">Seneste registrerede butikspriser</string>
+    <string name="premium_basket">Delvist kurvestimat</string>
+    <string name="premium_price_hint">Registrerede enhedspriser og præcise navne, ingen omregning eller livepriser. Match / aktive varer.</string>
+    <string name="premium_next_month">Estimat for næste måned</string>
+    <string name="premium_forecast_hint">Registrerede afsluttede måneder og planlagte betalinger. Forfaldne betalinger er ikke med.</string>
+    <string name="premium_budget_plan">Opret foreslåede budgetter</string>
+    <string name="premium_budget_hint">Opret manglende kategoribudgetter for næste måned. Eksisterende grænser ændres ikke.</string>
+</resources>

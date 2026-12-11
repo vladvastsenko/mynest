@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Prognoza wyczerpania zapasów</string>
+    <string name="premium_compare_prices">Ostatnie zapisane ceny sklepów</string>
+    <string name="premium_basket">Częściowy szacunek koszyka</string>
+    <string name="premium_price_hint">Zapisane ceny jednostkowe i dokładne nazwy, bez przeliczeń i cen na żywo. Dopasowania / aktywne produkty.</string>
+    <string name="premium_next_month">Szacunek na przyszły miesiąc</string>
+    <string name="premium_forecast_hint">Zapisane zakończone miesiące i planowane płatności. Bez zaległych płatności.</string>
+    <string name="premium_budget_plan">Utwórz sugerowane budżety</string>
+    <string name="premium_budget_hint">Utwórz brakujące budżety kategorii na przyszły miesiąc. Obecne limity pozostają.</string>
+</resources>

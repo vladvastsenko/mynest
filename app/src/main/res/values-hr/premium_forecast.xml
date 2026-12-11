@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Procjena nestanka zaliha</string>
+    <string name="premium_compare_prices">Zadnje zabilježene cijene trgovina</string>
+    <string name="premium_basket">Djelomična procjena košarice</string>
+    <string name="premium_price_hint">Zabilježene jedinične cijene i točni nazivi, bez preračunavanja ili trenutnih cijena. Podudaranja / aktivni artikli.</string>
+    <string name="premium_next_month">Procjena sljedećeg mjeseca</string>
+    <string name="premium_forecast_hint">Zabilježeni završeni mjeseci i planirana plaćanja. Dospjela plaćanja nisu uključena.</string>
+    <string name="premium_budget_plan">Izradi predložene proračune</string>
+    <string name="premium_budget_hint">Izradi nedostajuće kategorijske proračune za sljedeći mjesec. Postojeća ograničenja ostaju.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Odhad vyčerpání zásob</string>
+    <string name="premium_compare_prices">Poslední zaznamenané ceny obchodů</string>
+    <string name="premium_basket">Částečný odhad košíku</string>
+    <string name="premium_price_hint">Zaznamenané jednotkové ceny a přesné názvy, bez převodu a živých cen. Shody / aktivní položky.</string>
+    <string name="premium_next_month">Odhad příštího měsíce</string>
+    <string name="premium_forecast_hint">Zaznamenané ukončené měsíce a plánované platby. Platby po splatnosti nejsou zahrnuty.</string>
+    <string name="premium_budget_plan">Vytvořit navržené rozpočty</string>
+    <string name="premium_budget_hint">Vytvořit chybějící rozpočty kategorií na příští měsíc. Stávající limity zůstanou.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Agotamiento estimado</string>
+    <string name="premium_compare_prices">Últimos precios registrados por tienda</string>
+    <string name="premium_basket">Estimación parcial de la cesta</string>
+    <string name="premium_price_hint">Precios unitarios registrados y nombres exactos, sin conversiones ni precios en directo. Coincidencias / artículos activos.</string>
+    <string name="premium_next_month">Estimación del próximo mes</string>
+    <string name="premium_forecast_hint">Meses cerrados registrados y pagos previstos. No incluye pagos vencidos.</string>
+    <string name="premium_budget_plan">Crear presupuestos sugeridos</string>
+    <string name="premium_budget_hint">Crear presupuestos de categorías que faltan para el próximo mes. No cambia límites existentes.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Estimated stock depletion</string>
+    <string name="premium_compare_prices">Latest recorded store prices</string>
+    <string name="premium_basket">Partial basket estimate</string>
+    <string name="premium_price_hint">Recorded unit prices only; exact names, no unit conversion or live prices. Matched items / all active items.</string>
+    <string name="premium_next_month">Next month estimate</string>
+    <string name="premium_forecast_hint">Based on recorded completed months and planned payments. Not a guarantee; overdue bills are not included.</string>
+    <string name="premium_budget_plan">Create suggested budgets</string>
+    <string name="premium_budget_hint">Create missing category budgets for next month. Existing limits are unchanged.</string>
+</resources>

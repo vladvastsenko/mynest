@@ -1,0 +1,10 @@
+<resources>
+    <string name="premium_stock_forecast">Прогноз окончания запасов</string>
+    <string name="premium_compare_prices">Последние цены по магазинам</string>
+    <string name="premium_basket">Частичная оценка корзины</string>
+    <string name="premium_price_hint">Только сохранённые цены за единицу, точные названия, без пересчёта единиц и текущих цен. Совпадения / все активные товары.</string>
+    <string name="premium_next_month">Прогноз на следующий месяц</string>
+    <string name="premium_forecast_hint">По записанным завершённым месяцам и плановым платежам. Это оценка, просроченные платежи не включены.</string>
+    <string name="premium_budget_plan">Создать рекомендованные бюджеты</string>
+    <string name="premium_budget_hint">Создать недостающие бюджеты по категориям на следующий месяц. Существующие лимиты не изменятся.</string>
+</resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
+import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
@@ -42,6 +43,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
     }finally{bitmap.recycle()}
 }
 @Composable fun StockScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String=""){
+    val premium=LocalPremiumUi.current
     val dao=remember(db){db.stock()}
     val products by remember(dao){dao.products()}.collectAsStateWithLifecycle(emptyList())
     val batches by remember(dao){dao.batches()}.collectAsStateWithLifecycle(emptyList())
@@ -96,6 +98,10 @@ internal fun decodeStockCode(bytes:ByteArray):String {
                 Text(listOf(p.category,p.location,p.barcode.orEmpty()).filter{it.isNotBlank()}.joinToString(" · "))
                 Text(stockText(stockTotal(batches,p.id))+" "+p.unit,style=MaterialTheme.typography.titleLarge)
                 if(stockLow(stockTotal(batches,p.id),p.minimum))Text(stringResource(R.string.s_low),color=MaterialTheme.colorScheme.error)
+                if(premium.allowed){
+                    val days=stockDepletionDays(p.id,stockTotal(batches,p.id),moves,LocalDate.now())
+                    Text(stringResource(R.string.premium_stock_forecast)+": "+(days?.let{LocalDate.now().plusDays(it).toString()}?:stringResource(R.string.smart_no_history)),style=MaterialTheme.typography.bodyMedium)
+                }else OutlinedButton(onClick=premium.open){Text(stringResource(R.string.premium_stock_forecast)+" · Premium")}
                 Row{TextButton(onClick={prefill="";mode="edit"},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={mode="delete"},enabled=!busy){Text(stringResource(R.string.delete))}}
                 if(stockLow(stockTotal(batches,p.id),p.minimum))OutlinedButton(onClick={work{db.addShortage(p.id)}},enabled=!busy){Text(stringResource(R.string.s_to_shopping))}
                 Button(onClick={mode="receive"},enabled=!busy){Text("+ "+stringResource(R.string.s_receive))}
