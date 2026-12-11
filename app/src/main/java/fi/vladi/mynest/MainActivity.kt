@@ -348,6 +348,9 @@ private sealed interface DatabaseUi {
                             Column(Modifier.weight(1f)){Text(stringResource(R.string.tagline));TextButton(onClick={route="profiles"}){Text(profiles.active.title.ifBlank{stringResource(R.string.my_home)}+" ▾")}}
                             CrownButton(access,onClick=onPlan)
                         }
+                        if(BuildConfig.DEBUG) OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(R.string.qa_title)+" · "+when(access.testPlan){TestPlan.REAL->"Google Play";TestPlan.FREE->"Free";TestPlan.PREMIUM->"Premium"})
+                        }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
                         CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,homeLinks=homeLinks)
@@ -403,6 +406,7 @@ private sealed interface DatabaseUi {
             var saving by remember { mutableStateOf(false) }
             val validRegion = (country.isBlank() || country.trim().uppercase(Locale.ROOT) in Locale.getISOCountries()) && runCatching { Currency.getInstance(currency.trim().uppercase(Locale.ROOT)) }.isSuccess
             LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if(BuildConfig.DEBUG)item{OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.qa_title)+" · "+access.testPlan.name)}}
                 item { OutlinedTextField(name, { name = it; nameEdited = true }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
                 item { OutlinedTextField(country, { country = it }, label = { Text(stringResource(R.string.country) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                 item { OutlinedTextField(currency, { currency = it }, label = { Text(stringResource(R.string.currency) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }

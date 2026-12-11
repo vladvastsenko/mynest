@@ -46,6 +46,24 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     Text("MyNest Premium",style=MaterialTheme.typography.headlineSmall)
                     Text(stringResource(planStatusLabel(state)),style=MaterialTheme.typography.titleMedium)
                 }
+                if(BuildConfig.DEBUG){
+                    var authenticating by remember{mutableStateOf(false)}
+                    var denied by remember{mutableStateOf(false)}
+                    Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.secondaryContainer)){
+                        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                            Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.titleMedium)
+                            TestPlan.entries.forEach{plan->
+                                val label=when(plan){TestPlan.REAL->"Google Play";TestPlan.FREE->"Free";TestPlan.PREMIUM->"Premium"}
+                                FilterChip(selected=state.testPlan==plan,onClick={
+                                    authenticating=true;denied=false
+                                    authenticate{ok->authenticating=false;denied=!ok;if(ok){access.selectTest(plan);onClose()}}
+                                },label={Text(label)},enabled=!authenticating,modifier=Modifier.fillMaxWidth())
+                            }
+                            if(denied)Text(stringResource(R.string.sec_auth_failed),color=MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.qa_hint),style=MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
                 if(blocked)Text(stringResource(R.string.free_needs_internet),color=MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){
@@ -66,17 +84,6 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                 }
                 Text(stringResource(R.string.premium_extra),style=MaterialTheme.typography.bodyMedium)
                 listOf(R.string.premium_stock_forecast,R.string.premium_basket,R.string.premium_next_month,R.string.premium_budget_plan,R.string.auto_backup_title,R.string.premium_homes).forEach{Text("• "+stringResource(it),style=MaterialTheme.typography.bodySmall)}
-                if(BuildConfig.DEBUG){
-                    var authenticating by remember{mutableStateOf(false)}
-                    var denied by remember{mutableStateOf(false)}
-                    Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.qa_hint),style=MaterialTheme.typography.bodySmall)
-                    TestPlan.entries.forEach{plan->
-                        val label=when(plan){TestPlan.REAL->"Google Play";TestPlan.FREE->"Free";TestPlan.PREMIUM->"Premium"}
-                        FilterChip(selected=state.testPlan==plan,onClick={authenticating=true;denied=false;authenticate{ok->authenticating=false;denied=!ok;if(ok)access.selectTest(plan)}},label={Text(label)},enabled=!authenticating)
-                    }
-                    if(denied)Text(stringResource(R.string.sec_auth_failed),color=MaterialTheme.colorScheme.error)
-                }
                 Text(stringResource(R.string.offline_limit),style=MaterialTheme.typography.bodySmall)
                 if(state.testPlan==TestPlan.REAL){
                 if(state.busy)LinearProgressIndicator(Modifier.fillMaxWidth())

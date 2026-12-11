@@ -24,12 +24,14 @@ internal fun hasInternet(context:Context):Boolean {
 }
 internal class PlayAccess(private val context:Context):PurchasesUpdatedListener {
     private val cache=LeaseStore(context)
-    // Process-only QA selection. No fake purchase, no change to lease, no backup.
+    // Persist only the debug QA choice, never a paid lease or backup credential.
     companion object {
-        @Volatile private var qa=TestPlan.REAL
-        fun permitsScheduledBackup(context:Context):Boolean=effectiveAccess(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,qa)==AccessMode.PREMIUM
+        private fun testPreference(context:Context)=context.getSharedPreferences("debug-qa-plan-v1",Context.MODE_PRIVATE)
+        private fun test(context:Context):TestPlan=if(!BuildConfig.DEBUG)TestPlan.REAL else
+            runCatching{TestPlan.valueOf(testPreference(context).getString("mode",TestPlan.REAL.name)?:TestPlan.REAL.name)}.getOrDefault(TestPlan.REAL)
+        fun permitsScheduledBackup(context:Context):Boolean=effectiveAccess(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,test(context))==AccessMode.PREMIUM
     }
-    private fun test()=if(BuildConfig.DEBUG)qa else TestPlan.REAL
+    private fun test()=test(context)
     private fun initial():AccessState{
         val t=test()
         return AccessState(mode=effectiveAccess(hasInternet(context),cache.valid(),BuildConfig.DEBUG,t),checked=t!=TestPlan.REAL,testPlan=t)
@@ -37,7 +39,8 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     private val mutable=MutableStateFlow(initial())
     fun selectTest(plan:TestPlan){
         if(!BuildConfig.DEBUG||closed)return
-        generation++;details=null;qa=plan
+        check(testPreference(context).edit().putString("mode",plan.name).commit())
+        generation++;details=null
         mutable.value=initial()
         if(plan==TestPlan.REAL)refresh()
     }
