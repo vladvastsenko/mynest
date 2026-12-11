@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Mājsaimniecības</string>
+    <string name="premium_homes_hint">Atsevišķi lokālie dati katrai mājai. Esošās mājas ir pieejamas; jaunai vajag Premium.</string>
+    <string name="premium_home_backup_hint">Manuālā kopēšana un atjaunošana attiecas uz izvēlēto māju. Automātiskās kopijas veido failu katrai mājai. Saglabājiet ID.</string>
+</resources>

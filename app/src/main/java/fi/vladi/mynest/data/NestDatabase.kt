@@ -36,19 +36,20 @@ abstract class NestDatabase : RoomDatabase() {
     abstract fun home(): HomeDao
     abstract fun restoreJournal(): RestoreJournalDao
     companion object {
-        @Volatile private var instance: NestDatabase? = null
-        fun get(context: Context): NestDatabase = instance ?: synchronized(this) {
-            instance ?: run {
+        private val instances=mutableMapOf<String,NestDatabase>()
+        fun get(context: Context,homeId:String=PRIMARY_HOME): NestDatabase = synchronized(this) {
+            require(validHomeId(homeId))
+            instances[homeId] ?: run {
                 System.loadLibrary("sqlcipher")
                 val app = context.applicationContext
-                val database = Room.databaseBuilder(app, NestDatabase::class.java, "mynest.db")
+                val database = Room.databaseBuilder(app, NestDatabase::class.java, homeDatabaseName(homeId))
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
                     database.openHelper.writableDatabase
-                    database.also { instance = it }
+                    database.also { instances[homeId] = it }
                 } catch (failure: Exception) {
                     runCatching { database.close() }
                     throw failure

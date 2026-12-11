@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Домакинства</string>
+    <string name="premium_homes_hint">Отделни локални данни за всеки дом. Съществуващите домове остават достъпни; нов изисква Premium.</string>
+    <string name="premium_home_backup_hint">Ръчното копиране и възстановяване са за избрания дом. Автоматичните копия създават файл за всеки дом. Запазете ID.</string>
+</resources>

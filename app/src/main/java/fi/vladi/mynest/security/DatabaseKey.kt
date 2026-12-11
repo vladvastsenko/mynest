@@ -25,7 +25,7 @@ internal object DatabaseKey {
         }
         val hasWrapped = encoded != null
         val database = context.getDatabasePath("mynest.db")
-        if (!hasWrapped && listOf("", "-wal", "-shm", "-journal").any { File(database.path + it).exists() }) {
+        if (!hasWrapped && (listOf("", "-wal", "-shm", "-journal").any { File(database.path + it).exists() } || context.databaseList().any{it.startsWith("mynest-home-")})) {
             error("Missing database key")
         }
         val key = (store.getKey(alias, null) as? SecretKey) ?: run {

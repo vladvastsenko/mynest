@@ -44,9 +44,15 @@ object WarrantyNotifications {
         lock.withLock {
             val now=Instant.now()
             val zone=ZoneId.systemDefault()
-            val db=NestDatabase.get(context)
-            val entries=db.calendarEntriesFlow().first()
-            val low=lowStockIds(db.stock().products().first(),db.stock().batches().first())
+            val entries=mutableListOf<CalendarEntry>()
+            val low=mutableSetOf<String>()
+            for(profile in HomeProfiles.read(context).homes){
+                try{
+                    val db=NestDatabase.get(context,profile.id)
+                    entries+=db.calendarEntriesFlow().first().map{e->e.copy(id=homeNotificationKey(profile.id,e.id),legacyKey=if(profile.id==PRIMARY_HOME)e.legacyKey else null)}
+                    low+=lowStockIds(db.stock().products().first(),db.stock().batches().first()).map{homeNotificationKey(profile.id,it)}
+                }catch(e:CancellationException){throw e}catch(_:Exception){}
+            }
             val mileage=pendingMileageAlerts(entries,now,zone)
             val alerts=(entries.flatMap{alertsBetween(it,now.minusSeconds(86400),now.plusSeconds(86400),zone)}+mileage).distinctBy{it.key}
             val next=alerts.filter{it.at>now}.minOfOrNull{it.at}?:now.plusSeconds(86400)
@@ -61,7 +67,7 @@ object WarrantyNotifications {
             val newlyLow=low-previous
             val stockEnabled=manager.getNotificationChannel(STOCK_CHANNEL)?.importance!=NotificationManager.IMPORTANCE_NONE
             if(stockEnabled&&newlyLow.isNotEmpty()){
-                val open=PendingIntent.getActivity(context,103,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val open=PendingIntent.getActivity(context,103,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true).putExtra("open_home",homeFromNotificationKey(newlyLow.first())),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 manager.notify(104,NotificationCompat.Builder(localized,STOCK_CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
             }
             stockPrefs.edit().putStringSet("delivered",if(stockEnabled)low else previous.intersect(low)).apply()
@@ -75,7 +81,7 @@ object WarrantyNotifications {
             val edit=prefs.edit()
             prefs.all.keys.filterNot{it in delivered}.forEach{edit.remove(it)}
             if(due.isNotEmpty()){
-                val open=PendingIntent.getActivity(context,101,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_calendar",true),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val open=PendingIntent.getActivity(context,101,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_calendar",true).putExtra("open_home",homeFromNotificationKey(due.first().key)),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val notification=NotificationCompat.Builder(localized,CHANNEL)
                     .setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name))
                     .setContentText(localized.getString(R.string.calendar_reminder)).setContentIntent(open).setAutoCancel(true)

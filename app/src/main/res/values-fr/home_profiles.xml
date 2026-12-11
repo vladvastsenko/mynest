@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Foyers</string>
+    <string name="premium_homes_hint">Données locales séparées pour chaque foyer. Les foyers existants restent accessibles; un nouveau nécessite Premium.</string>
+    <string name="premium_home_backup_hint">Sauvegarde et restauration manuelles concernent le foyer choisi. Les sauvegardes automatiques créent un fichier par foyer. Gardez son identifiant.</string>
+</resources>

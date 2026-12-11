@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Abitazioni</string>
+    <string name="premium_homes_hint">Dati locali separati per casa. Le case esistenti restano accessibili; crearne una richiede Premium.</string>
+    <string name="premium_home_backup_hint">Backup e ripristino manuali valgono per la casa scelta. I backup automatici creano un file per casa. Conserva il suo ID.</string>
+</resources>

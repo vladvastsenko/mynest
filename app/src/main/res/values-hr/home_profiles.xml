@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Kućanstva</string>
+    <string name="premium_homes_hint">Odvojeni lokalni podaci za svaki dom. Postojeći domovi ostaju dostupni; novi zahtijeva Premium.</string>
+    <string name="premium_home_backup_hint">Ručno kopiranje i obnova vrijede za odabrani dom. Automatske kopije stvaraju datoteku za svaki dom. Sačuvajte ID.</string>
+</resources>

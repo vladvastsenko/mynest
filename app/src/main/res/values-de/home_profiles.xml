@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Haushalte</string>
+    <string name="premium_homes_hint">Separate lokale Daten pro Haushalt. Bestehende Haushalte bleiben zugänglich; neue erfordern Premium.</string>
+    <string name="premium_home_backup_hint">Manuelle Sicherung und Wiederherstellung gelten für den gewählten Haushalt. Automatische Sicherungen erstellen je eine Datei. Haushalts-ID aufbewahren.</string>
+</resources>

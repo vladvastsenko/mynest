@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Agregados domésticos</string>
+    <string name="premium_homes_hint">Dados locais separados por casa. Casas existentes continuam acessíveis; criar uma requer Premium.</string>
+    <string name="premium_home_backup_hint">Cópia e restauro manuais aplicam-se à casa escolhida. Cópias automáticas criam um ficheiro por casa. Guarde o ID.</string>
+</resources>

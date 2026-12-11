@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Domácnosti</string>
+    <string name="premium_homes_hint">Samostatné miestne údaje pre každý domov. Existujúce domovy zostávajú dostupné; nový vyžaduje Premium.</string>
+    <string name="premium_home_backup_hint">Ručná záloha a obnova platí pre vybraný domov. Automatické zálohy vytvárajú súbor pre každý domov. Uchovajte ID.</string>
+</resources>

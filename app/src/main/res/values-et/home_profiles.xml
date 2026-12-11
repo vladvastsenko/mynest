@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Majapidamised</string>
+    <string name="premium_homes_hint">Eraldi kohalikud andmed iga kodu jaoks. Olemasolevad kodud jäävad kättesaadavaks; uus kodu nõuab Premiumi.</string>
+    <string name="premium_home_backup_hint">Käsitsi varundamine ja taastamine kehtib valitud kodu kohta. Automaatne varundus loob igale kodule eraldi faili. Säilita kodu ID.</string>
+</resources>

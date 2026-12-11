@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Kotitaloudet</string>
+    <string name="premium_homes_hint">Erilliset paikalliset tiedot jokaiselle kodille. Olemassa olevat kodit ovat käytettävissä; uusi koti vaatii Premiumin.</string>
+    <string name="premium_home_backup_hint">Manuaalinen kopiointi ja palautus koskevat valittua kotia. Automaattikopiointi luo erillisen tiedoston kullekin kodille. Säilytä tunniste.</string>
+</resources>

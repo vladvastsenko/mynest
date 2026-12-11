@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Hushåll</string>
+    <string name="premium_homes_hint">Separata lokala data för varje hem. Befintliga hem är tillgängliga; nya kräver Premium.</string>
+    <string name="premium_home_backup_hint">Manuell kopiering och återställning gäller valt hem. Automatiska kopior skapar en fil per hem. Spara hem-ID.</string>
+</resources>

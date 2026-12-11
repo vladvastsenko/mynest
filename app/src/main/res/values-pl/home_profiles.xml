@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Gospodarstwa domowe</string>
+    <string name="premium_homes_hint">Osobne dane lokalne dla każdego domu. Istniejące domy pozostają dostępne; nowy wymaga Premium.</string>
+    <string name="premium_home_backup_hint">Ręczna kopia i przywracanie dotyczą wybranego domu. Automatyczne kopie tworzą osobny plik dla każdego domu. Zachowaj ID.</string>
+</resources>

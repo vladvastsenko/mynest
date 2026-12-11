@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import androidx.core.app.LocaleManagerCompat
 import androidx.work.*
 import fi.vladi.mynest.data.NestDatabase
+import fi.vladi.mynest.data.HomeProfiles
 import fi.vladi.mynest.data.SettingsRepository
 import fi.vladi.mynest.monetization.PlayAccess
 import kotlinx.coroutines.*
@@ -106,20 +107,23 @@ internal class ScheduledBackup(private val context:Context){
    var password:CharArray?=null
    try{
     password=store.password(cfg)
-    val db=NestDatabase.get(applicationContext)
+    val profiles=HomeProfiles.read(applicationContext).homes
     val settings=SettingsRepository(applicationContext).values.first()
     val language=LocaleManagerCompat.getApplicationLocales(applicationContext).toLanguageTags().substringBefore(',')
     val tree=Uri.parse(cfg.folder)
     val parent=DocumentsContract.buildDocumentUriUsingTree(tree,DocumentsContract.getTreeDocumentId(tree))
-    val filename="MyNest-auto-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))+"-"+UUID.randomUUID().toString().take(8)+".mynest"
+    for(profile in profiles){
+    val db=NestDatabase.get(applicationContext,profile.id)
+    val filename="MyNest-auto-"+profile.id.take(8)+"-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))+"-"+UUID.randomUUID().toString().take(8)+".mynest"
     check(store.permitted(cfg))
     val uri=DocumentsContract.createDocument(applicationContext.contentResolver,parent,"application/octet-stream",filename)?:error("Cannot create backup")
     target=uri
     BackupStore(applicationContext,db).export(uri,password,BackupSettings(settings,language))
     currentCoroutineContext().ensureActive()
     check(store.permitted(cfg))
-    store.status(cfg,true)
     target=null
+    }
+    store.status(cfg,true)
     Result.success()
    }catch(e:CancellationException){throw e}
    catch(_:Exception){store.status(cfg,false);Result.failure()}

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Households</string>
+    <string name="premium_homes_hint">Separate local data for each home. Existing homes remain accessible; creating a new home requires Premium.</string>
+    <string name="premium_home_backup_hint">Manual backup and restore apply to the selected home. Automatic backups create a separate file for each home. Keep the home ID to identify files.</string>
+</resources>

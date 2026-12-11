@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Huishoudens</string>
+    <string name="premium_homes_hint">Aparte lokale gegevens per huis. Bestaande huizen blijven toegankelijk; een nieuw huis vereist Premium.</string>
+    <string name="premium_home_backup_hint">Handmatige back-up en herstel gelden voor het gekozen huis. Automatische back-ups maken een bestand per huis. Bewaar het huis-ID.</string>
+</resources>

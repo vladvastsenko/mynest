@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Namų ūkiai</string>
+    <string name="premium_homes_hint">Atskiri vietiniai duomenys kiekvieniems namams. Esami namai prieinami; naujiems reikia Premium.</string>
+    <string name="premium_home_backup_hint">Rankinė kopija ir atkūrimas taikomi pasirinktiems namams. Automatinės kopijos sukuria atskirą failą kiekvieniems namams. Saugokite ID.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Gospodinjstva</string>
+    <string name="premium_homes_hint">Ločeni lokalni podatki za vsak dom. Obstoječi domovi ostanejo dostopni; novi zahteva Premium.</string>
+    <string name="premium_home_backup_hint">Ročno kopiranje in obnova veljata za izbrani dom. Samodejne kopije ustvarijo datoteko za vsak dom. Shrani ID.</string>
+</resources>

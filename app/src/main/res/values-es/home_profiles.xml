@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Hogares</string>
+    <string name="premium_homes_hint">Datos locales separados por hogar. Los hogares existentes siguen accesibles; crear uno requiere Premium.</string>
+    <string name="premium_home_backup_hint">La copia y restauración manuales se aplican al hogar elegido. Las copias automáticas crean un archivo por hogar. Guarda su ID.</string>
+</resources>

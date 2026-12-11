@@ -95,7 +95,8 @@ class MainActivity : AppCompatActivity() {
         sharedFiles=(sharedFiles+uris+clip).filter{it.scheme=="content"}.distinct().take(30)
         intent?.action=Intent.ACTION_MAIN
     }
-    private fun consumeCalendarIntent(intent:Intent?) { if(intent?.getBooleanExtra("open_stock",false)==true){intent.removeExtra("open_stock");stockLaunch++}; if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
+    private var requestedHome by mutableStateOf("")
+    private fun consumeCalendarIntent(intent:Intent?) { intent?.getStringExtra("open_home")?.let{if(validHomeId(it))requestedHome=it;intent.removeExtra("open_home")}; if(intent?.getBooleanExtra("open_stock",false)==true){intent.removeExtra("open_stock");stockLaunch++}; if(intent?.getBooleanExtra("open_calendar",false)==true){intent.removeExtra("open_calendar");calendarLaunch++} }
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);consumeCalendarIntent(intent);consumeShare(intent) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,16 +120,26 @@ class MainActivity : AppCompatActivity() {
             DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
+            var profileError by remember{mutableStateOf(false)}
+            var profileRetry by remember{mutableIntStateOf(0)}
+            val profiles by produceState<ProfileSnapshot?>(null,profileRetry){
+                profileError=false
+                try{HomeProfiles.observe(applicationContext).collect{value=it}}catch(e:CancellationException){throw e}catch(_:Exception){profileError=true}
+            }
+            LaunchedEffect(requestedHome,profiles?.homes){
+                val id=requestedHome
+                if(id.isNotBlank()&&profiles!=null){try{if(profiles!!.homes.any{it.id==id})withContext(Dispatchers.IO){HomeProfiles.select(applicationContext,id)}}finally{requestedHome=""}}
+            }
             var welcomeDone by rememberSaveable{mutableStateOf(false)}
             var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
             var savingLanguage by remember{mutableStateOf(false)}
             var welcomeName by remember{mutableStateOf("")}
-            LaunchedEffect(s?.onboarded,welcomeDone,locked){
+            LaunchedEffect(s?.onboarded,welcomeDone,locked,profiles?.activeId){
                 welcomeName=""
-                if(s?.onboarded==true&&!welcomeDone&&!locked){
+                if(s?.onboarded==true&&!welcomeDone&&!locked&&profiles!=null){
                     try{
                         welcomeName=withContext(Dispatchers.IO){
-                            NestDatabase.get(applicationContext).households().observe().first()?.displayName.orEmpty()
+                            NestDatabase.get(applicationContext,profiles?.activeId?:PRIMARY_HOME).households().observe().first()?.displayName.orEmpty()
                         }
                     }catch(e:CancellationException){throw e}
                     catch(_:Exception){}
@@ -160,7 +171,8 @@ class MainActivity : AppCompatActivity() {
             }
             MaterialTheme(colorScheme=colors) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    if(s == null) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator()}
+                    if(profileError) Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.Center){Text(stringResource(R.string.database_unavailable));Button(onClick={profileRetry++}){Text(stringResource(R.string.retry))};var reset by remember{mutableStateOf(false)};TextButton(onClick={reset=true}){Text(stringResource(R.string.sec_delete_all))};if(reset)DeleteDataDialog(this@MainActivity){reset=false}}
+                    else if(s == null||profiles==null) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){CircularProgressIndicator()}
                     else if(!s.onboarded&&!locked) LanguagePicker(suggestedLanguage(Locale.getDefault().language),firstRun=true,busy=savingLanguage) { tag ->
                         savingLanguage=true
                         scope.launch {
@@ -175,7 +187,7 @@ class MainActivity : AppCompatActivity() {
                     else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
                     else {
-                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()}){sharedFiles=emptyList()}}
+                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester){showPlan=false}
                     }
                 }
@@ -212,7 +224,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,appLock:AppLock,activity:AppCompatActivity,onSecurityChanged:()->Unit,onLock:()->Unit,clearShare:()->Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,appLock:AppLock,activity:AppCompatActivity,onSecurityChanged:()->Unit,onLock:()->Unit,profiles:ProfileSnapshot,onManualHomeChange:()->Unit,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -221,8 +233,8 @@ private sealed interface DatabaseUi {
     val database by produceState<DatabaseUi>(DatabaseUi.Loading, context, retry) {
         value = DatabaseUi.Loading
         try {
-            val db = withContext(Dispatchers.IO) { NestDatabase.get(context) }
-            applyRestoreJournal(context,db,prefs,changeLanguage)
+            val db = withContext(Dispatchers.IO) { NestDatabase.get(context,profiles.activeId) }
+            applyRestoreJournal(context,db,prefs,changeLanguage,profiles.activeId)
             val dao = db.households()
             dao.observe().collect { value = DatabaseUi.Ready(db, dao, it) }
         } catch (e: CancellationException) { throw e }
@@ -325,7 +337,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
     ) { padding ->
         if(route == "home") {
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
@@ -333,7 +345,7 @@ private sealed interface DatabaseUi {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                            Text(stringResource(R.string.tagline),modifier=Modifier.weight(1f))
+                            Column(Modifier.weight(1f)){Text(stringResource(R.string.tagline));TextButton(onClick={route="profiles"}){Text(profiles.active.title.ifBlank{stringResource(R.string.my_home)}+" ▾")}}
                             CrownButton(access,onClick=onPlan)
                         }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -359,6 +371,8 @@ private sealed interface DatabaseUi {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
                 item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,homeLinks=homeLinks,initialRecord=linkedRecord) }
             }
+        } else if (route=="profiles") {
+            fi.vladi.mynest.feature.home.HomeProfilesScreen(context,profiles,Modifier.padding(padding),onManualHomeChange)
         } else if (route == "utilities" || route=="subscriptions") {
             key(route,linkedRecord){HomePaymentsScreen(ready.db,route,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
         } else if(route=="pets") {
@@ -409,6 +423,7 @@ private sealed interface DatabaseUi {
                     }) { Text(stringResource(R.string.save)) }
                     if (writeFailed) Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)
                 }
+                item { OutlinedButton({ route = "profiles" }) { Text(stringResource(R.string.premium_homes)) } }
                 item { OutlinedButton({ route = "dashboard" }) { Text(stringResource(R.string.dashboard_settings)) } }
                 item { OutlinedButton({ route = "language" }) { Text(stringResource(R.string.language)) } }
                 item { Text(stringResource(R.string.theme)) }
@@ -432,7 +447,7 @@ private sealed interface DatabaseUi {
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
             }
         } else if (route == "security") {
-            SecurityScreen(activity,ready.db,prefs,appLock,Modifier.padding(padding),onSecurityChanged,onLock){restoreNotice=true;route="settings";linkedRecord="";retry++}
+            SecurityScreen(activity,ready.db,prefs,appLock,Modifier.padding(padding),onSecurityChanged,onLock,profiles.activeId){restoreNotice=true;route="settings";linkedRecord="";retry++}
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }

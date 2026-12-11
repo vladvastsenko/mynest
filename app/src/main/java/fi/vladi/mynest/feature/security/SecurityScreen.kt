@@ -30,14 +30,16 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
-internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:SettingsRepository,changeLanguage:(String)->Unit){
+internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:SettingsRepository,changeLanguage:(String)->Unit,homeId:String=PRIMARY_HOME){
  val pending=db.restoreJournal().pending()?:return
  val snapshot=decodeSettings(pending.payload)
  prefs.restore(snapshot.settings)
  withContext(Dispatchers.IO){
-  for(name in listOf("calendar-delivery","warranty-delivery","stock-delivery")){
-   check(context.getSharedPreferences(name,Context.MODE_PRIVATE).edit().clear().commit())
-  }
+  val calendar=context.getSharedPreferences("calendar-delivery",Context.MODE_PRIVATE)
+  val edit=calendar.edit();calendar.all.keys.filter{homeFromNotificationKey(it)==homeId}.forEach{edit.remove(it)};check(edit.commit())
+  if(homeId==PRIMARY_HOME)check(context.getSharedPreferences("warranty-delivery",Context.MODE_PRIVATE).edit().clear().commit())
+  val stock=context.getSharedPreferences("stock-delivery",Context.MODE_PRIVATE)
+  check(stock.edit().putStringSet("delivered",stock.getStringSet("delivered",emptySet()).orEmpty().filterNot{homeFromNotificationKey(it)==homeId}.toSet()).commit())
   val manager=context.getSystemService(NotificationManager::class.java);manager.cancelAll()
  }
  if(AppCompatDelegate.getApplicationLocales().toLanguageTags()!=snapshot.language)changeLanguage(snapshot.language)
@@ -78,7 +80,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
  }
 }
-@Composable internal fun SecurityScreen(activity:AppCompatActivity,db:NestDatabase,prefs:SettingsRepository,lock:AppLock,modifier:Modifier=Modifier,onChanged:()->Unit,onLock:()->Unit,onRestored:()->Unit){
+@Composable internal fun SecurityScreen(activity:AppCompatActivity,db:NestDatabase,prefs:SettingsRepository,lock:AppLock,modifier:Modifier=Modifier,onChanged:()->Unit,onLock:()->Unit,homeId:String=PRIMARY_HOME,onRestored:()->Unit){
  val premium=LocalPremiumUi.current
  val context=activity.applicationContext
  val store=remember(db){BackupStore(context,db)}
@@ -115,7 +117,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  if(delete)DeleteDataDialog(activity){delete=false}
  if(mode in setOf("backup","restore","verify")&&(mode!="backup"||premium.allowed))BackupPasswordDialog(mode,{mode=""}){password->
   val operation=mode;mode="";result=0;pendingPassword?.fill('\u0000');pendingPassword=password
-  try{when(operation){"restore"->load.launch(arrayOf("*/*"));"verify"->verify.launch(arrayOf("*/*"));else->save.launch("MyNest-"+LocalDate.now()+".mynest")}}
+  try{when(operation){"restore"->load.launch(arrayOf("*/*"));"verify"->verify.launch(arrayOf("*/*"));else->save.launch("MyNest-"+homeId.take(8)+"-"+LocalDate.now()+".mynest")}}
   catch(_:Exception){pendingPassword?.fill('\u0000');pendingPassword=null;result=R.string.operation_failed}
  }
  Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -137,6 +139,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
   HorizontalDivider()
   Text(stringResource(R.string.sec_backup),style=MaterialTheme.typography.titleLarge)
   Text(stringResource(R.string.sec_backup_hint))
+  Text(stringResource(R.string.premium_home_backup_hint)+" · "+homeId.take(8),style=MaterialTheme.typography.bodySmall)
   Button(onClick={premium.run{mode="backup"}},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_create_backup)+premium.suffix)}
   OutlinedButton(onClick={mode="restore"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_restore))}
   OutlinedButton(onClick={mode="verify"},enabled=!busy&&!authenticating&&pendingPassword==null){Text(stringResource(R.string.sec_verify))}

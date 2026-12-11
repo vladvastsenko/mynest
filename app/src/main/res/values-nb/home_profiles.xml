@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Husholdninger</string>
+    <string name="premium_homes_hint">Separate lokale data for hvert hjem. Eksisterende hjem er tilgjengelige; nye krever Premium.</string>
+    <string name="premium_home_backup_hint">Manuell kopiering og gjenoppretting gjelder valgt hjem. Automatiske kopier lager én fil per hjem. Behold hjem-ID.</string>
+</resources>

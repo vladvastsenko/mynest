@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Háztartások</string>
+    <string name="premium_homes_hint">Külön helyi adatok minden otthonhoz. A meglévők elérhetők; új otthonhoz Premium kell.</string>
+    <string name="premium_home_backup_hint">A kézi mentés és visszaállítás a kiválasztott otthonra vonatkozik. Az automatikus mentés otthononként fájlt készít. Őrizze meg az ID-t.</string>
+</resources>

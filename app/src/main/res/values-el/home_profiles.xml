@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Νοικοκυριά</string>
+    <string name="premium_homes_hint">Ξεχωριστά τοπικά δεδομένα ανά σπίτι. Τα υπάρχοντα σπίτια παραμένουν προσβάσιμα· νέο απαιτεί Premium.</string>
+    <string name="premium_home_backup_hint">Η χειροκίνητη δημιουργία και επαναφορά αντιγράφων αφορά το επιλεγμένο σπίτι. Τα αυτόματα αντίγραφα δημιουργούν αρχείο ανά σπίτι. Φυλάξτε το ID.</string>
+</resources>

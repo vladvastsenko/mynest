@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Gospodării</string>
+    <string name="premium_homes_hint">Date locale separate pentru fiecare casă. Casele existente rămân accesibile; una nouă necesită Premium.</string>
+    <string name="premium_home_backup_hint">Copia și restaurarea manuală se aplică casei alese. Copiile automate creează fișier separat pentru fiecare casă. Păstrează ID-ul.</string>
+</resources>

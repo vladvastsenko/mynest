@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_homes">Домогосподарства</string>
+    <string name="premium_homes_hint">Окремі локальні дані для кожного дому. Наявні домівки доступні; створення нової потребує Premium.</string>
+    <string name="premium_home_backup_hint">Ручне копіювання та відновлення стосується вибраного дому. Автоматичні копії створюють файл для кожного дому. Збережіть ID.</string>
+</resources>
