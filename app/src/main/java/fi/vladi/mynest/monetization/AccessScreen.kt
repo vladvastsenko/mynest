@@ -65,6 +65,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     }
                 }
                 Text(stringResource(R.string.premium_extra),style=MaterialTheme.typography.bodyMedium)
+                listOf(R.string.premium_stock_forecast,R.string.premium_basket,R.string.premium_next_month,R.string.premium_budget_plan,R.string.auto_backup_title,R.string.premium_homes).forEach{Text("• "+stringResource(it),style=MaterialTheme.typography.bodySmall)}
                 if(BuildConfig.DEBUG){
                     var authenticating by remember{mutableStateOf(false)}
                     var denied by remember{mutableStateOf(false)}

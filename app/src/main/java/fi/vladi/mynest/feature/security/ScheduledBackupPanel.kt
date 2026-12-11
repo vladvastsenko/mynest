@@ -43,7 +43,7 @@ import kotlinx.coroutines.*
  }
  OutlinedButton(onClick={premium.run{picker.launch(null)}},enabled=enabled&&!busy){Text(stringResource(R.string.auto_backup_folder)+premium.suffix)}
  if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
- if(stop)AlertDialog(onDismissRequest={stop=false},title={Text(stringResource(R.string.auto_backup_stop))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={stop=false;error=!runCatching{store.disable()}.isSuccess;config=store.config()}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={stop=false}){Text(stringResource(R.string.back))}})
+ if(stop)AlertDialog(onDismissRequest={stop=false},title={Text(stringResource(R.string.auto_backup_stop))},text={Text(stringResource(R.string.auto_backup_hint))},confirmButton={TextButton(onClick={stop=false;error=!runCatching{store.disable()}.isSuccess;config=store.config()}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={stop=false}){Text(stringResource(R.string.back))}})
  if(setup&&folder!=null&&premium.allowed){
   var pass by remember{mutableStateOf("")};var repeat by remember{mutableStateOf("")};var days by remember{mutableIntStateOf(7)}
   AlertDialog(onDismissRequest={if(!busy){setup=false;folder=null}},title={Text(stringResource(R.string.auto_backup_title))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){

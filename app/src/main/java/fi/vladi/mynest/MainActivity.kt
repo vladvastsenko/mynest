@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity() {
             }
             LaunchedEffect(requestedHome,profiles?.homes){
                 val id=requestedHome
-                if(id.isNotBlank()&&profiles!=null){try{if(profiles!!.homes.any{it.id==id})withContext(Dispatchers.IO){HomeProfiles.select(applicationContext,id)}}finally{requestedHome=""}}
+                if(id.isNotBlank()&&profiles!=null){try{if(profiles!!.homes.any{it.id==id})withContext(Dispatchers.IO){HomeProfiles.select(applicationContext,id)}}catch(e:CancellationException){throw e}catch(_:Exception){profileError=true}finally{requestedHome=""}}
             }
             var welcomeDone by rememberSaveable{mutableStateOf(false)}
             var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}

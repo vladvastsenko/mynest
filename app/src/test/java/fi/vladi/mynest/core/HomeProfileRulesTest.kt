@@ -15,5 +15,7 @@ class HomeProfileRulesTest{
   val key=homeNotificationKey(id,"warranty:one")
   assertNotEquals("warranty:one",key);assertEquals(id,homeFromNotificationKey(key+"|2026-12-11"))
   assertEquals(PRIMARY_HOME,homeFromNotificationKey("warranty:one"))
+  val ids=(0 until MAX_HOMES).flatMap{listOf(homeNotificationNumber(it,false),homeNotificationNumber(it,true))}
+  assertEquals(MAX_HOMES*2,ids.distinct().size);assertEquals(102,homeNotificationNumber(0,false));assertEquals(104,homeNotificationNumber(0,true))
  }
 }

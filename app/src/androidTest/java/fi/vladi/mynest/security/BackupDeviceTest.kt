@@ -32,6 +32,15 @@ class BackupDeviceTest {
     val doc=DocumentStore(context,source).importBytes(raw.toByteArray(),"photo",asset.id)
     source.finance().save(ManualExpense(title="Expense",date="2020-01-01",currency="EUR",minor=123,documentId=doc))
     source.incomes().save(Income(title="Salary",date="2020-01-01",currency="EUR",minor=500))
+    val pet=Pet(title="Cat",species="Cat");source.home().savePet(pet)
+    source.home().savePetRecord(PetRecord(petId=pet.id,kind="vaccine",title="Visit",date="2020-01-01",nextDate="2027-01-01"))
+    val meter=HomeMeter(title="Water",unit="m3");source.home().saveMeter(meter)
+    source.home().saveReading(MeterReading(meterId=meter.id,date="2020-01-01",value="10.5"))
+    source.home().savePreference(ShoppingPreference("milk","Milk","Food",true,"2","L"))
+    val payment=HomePayment(module="utilities",title="Water",due="2020-01-31",currency="EUR",minor=100,months=1,anchor=31)
+    source.home().savePayment(payment)
+    val targetPet=Pet(title="Other home",species="Dog");target.home().savePet(targetPet)
+    assertNull(source.home().pet(targetPet.id));assertNull(target.home().pet(pet.id))
     val out=ByteArrayOutputStream();val password="portable device test password".toCharArray()
     val snapshot=BackupSettings(Settings(theme="dark",onboarded=true,country="FI",currency="EUR"),"ru")
     BackupStore(context,source).exportTo(out,password,snapshot)
@@ -45,6 +54,10 @@ class BackupDeviceTest {
     target.openHelper.writableDatabase.query("SELECT displayName FROM households").use{assertTrue(it.moveToFirst());assertEquals("Original household",it.getString(0))}
     assertNotNull(target.inventory().asset(asset.id));assertNotNull(target.inventory().document(doc))
     assertEquals(snapshot,decodeSettings(target.restoreJournal().pending()!!.payload))
+    assertNotNull(target.home().pet(pet.id));assertNull(target.home().pet(targetPet.id))
+    assertEquals("10.5",target.home().readingsFor(meter.id).single().value)
+    assertEquals(payment,target.home().payment(payment.id))
+    assertNotNull(source.home().pet(pet.id))
     target.openHelper.writableDatabase.query("SELECT minor FROM manual_expenses").use{assertTrue(it.moveToFirst());assertEquals(123L,it.getLong(0))}
     target.openHelper.writableDatabase.query("SELECT minor FROM incomes").use{assertTrue(it.moveToFirst());assertEquals(500L,it.getLong(0))}
     password.fill('\u0000')

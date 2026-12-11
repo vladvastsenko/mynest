@@ -44,19 +44,23 @@ object WarrantyNotifications {
         lock.withLock {
             val now=Instant.now()
             val zone=ZoneId.systemDefault()
+            val profiles=HomeProfiles.read(context).homes
             val entries=mutableListOf<CalendarEntry>()
+            val mileage=mutableListOf<CalendarAlert>()
             val low=mutableSetOf<String>()
-            for(profile in HomeProfiles.read(context).homes){
+            val failedHomes=mutableSetOf<String>()
+            for(profile in profiles){
                 try{
                     val db=NestDatabase.get(context,profile.id)
-                    entries+=db.calendarEntriesFlow().first().map{e->e.copy(id=homeNotificationKey(profile.id,e.id),legacyKey=if(profile.id==PRIMARY_HOME)e.legacyKey else null)}
+                    val localEntries=db.calendarEntriesFlow().first()
+                    entries+=localEntries.map{e->e.copy(id=homeNotificationKey(profile.id,e.id),legacyKey=if(profile.id==PRIMARY_HOME)e.legacyKey else null)}
+                    mileage+=pendingMileageAlerts(localEntries,now,zone).map{a->a.copy(key=homeNotificationKey(profile.id,a.key),legacyKey=if(profile.id==PRIMARY_HOME)a.legacyKey else null)}
                     low+=lowStockIds(db.stock().products().first(),db.stock().batches().first()).map{homeNotificationKey(profile.id,it)}
-                }catch(e:CancellationException){throw e}catch(_:Exception){}
+                }catch(e:CancellationException){throw e}catch(_:Exception){failedHomes+=profile.id}
             }
-            val mileage=pendingMileageAlerts(entries,now,zone)
             val alerts=(entries.flatMap{alertsBetween(it,now.minusSeconds(86400),now.plusSeconds(86400),zone)}+mileage).distinctBy{it.key}
             val next=alerts.filter{it.at>now}.minOfOrNull{it.at}?:now.plusSeconds(86400)
-            scheduleAt(context,next)
+            scheduleAt(context,if(failedHomes.isEmpty())next else minOf(next,now.plusSeconds(900)))
             if (!allowed(context)) return@withLock
             val manager = context.getSystemService(NotificationManager::class.java)
             val localized=localizedContext(context)
@@ -66,12 +70,17 @@ object WarrantyNotifications {
             val previous=stockPrefs.getStringSet("delivered",emptySet()).orEmpty()
             val newlyLow=low-previous
             val stockEnabled=manager.getNotificationChannel(STOCK_CHANNEL)?.importance!=NotificationManager.IMPORTANCE_NONE
-            if(stockEnabled&&newlyLow.isNotEmpty()){
-                val open=PendingIntent.getActivity(context,103,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true).putExtra("open_home",homeFromNotificationKey(newlyLow.first())),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                manager.notify(104,NotificationCompat.Builder(localized,STOCK_CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
+            val newGroups=newlyLow.groupBy(::homeFromNotificationKey)
+            profiles.forEachIndexed{index,profile->
+                val notificationId=homeNotificationNumber(index,true)
+                if(stockEnabled&&profile.id in newGroups){
+                    val open=PendingIntent.getActivity(context,notificationId-1,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_stock",true).putExtra("open_home",profile.id),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    manager.notify(notificationId,NotificationCompat.Builder(localized,STOCK_CHANNEL).setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name)).setContentText(localized.getString(R.string.s_low_alert)).setContentIntent(open).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build())
+                }
+                if(profile.id !in failedHomes&&low.none{homeFromNotificationKey(it)==profile.id})manager.cancel(notificationId)
             }
-            stockPrefs.edit().putStringSet("delivered",if(stockEnabled)low else previous.intersect(low)).apply()
-            if(low.isEmpty())manager.cancel(104)
+            val retained=previous.filter{homeFromNotificationKey(it) in failedHomes}
+            stockPrefs.edit().putStringSet("delivered",(if(stockEnabled)low else previous.intersect(low))+retained).apply()
             if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return@withLock
             val prefs=context.getSharedPreferences("calendar-delivery",Context.MODE_PRIVATE)
             val activeMileage=mileage.map{it.key}.toSet()
@@ -80,14 +89,19 @@ object WarrantyNotifications {
             val due=alerts.filter{it.at<=now && it.key !in delivered && (it.legacyKey==null||it.legacyKey !in legacy)}
             val edit=prefs.edit()
             prefs.all.keys.filterNot{it in delivered}.forEach{edit.remove(it)}
-            if(due.isNotEmpty()){
-                val open=PendingIntent.getActivity(context,101,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_calendar",true).putExtra("open_home",homeFromNotificationKey(due.first().key)),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                val notification=NotificationCompat.Builder(localized,CHANNEL)
-                    .setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name))
-                    .setContentText(localized.getString(R.string.calendar_reminder)).setContentIntent(open).setAutoCancel(true)
-                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build()
-                manager.notify(102,notification)
-                due.forEach{edit.putLong(it.key,now.epochSecond)}
+            val dueGroups=due.groupBy{homeFromNotificationKey(it.key)}
+            profiles.forEachIndexed{index,profile->
+                val group=dueGroups[profile.id].orEmpty()
+                if(group.isNotEmpty()){
+                    val id=homeNotificationNumber(index,false)
+                    val open=PendingIntent.getActivity(context,id-1,Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open_calendar",true).putExtra("open_home",profile.id),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    val notification=NotificationCompat.Builder(localized,CHANNEL)
+                        .setSmallIcon(R.drawable.ic_reminder).setContentTitle(localized.getString(R.string.app_name))
+                        .setContentText(localized.getString(R.string.calendar_reminder)).setContentIntent(open).setAutoCancel(true)
+                        .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER).build()
+                    manager.notify(id,notification)
+                    group.forEach{edit.putLong(it.key,now.epochSecond)}
+                }
             }
             edit.apply()
         }

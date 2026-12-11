@@ -31,6 +31,7 @@ internal data class ProfileSnapshot(val homes:List<HomeProfile>,val activeId:Str
 }
 internal fun homeNotificationKey(id:String,key:String)=if(id==PRIMARY_HOME)key else "home@"+id+":"+key
 internal fun homeFromNotificationKey(key:String):String=if(key.startsWith("home@"))key.substringAfter("home@").substringBefore(":").takeIf(::validHomeId)?:PRIMARY_HOME else PRIMARY_HOME
+internal fun homeNotificationNumber(index:Int,stock:Boolean):Int{require(index in 0 until MAX_HOMES);return if(index==0){if(stock)104 else 102}else 1000+index*10+if(stock)4 else 2}
 internal object HomeProfiles{
  private val current=MutableStateFlow<ProfileSnapshot?>(null)
  private const val ALIAS="mynest.household-registry.v1"
