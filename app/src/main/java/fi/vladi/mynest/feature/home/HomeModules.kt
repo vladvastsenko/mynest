@@ -23,11 +23,11 @@ import java.math.BigInteger
 import java.util.Locale
 import java.util.UUID
 
-@Composable private fun HField(value:String,change:(String)->Unit,label:Int,busy:Boolean=false){
+@Composable internal fun HField(value:String,change:(String)->Unit,label:Int,busy:Boolean=false){
  OutlinedTextField(value,change,label={Text(stringResource(label))},enabled=!busy,modifier=Modifier.fillMaxWidth())
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun HDate(value:String,change:(String)->Unit,label:Int,optional:Boolean=false,busy:Boolean=false){
+@Composable internal fun HDate(value:String,change:(String)->Unit,label:Int,optional:Boolean=false,busy:Boolean=false){
  var show by remember{mutableStateOf(false)}
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
   OutlinedButton(onClick={show=true},enabled=!busy,modifier=Modifier.weight(1f)){Text(stringResource(label)+": "+value.ifBlank{"—"})}
@@ -44,10 +44,10 @@ import java.util.UUID
  Box{OutlinedButton(onClick={open=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(options.firstOrNull{it.first==value}?.second?:value)}
  DropdownMenu(expanded=open,onDismissRequest={open=false}){options.forEach{(key,label)->DropdownMenuItem(text={Text(label)},onClick={change(key);open=false})}}}
 }
-@Composable private fun HDialog(title:Int,busy:Boolean,valid:Boolean,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit){
+@Composable internal fun HDialog(title:Int,busy:Boolean,valid:Boolean,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit){
  AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text(stringResource(title))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)},confirmButton={TextButton(onClick=onSave,enabled=valid&&!busy){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})
 }
-@Composable private fun HDelete(busy:Boolean,onClose:()->Unit,onDelete:()->Unit){
+@Composable internal fun HDelete(busy:Boolean,onClose:()->Unit,onDelete:()->Unit){
  AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick=onDelete,enabled=!busy){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick=onClose,enabled=!busy){Text(stringResource(R.string.back))}})
 }
 @Composable private fun HActions(busy:Boolean,onEdit:()->Unit,onDelete:()->Unit){

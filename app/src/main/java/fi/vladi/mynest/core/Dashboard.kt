@@ -1,8 +1,10 @@
 package fi.vladi.mynest.core
-val dashboardSections = listOf("assets","transport","supplies","care","documents","shopping","expenses","income","utilities","subscriptions","pets","settings")
+val dashboardSections = listOf("assets","transport","medicine","supplies","care","documents","shopping","expenses","income","subscriptions","pets","utilities")
 data class DashboardLayout(val order: List<String> = dashboardSections, val hidden: Set<String> = emptySet()) {
     fun normalized(): DashboardLayout {
-        val known = order.map { if(it=="calendar") "income" else it }.filter { it in dashboardSections }.distinct()
+        val migrated = order.map { if(it=="calendar") "income" else it }.filter { it in dashboardSections }.distinct().toMutableList()
+        if("medicine" !in migrated){ migrated.remove("utilities"); migrated.add(minOf(2,migrated.size),"medicine"); migrated.add("utilities") }
+        val known=migrated
         return DashboardLayout(known + dashboardSections.filterNot { it in known }, hidden.intersect(dashboardSections.toSet()) - "settings")
     }
     fun moved(id: String, delta: Int): DashboardLayout {

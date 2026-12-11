@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Aptieciņa</string>
+    <string name="med_quantity">Daudzums / iepakojums</string>
+    <string name="med_person">Kam</string>
+    <string name="med_dose">Noteiktā deva</string>
+    <string name="med_start">Kursa sākums</string>
+    <string name="med_end">Kursa beigas</string>
+    <string name="med_times">Laiki (HH:mm, komats)</string>
+</resources>

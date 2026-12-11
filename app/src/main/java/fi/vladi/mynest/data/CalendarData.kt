@@ -48,6 +48,6 @@ fun calendarEntries(events:List<NestEvent>,assets:List<Asset>,warranties:List<Wa
 fun NestDatabase.calendarEntriesFlow():Flow<List<CalendarEntry>> {
  val base=combine(combine(calendar().observe(),inventory().assets(),inventory().allWarranties(),inventory().documents()){e,a,w,d-> CalendarSources(e,a,w,d)},combine(transport().vehicles(),transport().plans(),transport().logs()){v,p,l->Triple(v,p,l)},combine(stock().products(),stock().batches()){p,b->p to b},care().plans()){s,t,stock,care->calendarEntries(s.events,s.assets,s.warranties,s.documents,t.first,t.second,t.third,stock.first,stock.second,care)}
  val homeEvents=combine(calendar().observe(),home().payments(),home().pets(),home().petRecords()){e,p,pets,records->homeCalendarEntries(e,p,pets,records)}
- return combine(base,homeEvents){a,b->a+b}
+ return combine(base,homeEvents,medicine().observe()){a,b,m->a+b+medicineCalendarEntries(m)}
 }
 private data class CalendarSources(val events:List<NestEvent>,val assets:List<Asset>,val warranties:List<Warranty>,val documents:List<NestDocument>)

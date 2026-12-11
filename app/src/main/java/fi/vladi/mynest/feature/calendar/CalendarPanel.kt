@@ -31,7 +31,7 @@ import java.time.temporal.WeekFields
 import java.util.UUID
 import kotlinx.coroutines.delay
 
-private val moduleLabels=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"supplies" to R.string.supplies,"care" to R.string.home_care,"documents" to R.string.documents,"shopping" to R.string.shopping,"expenses" to R.string.expenses,"income" to R.string.income,"utilities" to R.string.h_utilities,"subscriptions" to R.string.h_subscriptions,"pets" to R.string.h_pets)
+private val moduleLabels=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"supplies" to R.string.supplies,"care" to R.string.home_care,"documents" to R.string.documents,"shopping" to R.string.shopping,"expenses" to R.string.expenses,"income" to R.string.income,"utilities" to R.string.h_utilities,"subscriptions" to R.string.h_subscriptions,"pets" to R.string.h_pets,"medicine" to R.string.med_cabinet)
 private val repeatLabels=mapOf("none" to R.string.repeat_none,"daily" to R.string.repeat_daily,"weekly" to R.string.repeat_weekly,"monthly" to R.string.repeat_monthly,"yearly" to R.string.repeat_yearly)
 private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color(0xFF52866C),"transport" to Color(0xFF4375AD),"supplies" to Color(0xFFB07D32),"care" to Color(0xFF8961AB),"documents" to Color(0xFF388A86),"shopping" to Color(0xFFC26D52),"expenses" to Color(0xFF828637),"income" to Color(0xFF437F68))
 
@@ -75,7 +75,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 Text(selectedLabel,style=MaterialTheme.typography.labelLarge)
                 if(events.isEmpty())Text(stringResource(R.string.no_events),style=MaterialTheme.typography.bodySmall)
                 events.forEach{ e ->
-                    Row(Modifier.fillMaxWidth().clickable{editorId=e.id}.padding(vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Row(Modifier.fillMaxWidth().clickable{if(e.module=="medicine"&&e.automatic)onOpen(e.module,e.recordId)else editorId=e.id}.padding(vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         Surface(color=moduleColors[e.module]?:MaterialTheme.colorScheme.primary,shape=MaterialTheme.shapes.small,modifier=Modifier.size(8.dp)){}
                         Text(e.time.format(DateTimeFormatter.ofPattern("HH:mm")),style=MaterialTheme.typography.labelMedium)
                         Column(Modifier.weight(1f)){

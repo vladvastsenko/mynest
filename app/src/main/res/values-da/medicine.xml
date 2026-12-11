@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Medicinskab</string>
+    <string name="med_quantity">Mængde / pakning</string>
+    <string name="med_person">Til hvem</string>
+    <string name="med_dose">Ordineret dosis</string>
+    <string name="med_start">Kurstart</string>
+    <string name="med_end">Kurslut</string>
+    <string name="med_times">Daglige tider (HH:mm, komma)</string>
+</resources>

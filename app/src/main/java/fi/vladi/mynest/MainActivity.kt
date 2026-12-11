@@ -205,6 +205,7 @@ class MainActivity : AppCompatActivity() {
 
 private data class Section(val id: String, val title: Int, val icon: ImageVector, val color: Long)
 private val sections = listOf(
+    Section("medicine", R.string.med_cabinet, Icons.Outlined.MedicalServices, 0xFFF3DFE4),
     Section("assets", R.string.assets, Icons.Outlined.Home, 0xFFE0EADE),
     Section("transport", R.string.transport, Icons.Outlined.DirectionsCar, 0xFFDCE7F2),
     Section("supplies", R.string.supplies, Icons.Outlined.Inventory2, 0xFFF5E8D0),
@@ -270,7 +271,8 @@ private sealed interface DatabaseUi {
     val allIncomes by remember(ready.db){ready.db.incomes().observe()}.collectAsStateWithLifecycle(emptyList())
     val homePayments by remember(ready.db){ready.db.home().payments()}.collectAsStateWithLifecycle(emptyList())
     val homePets by remember(ready.db){ready.db.home().pets()}.collectAsStateWithLifecycle(emptyList())
-    val homeLinks=homeRecordLinks(homePayments,homePets)
+    val medicines by remember(ready.db){ready.db.medicine().observe()}.collectAsStateWithLifecycle(emptyList())
+    val homeLinks=homeRecordLinks(homePayments,homePets)+("medicine" to medicines.map{it.id to it.title})
     val allShopping by remember(ready.db){ready.db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
@@ -318,7 +320,7 @@ private sealed interface DatabaseUi {
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("income", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar","utilities","subscriptions","pets")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
+    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar","utilities","subscriptions","pets","medicine")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
@@ -376,6 +378,8 @@ private sealed interface DatabaseUi {
             }
         } else if (route=="profiles") {
             fi.vladi.mynest.feature.home.HomeProfilesScreen(context,profiles,Modifier.padding(padding),onManualHomeChange)
+        } else if (route == "medicine") {
+            key(route,linkedRecord){fi.vladi.mynest.feature.medicine.MedicineScreen(ready.db,Modifier.padding(padding),linkedRecord,openNotifications)}
         } else if (route == "utilities" || route=="subscriptions") {
             key(route,linkedRecord){HomePaymentsScreen(ready.db,route,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
         } else if(route=="pets") {

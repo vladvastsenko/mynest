@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Trusă medicală</string>
+    <string name="med_quantity">Cantitate / ambalaj</string>
+    <string name="med_person">Pentru cine</string>
+    <string name="med_dose">Doza prescrisă</string>
+    <string name="med_start">Început tratament</string>
+    <string name="med_end">Sfârșit tratament</string>
+    <string name="med_times">Ore zilnice (HH:mm, virgulă)</string>
+</resources>

@@ -5,14 +5,14 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-val calendarModules = listOf("personal","assets","transport","supplies","care","documents","shopping","expenses","income","utilities","subscriptions","pets")
+val calendarModules = listOf("personal","assets","transport","supplies","care","documents","shopping","expenses","income","utilities","subscriptions","pets","medicine")
 val calendarRepeats = listOf("none","daily","weekly","monthly","yearly")
 const val MAX_REMINDER_MINUTES = 5_256_000
 data class CalendarEntry(
     val id:String, val title:String, val date:LocalDate, val time:LocalTime,
     val module:String="personal", val recordId:String="", val repeat:String="none",
     val reminders:List<Int> = listOf(0), val notes:String="", val automatic:Boolean=false,
-    val legacyKey:String?=null
+    val legacyKey:String?=null, val endsOn:LocalDate?=null
 )
 fun reminderOffsets(raw:String):List<Int> {
     if(raw.isBlank()) return emptyList()
@@ -25,7 +25,8 @@ fun monthCells(month:YearMonth, locale:Locale):List<LocalDate?> {
     val offset=Math.floorMod(first.dayOfWeek.value-WeekFields.of(locale).firstDayOfWeek.value,7)
     return List(42){ i -> (i-offset+1).takeIf { it in 1..month.lengthOfMonth() }?.let(month::atDay) }
 }
-fun occurrences(entry:CalendarEntry, from:LocalDate, to:LocalDate):List<LocalDate> {
+fun occurrences(entry:CalendarEntry, from:LocalDate, through:LocalDate):List<LocalDate> {
+    val to=entry.endsOn?.let{minOf(through,it)}?:through
     if(to<from || to<entry.date) return emptyList()
     val start=maxOf(from,entry.date)
     if(entry.repeat=="none") return listOf(entry.date).filter{it in start..to}

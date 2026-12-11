@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Armadio dei medicinali</string>
+    <string name="med_quantity">Quantità / confezione</string>
+    <string name="med_person">Per chi</string>
+    <string name="med_dose">Dose prescritta</string>
+    <string name="med_start">Inizio terapia</string>
+    <string name="med_end">Fine terapia</string>
+    <string name="med_times">Orari giornalieri (HH:mm, virgola)</string>
+</resources>

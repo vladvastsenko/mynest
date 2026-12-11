@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Medicinskåp</string>
+    <string name="med_quantity">Mängd / förpackning</string>
+    <string name="med_person">För vem</string>
+    <string name="med_dose">Ordinerad dos</string>
+    <string name="med_start">Kurens början</string>
+    <string name="med_end">Kurens slut</string>
+    <string name="med_times">Dagliga tider (HH:mm, kommatecken)</string>
+</resources>

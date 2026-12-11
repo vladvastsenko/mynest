@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Farmácia doméstica</string>
+    <string name="med_quantity">Quantidade / embalagem</string>
+    <string name="med_person">Para quem</string>
+    <string name="med_dose">Dose prescrita</string>
+    <string name="med_start">Início do tratamento</string>
+    <string name="med_end">Fim do tratamento</string>
+    <string name="med_times">Horas diárias (HH:mm, vírgula)</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Οικιακό φαρμακείο</string>
+    <string name="med_quantity">Ποσότητα / συσκευασία</string>
+    <string name="med_person">Για ποιον</string>
+    <string name="med_dose">Συνταγογραφημένη δόση</string>
+    <string name="med_start">Έναρξη αγωγής</string>
+    <string name="med_end">Λήξη αγωγής</string>
+    <string name="med_times">Ώρες (HH:mm, κόμμα)</string>
+</resources>

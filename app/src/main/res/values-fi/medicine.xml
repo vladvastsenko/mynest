@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Lääkekaappi</string>
+    <string name="med_quantity">Määrä / pakkaus</string>
+    <string name="med_person">Kenelle</string>
+    <string name="med_dose">Annos ohjeen mukaan</string>
+    <string name="med_start">Kuurin alku</string>
+    <string name="med_end">Kuurin loppu</string>
+    <string name="med_times">Päivittäiset ajat (HH:mm, pilkulla)</string>
+</resources>

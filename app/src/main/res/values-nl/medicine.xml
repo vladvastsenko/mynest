@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Medicijnkast</string>
+    <string name="med_quantity">Aantal / verpakking</string>
+    <string name="med_person">Voor wie</string>
+    <string name="med_dose">Voorgeschreven dosis</string>
+    <string name="med_start">Start kuur</string>
+    <string name="med_end">Einde kuur</string>
+    <string name="med_times">Dagelijkse tijden (HH:mm, komma)</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Vaistinėlė</string>
+    <string name="med_quantity">Kiekis / pakuotė</string>
+    <string name="med_person">Kam</string>
+    <string name="med_dose">Paskirta dozė</string>
+    <string name="med_start">Kurso pradžia</string>
+    <string name="med_end">Kurso pabaiga</string>
+    <string name="med_times">Laikai (HH:mm, kablelis)</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Домашна аптечка</string>
+    <string name="med_quantity">Количество / опаковка</string>
+    <string name="med_person">За кого</string>
+    <string name="med_dose">Предписана доза</string>
+    <string name="med_start">Начало на курса</string>
+    <string name="med_end">Край на курса</string>
+    <string name="med_times">Часове (HH:mm, запетая)</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Lékárnička</string>
+    <string name="med_quantity">Množství / balení</string>
+    <string name="med_person">Pro koho</string>
+    <string name="med_dose">Předepsaná dávka</string>
+    <string name="med_start">Začátek kúry</string>
+    <string name="med_end">Konec kúry</string>
+    <string name="med_times">Časy (HH:mm, čárka)</string>
+</resources>

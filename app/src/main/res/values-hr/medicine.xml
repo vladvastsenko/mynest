@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Kućna ljekarna</string>
+    <string name="med_quantity">Količina / pakiranje</string>
+    <string name="med_person">Za koga</string>
+    <string name="med_dose">Propisana doza</string>
+    <string name="med_start">Početak terapije</string>
+    <string name="med_end">Kraj terapije</string>
+    <string name="med_times">Dnevna vremena (HH:mm, zarez)</string>
+</resources>

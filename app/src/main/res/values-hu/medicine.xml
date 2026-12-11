@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Házi patika</string>
+    <string name="med_quantity">Mennyiség / csomag</string>
+    <string name="med_person">Kinek</string>
+    <string name="med_dose">Előírt adag</string>
+    <string name="med_start">Kúra kezdete</string>
+    <string name="med_end">Kúra vége</string>
+    <string name="med_times">Napi időpontok (HH:mm, vessző)</string>
+</resources>

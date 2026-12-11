@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Ravimikapp</string>
+    <string name="med_quantity">Kogus / pakend</string>
+    <string name="med_person">Kellele</string>
+    <string name="med_dose">Määratud annus</string>
+    <string name="med_start">Kuuri algus</string>
+    <string name="med_end">Kuuri lõpp</string>
+    <string name="med_times">Kellaajad (HH:mm, komaga)</string>
+</resources>

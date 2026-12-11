@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Botiquín</string>
+    <string name="med_quantity">Cantidad / envase</string>
+    <string name="med_person">Para quién</string>
+    <string name="med_dose">Dosis prescrita</string>
+    <string name="med_start">Inicio del tratamiento</string>
+    <string name="med_end">Fin del tratamiento</string>
+    <string name="med_times">Horas diarias (HH:mm, coma)</string>
+</resources>

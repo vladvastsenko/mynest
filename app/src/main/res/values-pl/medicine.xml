@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Apteczka</string>
+    <string name="med_quantity">Ilość / opakowanie</string>
+    <string name="med_person">Dla kogo</string>
+    <string name="med_dose">Zalecona dawka</string>
+    <string name="med_start">Początek kuracji</string>
+    <string name="med_end">Koniec kuracji</string>
+    <string name="med_times">Godziny (HH:mm, przecinek)</string>
+</resources>

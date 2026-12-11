@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Hausapotheke</string>
+    <string name="med_quantity">Menge / Packung</string>
+    <string name="med_person">Für wen</string>
+    <string name="med_dose">Verordnete Dosis</string>
+    <string name="med_start">Beginn der Einnahme</string>
+    <string name="med_end">Ende der Einnahme</string>
+    <string name="med_times">Tägliche Zeiten (HH:mm, Komma)</string>
+</resources>

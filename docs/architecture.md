@@ -75,3 +75,6 @@ Favorites are editable reusable templates; category assignments may be edited fo
 Household isolation: stable primary database mynest.db and UUID-based secondary database names; per-profile Room instance, encrypted local profile registry, UI composition keyed by active profile, reminders namespaced by profile, scheduled backups separately export each profile. Missing registry or DB key fails closed. Backup/restore never implicitly merges or deletes another profile. Limit 20 profiles. No server.
 
 Portable backup passwords accept 4–256 UTF-16 code units for creation, verification, restore and scheduled backups. Long unique passwords remain strongly recommended because portable archives are exposed to offline guessing. PBKDF2 rounds, AES-GCM format and compatibility remain unchanged. No change to device authentication or APK signing.
+
+## Medicine cabinet (Room 15)
+Local encrypted medicines and linked document photos; expiry reminders and daily user-entered dose times with optional course end, projected into the existing calendar and per-home notification scheduler. No prescribing or dose calculations. Backup schema 15 accepts 11–14; original photos remain in the document archive after unlinking. Android inexact alarms may be delayed; not a medical alarm. Device validation pending.

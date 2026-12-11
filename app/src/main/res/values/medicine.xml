@@ -1,0 +1,9 @@
+<resources>
+    <string name="med_cabinet">Medicine cabinet</string>
+    <string name="med_quantity">Quantity / package</string>
+    <string name="med_person">For whom</string>
+    <string name="med_dose">Dose (as prescribed)</string>
+    <string name="med_start">Course start</string>
+    <string name="med_end">Course end</string>
+    <string name="med_times">Daily times (HH:mm, comma-separated)</string>
+</resources>
