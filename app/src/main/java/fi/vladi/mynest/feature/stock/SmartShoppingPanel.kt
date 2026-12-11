@@ -22,8 +22,11 @@ import java.math.BigInteger
  val manual by remember(db){db.shopping().purchases()}.collectAsStateWithLifecycle(emptyList())
  val imports by remember(db){db.shopping().imports()}.collectAsStateWithLifecycle(emptyList())
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
+ val preferences by remember(db){db.home().preferences()}.collectAsStateWithLifecycle(emptyList())
  val today=LocalDate.now()
- if(tab==2){
+ if(tab==3){
+  FavoritesPanel(db,preferences,products,receipts,manual,items,busy,onAdd)
+ }else if(tab==2){
   val suggestions=remember(products,batches,moves,receipts,manual,imports,items,today){shoppingSuggestions(products,batches,moves,receipts,manual,imports,items,today)}
   var picked by rememberSaveable{mutableStateOf(arrayListOf<String>())}
   Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -68,6 +71,14 @@ import java.math.BigInteger
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(row.month);Text(moneyText(row.total,code))}
       LinearProgressIndicator(progress={if(max.signum()==0)0f else (row.total.abs().toDouble()/max.toDouble()).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
      }
+     Text(stringResource(R.string.h_category_totals),style=MaterialTheme.typography.titleMedium)
+     val categoryRows=purchaseCategoryTotals(receipts,code,month,preferences,products,batches,imports)
+     val categoryMax=categoryRows.maxOfOrNull{it.second.abs()}?:BigInteger.ZERO
+     categoryRows.forEach{(category,total)->
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(category.ifBlank{stringResource(R.string.h_uncategorized)},modifier=Modifier.weight(1f));Text(moneyText(total,code))}
+      LinearProgressIndicator(progress={if(categoryMax.signum()==0)0f else (total.abs().toDouble()/categoryMax.toDouble()).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
+     }
+     Text(stringResource(R.string.h_category_hint),style=MaterialTheme.typography.bodySmall)
      current.filter{it.receipt.currency==code&&it.receipt.totalMinor!=null}.groupBy{it.receipt.merchant}.entries.sortedByDescending{e->e.value.sumOf{it.receipt.totalMinor?:0L}}.forEach{(merchant,rows)->
       if(merchant.isNotBlank())Text(merchant+" · "+moneyText(rows.fold(BigInteger.ZERO){a,b->a+BigInteger.valueOf(b.receipt.totalMinor!!)},code))
      }

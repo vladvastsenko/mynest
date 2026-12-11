@@ -17,6 +17,7 @@ import java.util.UUID
 
 @Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onStock:(String)->Unit){
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
+ val preferences by remember(db){db.home().preferences()}.collectAsStateWithLifecycle(emptyList())
  var tab by rememberSaveable{mutableIntStateOf(0)}
  var recordFilter by rememberSaveable{mutableStateOf(initialRecord)}
  var listFilter by rememberSaveable{mutableStateOf<String?>(null)}
@@ -61,10 +62,15 @@ import java.util.UUID
  LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
   if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
   if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
-  item{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-   FilterChip(selected=tab==0,onClick={tab=0},label={Text(stringResource(R.string.shopping))},modifier=Modifier.weight(1f))
-   FilterChip(selected=tab==1,onClick={tab=1},label={Text(stringResource(R.string.smart_statistics))},modifier=Modifier.weight(1f))
-   FilterChip(selected=tab==2,onClick={tab=2},label={Text(stringResource(R.string.smart_suggestions))},modifier=Modifier.weight(1f))
+  item{Column{
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+    FilterChip(selected=tab==0,onClick={tab=0},label={Text(stringResource(R.string.shopping))},modifier=Modifier.weight(1f))
+    FilterChip(selected=tab==1,onClick={tab=1},label={Text(stringResource(R.string.smart_statistics))},modifier=Modifier.weight(1f))
+   }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+    FilterChip(selected=tab==2,onClick={tab=2},label={Text(stringResource(R.string.smart_suggestions))},modifier=Modifier.weight(1f))
+    FilterChip(selected=tab==3,onClick={tab=3},label={Text(stringResource(R.string.h_favorites))},modifier=Modifier.weight(1f))
+   }
   }}
   if(tab!=0){
    item{SmartShoppingPanel(db,tab,listFilter.orEmpty(),busy,onAdd={selected->work{db.addSmartPurchases(selected,listFilter.orEmpty());tab=0;recordFilter=""}})}
@@ -78,6 +84,8 @@ import java.util.UUID
   items(items.filter{(listFilter==null||it.listName==listFilter)&&(recordFilter.isBlank()||it.id==recordFilter)},key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(entry.listName);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
    Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
+   val pref=preferences.firstOrNull{it.id==purchaseKey(entry.title)}
+   TextButton(onClick={work{db.home().savePreference((pref?:ShoppingPreference(purchaseKey(entry.title),entry.title,quantity=entry.quantity,unit=entry.unit)).copy(favorite=pref?.favorite!=true))}},enabled=!busy){Text((if(pref?.favorite==true)"★ " else "☆ ")+stringResource(R.string.h_favorite))}
    if(entry.productId==null&&!entry.done)OutlinedButton(onClick={work{db.confirmUnlinkedPurchase(entry)}},enabled=!busy){Text(stringResource(R.string.smart_confirm_purchase))}
    if(entry.productId!=null&&!entry.done)OutlinedButton(onClick={receiving=entry.id},enabled=!busy){Text(stringResource(R.string.s_receive))}
    entry.productId?.let{id->TextButton(onClick={onStock(id)}){Text(stringResource(R.string.open_record))}}

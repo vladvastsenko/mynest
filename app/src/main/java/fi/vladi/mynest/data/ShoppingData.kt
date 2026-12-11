@@ -100,6 +100,6 @@ suspend fun NestDatabase.addSmartPurchases(suggestions:List<ShoppingSuggestion>,
   val active=old.any{!it.done&&(if(p!=null)it.productId==p.id||it.productId==null&&purchaseKey(it.title)==purchaseKey(p.title) else purchaseKey(it.title)==purchaseKey(s.title))}
   if(active)continue
   val prior=p?.let{dao.linked(it.id)}
-  dao.save(ShoppingItem(prior?.id?:UUID.randomUUID().toString(),p?.title?:s.title,s.quantity,p?.unit?:s.unit,p?.id,false,prior?.listName?:listName))
+  dao.save(ShoppingItem(prior?.id?:UUID.randomUUID().toString(),p?.title?:s.title,s.quantity,p?.unit?:s.unit,p?.id,false,listName))
  }
 }

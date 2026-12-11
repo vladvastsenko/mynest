@@ -72,3 +72,35 @@ fun purchaseMonths(receipts:List<ReceiptBundle>,currency:String,end:YearMonth)=
 data class PurchasePrice(val title:String,val merchant:String,val date:String,val currency:String,val minor:Long)
 fun purchasePrices(receipts:List<ReceiptBundle>):List<PurchasePrice> =
  receipts.flatMap{b->b.lines.mapNotNull{l->l.unitMinor?.takeIf{it>=0&&l.name.isNotBlank()}?.let{PurchasePrice(l.name,b.receipt.merchant,b.receipt.date,b.receipt.currency,it)}}}.sortedByDescending{it.date}
+
+/** Signed receipt lines plus residual reconcile exactly to known receipt totals, per currency. */
+fun purchaseCategoryTotals(receipts:List<ReceiptBundle>,currency:String,month:String,preferences:List<ShoppingPreference>,products:List<StockProduct>,batches:List<StockBatch>,imports:List<StockReceiptImport>):List<Pair<String,BigInteger>>{
+ val prefs=preferences.associateBy{it.id}
+ val byName=products.groupBy{purchaseKey(it.title)}
+ val byProduct=products.associateBy{it.id}
+ val byBatch=batches.associateBy{it.id}
+ val imported=imports.associateBy{it.documentId to it.position}
+ val totals=linkedMapOf<String,BigInteger>()
+ fun add(key:String,value:BigInteger){totals[key]=(totals[key]?:BigInteger.ZERO)+value}
+ receipts.filter{it.receipt.currency==currency&&it.receipt.date.startsWith(month+"-")&&it.receipt.totalMinor!=null}.forEach{b->
+  var sum=BigInteger.ZERO
+  b.lines.forEach{line->
+   val amount=line.amountMinor?:return@forEach
+   val p=imported[b.receipt.documentId to line.position]?.let{byBatch[it.batchId]}?.let{byProduct[it.productId]}?:byName[purchaseKey(line.name)]?.singleOrNull()
+   val category=prefs[purchaseKey(line.name)]?.category?.trim()?.takeIf{it.isNotBlank()}?:p?.let{prefs[purchaseKey(it.title)]?.category?.trim()?.takeIf{c->c.isNotBlank()}?:it.category.trim()}.orEmpty()
+   val n=BigInteger.valueOf(amount)
+   sum+=n;add(category,n)
+  }
+  val residual=BigInteger.valueOf(b.receipt.totalMinor!!)-sum
+  if(residual.signum()!=0)add("",residual)
+ }
+ return totals.entries.filter{it.value.signum()!=0}.map{it.key to it.value}.sortedByDescending{it.second}
+}
+fun favoriteSuggestions(preferences:List<ShoppingPreference>,products:List<StockProduct>,items:List<ShoppingItem>):List<ShoppingSuggestion>{
+ val grouped=products.groupBy{purchaseKey(it.title)}
+ return preferences.filter{it.favorite}.mapNotNull{f->
+  val p=grouped[f.id]?.singleOrNull()
+  if(items.any{!it.done&&(purchaseKey(it.title)==f.id||p!=null&&it.productId==p.id)})return@mapNotNull null
+  ShoppingSuggestion("f:"+f.id,p?.title?:f.title,p?.id,if(p==null||p.unit==f.unit)f.quantity else "",p?.unit?:f.unit,null,null,false,false)
+ }.sortedBy{purchaseKey(it.title)}
+}
