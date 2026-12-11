@@ -46,9 +46,21 @@ private val Forest=Color(0xFF30493C)
     val colors=lightColorScheme(primary=Color(0xFF466F59),surface=Cream,background=Cream,onSurface=Forest,onBackground=Forest)
     if(firstRun){
         MaterialTheme(colorScheme=colors){
-            Box(Modifier.fillMaxSize().background(Cream).safeDrawingPadding().padding(20.dp),contentAlignment=Alignment.Center){
-                Column(Modifier.widthIn(max=480.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                    LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
+            BoxWithConstraints(Modifier.fillMaxSize().background(Cream).safeDrawingPadding()){
+                if(maxWidth>maxHeight){
+                    Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically){
+                        BrandArtwork(Modifier.weight(1f).fillMaxHeight())
+                        Column(Modifier.weight(1f).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                            LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
+                        }
+                    }
+                }else{
+                    Column(Modifier.fillMaxSize()){
+                        BrandArtwork(Modifier.weight(1f).fillMaxWidth())
+                        Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                            LanguageControls(current,expanded,{expanded=it},{selected=it},busy,onChoose)
+                        }
+                    }
                 }
             }
         }
