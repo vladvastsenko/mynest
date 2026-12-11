@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Izveidot dublējumu</string>
     <string name="sec_restore">Atjaunot dublējumu</string>
     <string name="sec_password">Dublējuma parole</string>
-    <string name="sec_password_hint">Vismaz 12 rakstzīmes. Pazaudētu paroli nevar atgūt.</string>
+    <string name="sec_password_hint">Vismaz 4 rakstzīmes. Pazaudētu paroli nevar atjaunot. Ieteicama gara unikāla parole: īsas paroles ir viegli uzminēt bezsaistē.</string>
     <string name="sec_restore_warning">Atjaunošana aizstāj vietējos datus un iestatījumus. Vispirms izveidojiet aktuālu kopiju. Nederīgas kopijas noraida.</string>
     <string name="sec_understand">Es saprotu</string>
     <string name="sec_backup_done">Dublējums saglabāts</string>

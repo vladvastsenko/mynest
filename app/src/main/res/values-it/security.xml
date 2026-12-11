@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Crea backup</string>
     <string name="sec_restore">Ripristina backup</string>
     <string name="sec_password">Password del backup</string>
-    <string name="sec_password_hint">Almeno 12 caratteri. Una password persa non si può recuperare.</string>
+    <string name="sec_password_hint">Almeno 4 caratteri. Una password smarrita non può essere recuperata. Si consiglia una password lunga e unica: quelle brevi sono facili da indovinare offline.</string>
     <string name="sec_restore_warning">Il ripristino sostituisce dati e impostazioni locali. Crea prima un backup corrente. Le copie non valide vengono rifiutate.</string>
     <string name="sec_understand">Ho capito</string>
     <string name="sec_backup_done">Backup salvato</string>

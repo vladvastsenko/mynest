@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Utwórz kopię</string>
     <string name="sec_restore">Przywróć kopię</string>
     <string name="sec_password">Hasło kopii zapasowej</string>
-    <string name="sec_password_hint">Co najmniej 12 znaków. Utraconego hasła nie można odzyskać.</string>
+    <string name="sec_password_hint">Co najmniej 4 znaki. Utraconego hasła nie można odzyskać. Zalecane jest długie, unikalne hasło: krótkie hasła łatwo odgadnąć offline.</string>
     <string name="sec_restore_warning">Przywracanie zastępuje lokalne dane i ustawienia. Najpierw utwórz aktualną kopię. Nieprawidłowe kopie są odrzucane.</string>
     <string name="sec_understand">Rozumiem</string>
     <string name="sec_backup_done">Kopia zapisana</string>

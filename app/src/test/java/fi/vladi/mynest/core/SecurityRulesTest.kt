@@ -36,7 +36,11 @@ class SecurityRulesTest{
   assertTrue(runCatching{decodeSettings(encodeSettings(original)+byteArrayOf(1))}.isFailure)
  }
  @Test fun backupRejectsShortPassword(){
-  assertFalse(backupPasswordValid("123456".toCharArray()))
+  assertFalse(backupPasswordValid("123".toCharArray()))
+  assertTrue(backupPasswordValid("1234".toCharArray()))
+  assertTrue(backupPasswordValid("123456".toCharArray()))
+  assertTrue(backupPasswordValid(CharArray(256){'a'}))
+  assertFalse(backupPasswordValid(CharArray(257){'a'}))
   assertTrue(backupPasswordValid("long password".toCharArray()))
  }
 

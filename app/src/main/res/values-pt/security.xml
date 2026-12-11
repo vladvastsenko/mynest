@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Criar cópia</string>
     <string name="sec_restore">Restaurar cópia</string>
     <string name="sec_password">Palavra-passe da cópia</string>
-    <string name="sec_password_hint">Pelo menos 12 caracteres. Uma palavra-passe perdida não pode ser recuperada.</string>
+    <string name="sec_password_hint">Pelo menos 4 caracteres. Uma palavra-passe perdida não pode ser recuperada. Recomenda-se uma palavra-passe longa e única: palavras-passe curtas são fáceis de adivinhar offline.</string>
     <string name="sec_restore_warning">O restauro substitui dados e definições locais. Crie primeiro uma cópia atual. Cópias inválidas são rejeitadas.</string>
     <string name="sec_understand">Compreendo</string>
     <string name="sec_backup_done">Cópia guardada</string>

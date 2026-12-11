@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Opret sikkerhedskopi</string>
     <string name="sec_restore">Gendan sikkerhedskopi</string>
     <string name="sec_password">Adgangskode til sikkerhedskopi</string>
-    <string name="sec_password_hint">Mindst 12 tegn. En mistet adgangskode kan ikke gendannes.</string>
+    <string name="sec_password_hint">Mindst 4 tegn. En mistet adgangskode kan ikke gendannes. En lang, unik adgangskode anbefales: korte adgangskoder er lette at gætte offline.</string>
     <string name="sec_restore_warning">Gendannelse erstatter lokale poster og indstillinger. Opret først en aktuel kopi. Ugyldige kopier afvises.</string>
     <string name="sec_understand">Jeg forstår</string>
     <string name="sec_backup_done">Sikkerhedskopi gemt</string>

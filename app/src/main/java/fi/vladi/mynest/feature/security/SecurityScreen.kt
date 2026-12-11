@@ -153,7 +153,7 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
 @Composable private fun BackupPasswordDialog(operation:String,onClose:()->Unit,onGo:(CharArray)->Unit){
  var password by remember{mutableStateOf("")};var repeat by remember{mutableStateOf("")};var confirmed by remember{mutableStateOf(false)}
  val restore=operation=="restore";val creating=operation=="backup"
- val valid=password.length in 12..256&&when(operation){"restore"->confirmed;"verify"->true;else->password==repeat}
+ val valid=password.length in 4..256&&when(operation){"restore"->confirmed;"verify"->true;else->password==repeat}
  AlertDialog(onDismissRequest=onClose,title={Text(stringResource(when(operation){"restore"->R.string.sec_restore;"verify"->R.string.sec_verify;else->R.string.sec_create_backup}))},text={Column(Modifier.verticalScroll(rememberScrollState())){
   Text(stringResource(R.string.sec_password_hint))
   if(restore){Text(stringResource(R.string.sec_restore_warning));Row(verticalAlignment=Alignment.CenterVertically){Checkbox(confirmed,{confirmed=it});Text(stringResource(R.string.sec_understand))}}

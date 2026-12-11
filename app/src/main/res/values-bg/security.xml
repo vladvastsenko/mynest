@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Създай архив</string>
     <string name="sec_restore">Възстанови архив</string>
     <string name="sec_password">Парола за архив</string>
-    <string name="sec_password_hint">Поне 12 знака. Загубена парола не може да се възстанови.</string>
+    <string name="sec_password_hint">Поне 4 знака. Изгубена парола не може да бъде възстановена. Препоръчва се дълга уникална парола: кратките пароли се отгатват лесно офлайн.</string>
     <string name="sec_restore_warning">Възстановяването заменя локалните данни и настройки. Първо създайте актуален архив. Невалидните архиви се отхвърлят.</string>
     <string name="sec_understand">Разбирам</string>
     <string name="sec_backup_done">Архивът е запазен</string>

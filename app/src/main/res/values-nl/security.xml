@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Back-up maken</string>
     <string name="sec_restore">Back-up herstellen</string>
     <string name="sec_password">Back-upwachtwoord</string>
-    <string name="sec_password_hint">Minimaal 12 tekens. Een verloren wachtwoord kan niet worden hersteld.</string>
+    <string name="sec_password_hint">Minstens 4 tekens. Een verloren wachtwoord kan niet worden hersteld. Een lang uniek wachtwoord wordt aanbevolen: korte wachtwoorden zijn offline makkelijk te raden.</string>
     <string name="sec_restore_warning">Herstel vervangt lokale gegevens en instellingen. Maak eerst een actuele back-up. Ongeldige kopieën worden geweigerd.</string>
     <string name="sec_understand">Ik begrijp het</string>
     <string name="sec_backup_done">Back-up opgeslagen</string>

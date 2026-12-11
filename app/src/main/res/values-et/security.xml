@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Loo varukoopia</string>
     <string name="sec_restore">Taasta varukoopia</string>
     <string name="sec_password">Varukoopia parool</string>
-    <string name="sec_password_hint">Vähemalt 12 märki. Kaotatud parooli ei saa taastada.</string>
+    <string name="sec_password_hint">Vähemalt 4 märki. Kaotatud parooli ei saa taastada. Soovitame pikka unikaalset parooli: lühikest parooli on lihtne võrguühenduseta ära arvata.</string>
     <string name="sec_restore_warning">Taastamine asendab kohalikud kirjed ja seaded. Tee esmalt praegune varukoopia. Vigased koopiad lükatakse tagasi.</string>
     <string name="sec_understand">Saan aru</string>
     <string name="sec_backup_done">Varukoopia salvestatud</string>

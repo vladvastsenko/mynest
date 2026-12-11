@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Sicherung erstellen</string>
     <string name="sec_restore">Sicherung wiederherstellen</string>
     <string name="sec_password">Sicherungspasswort</string>
-    <string name="sec_password_hint">Mindestens 12 Zeichen. Ein verlorenes Passwort kann nicht wiederhergestellt werden.</string>
+    <string name="sec_password_hint">Mindestens 4 Zeichen. Ein verlorenes Passwort kann nicht wiederhergestellt werden. Ein langes, einzigartiges Passwort wird empfohlen: kurze Passwörter sind offline leicht zu erraten.</string>
     <string name="sec_restore_warning">Die Wiederherstellung ersetzt lokale Einträge und Einstellungen. Zuerst eine aktuelle Sicherung erstellen. Ungültige Sicherungen werden abgelehnt.</string>
     <string name="sec_understand">Ich verstehe</string>
     <string name="sec_backup_done">Sicherung gespeichert</string>

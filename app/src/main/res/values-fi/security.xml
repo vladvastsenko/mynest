@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Luo varmuuskopio</string>
     <string name="sec_restore">Palauta varmuuskopio</string>
     <string name="sec_password">Varmuuskopion salasana</string>
-    <string name="sec_password_hint">Käytä vähintään 12 merkkiä. Kadonnutta salasanaa ei voi palauttaa.</string>
+    <string name="sec_password_hint">Vähintään 4 merkkiä. Kadonnutta salasanaa ei voi palauttaa. Suosittelemme pitkää yksilöllistä salasanaa: lyhyt salasana on helppo arvata offline-tilassa.</string>
     <string name="sec_restore_warning">Palautus korvaa paikalliset tiedot ja asetukset. Tee ensin nykyinen varmuuskopio. Virheelliset kopiot hylätään.</string>
     <string name="sec_understand">Ymmärrän</string>
     <string name="sec_backup_done">Varmuuskopio tallennettu</string>

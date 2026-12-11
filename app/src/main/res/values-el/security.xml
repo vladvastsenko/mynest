@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Δημιουργία αντιγράφου</string>
     <string name="sec_restore">Επαναφορά αντιγράφου</string>
     <string name="sec_password">Κωδικός αντιγράφου</string>
-    <string name="sec_password_hint">Τουλάχιστον 12 χαρακτήρες. Χαμένος κωδικός δεν ανακτάται.</string>
+    <string name="sec_password_hint">Τουλάχιστον 4 χαρακτήρες. Ένας χαμένος κωδικός δεν ανακτάται. Συνιστάται μακρύς μοναδικός κωδικός: οι σύντομοι κωδικοί μαντεύονται εύκολα εκτός σύνδεσης.</string>
     <string name="sec_restore_warning">Η επαναφορά αντικαθιστά τοπικά δεδομένα και ρυθμίσεις. Δημιουργήστε πρώτα τρέχον αντίγραφο. Μη έγκυρα αντίγραφα απορρίπτονται.</string>
     <string name="sec_understand">Κατανοώ</string>
     <string name="sec_backup_done">Το αντίγραφο αποθηκεύτηκε</string>

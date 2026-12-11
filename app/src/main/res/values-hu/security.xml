@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Mentés készítése</string>
     <string name="sec_restore">Mentés visszaállítása</string>
     <string name="sec_password">Mentési jelszó</string>
-    <string name="sec_password_hint">Legalább 12 karakter. Elveszett jelszó nem állítható vissza.</string>
+    <string name="sec_password_hint">Legalább 4 karakter. Az elveszett jelszó nem állítható vissza. Hosszú, egyedi jelszó ajánlott: a rövid jelszavak offline könnyen kitalálhatók.</string>
     <string name="sec_restore_warning">A visszaállítás lecseréli a helyi adatokat és beállításokat. Először készítsen aktuális mentést. Az érvénytelen másolatok elutasításra kerülnek.</string>
     <string name="sec_understand">Értem</string>
     <string name="sec_backup_done">Mentés elmentve</string>

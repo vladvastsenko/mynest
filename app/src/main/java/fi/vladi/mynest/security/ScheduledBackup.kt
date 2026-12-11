@@ -54,10 +54,10 @@ internal class ScheduledBackup(private val context:Context){
   val cipher=Cipher.getInstance("AES/GCM/NoPadding")
   cipher.init(Cipher.DECRYPT_MODE,key(false),GCMParameterSpec(128,payload.copyOfRange(0,12)));cipher.updateAAD(aad(c))
   val bytes=cipher.doFinal(payload.copyOfRange(12,payload.size))
-  return try{bytes.toString(Charsets.UTF_8).toCharArray().also{require(it.size in 12..256)}}finally{bytes.fill(0)}
+  return try{bytes.toString(Charsets.UTF_8).toCharArray().also{require(backupPasswordValid(it))}}finally{bytes.fill(0)}
  }
  suspend fun configure(folder:Uri,days:Int,password:CharArray)=withContext(Dispatchers.IO){
-  require(PlayAccess.permitsScheduledBackup(context)&&days in setOf(1,7)&&password.size in 12..256&&folder.scheme=="content"&&DocumentsContract.isTreeUri(folder))
+  require(PlayAccess.permitsScheduledBackup(context)&&days in setOf(1,7)&&backupPasswordValid(password)&&folder.scheme=="content"&&DocumentsContract.isTreeUri(folder))
   val resolver=context.contentResolver
   val old=config()
   val flags=Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION

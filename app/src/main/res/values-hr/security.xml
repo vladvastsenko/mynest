@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Izradi kopiju</string>
     <string name="sec_restore">Vrati kopiju</string>
     <string name="sec_password">Lozinka sigurnosne kopije</string>
-    <string name="sec_password_hint">Najmanje 12 znakova. Izgubljena lozinka ne može se vratiti.</string>
+    <string name="sec_password_hint">Najmanje 4 znaka. Izgubljena lozinka ne može se vratiti. Preporučuje se duga jedinstvena lozinka: kratke lozinke lako je pogoditi izvan mreže.</string>
     <string name="sec_restore_warning">Vraćanje zamjenjuje lokalne podatke i postavke. Prvo izradite aktualnu kopiju. Nevaljane kopije se odbijaju.</string>
     <string name="sec_understand">Razumijem</string>
     <string name="sec_backup_done">Kopija spremljena</string>

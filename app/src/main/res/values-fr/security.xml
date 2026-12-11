@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Créer une sauvegarde</string>
     <string name="sec_restore">Restaurer une sauvegarde</string>
     <string name="sec_password">Mot de passe de sauvegarde</string>
-    <string name="sec_password_hint">Au moins 12 caractères. Un mot de passe perdu ne peut pas être récupéré.</string>
+    <string name="sec_password_hint">Au moins 4 caractères. Un mot de passe perdu ne peut pas être récupéré. Un mot de passe long et unique est recommandé : un mot de passe court est facile à deviner hors ligne.</string>
     <string name="sec_restore_warning">La restauration remplace les données et réglages locaux. Créez d’abord une sauvegarde actuelle. Les copies invalides sont refusées.</string>
     <string name="sec_understand">Je comprends</string>
     <string name="sec_backup_done">Sauvegarde enregistrée</string>

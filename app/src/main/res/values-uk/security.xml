@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Створити резервну копію</string>
     <string name="sec_restore">Відновити резервну копію</string>
     <string name="sec_password">Пароль резервної копії</string>
-    <string name="sec_password_hint">Щонайменше 12 символів. Втрачений пароль неможливо відновити.</string>
+    <string name="sec_password_hint">Щонайменше 4 символи. Втрачений пароль неможливо відновити. Рекомендується довгий унікальний пароль: короткі паролі легко підібрати офлайн.</string>
     <string name="sec_restore_warning">Відновлення замінює локальні записи та налаштування. Спочатку створіть поточну копію. Некоректні копії відхиляються.</string>
     <string name="sec_understand">Я розумію</string>
     <string name="sec_backup_done">Резервну копію збережено</string>

@@ -53,7 +53,7 @@ import kotlinx.coroutines.*
    OutlinedTextField(repeat,{repeat=it.take(256)},label={Text(stringResource(R.string.sec_confirm))},visualTransformation=PasswordVisualTransformation(),singleLine=true,enabled=!busy)
    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
    if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-  }},confirmButton={TextButton(enabled=!busy&&pass.length>=12&&pass==repeat,onClick={
+  }},confirmButton={TextButton(enabled=!busy&&pass.length in 4..256&&pass==repeat,onClick={
    val chars=pass.toCharArray();val uri=folder?:return@TextButton;busy=true;error=false
    scope.launch{try{store.configure(uri,days,chars);config=store.config();pass="";repeat="";setup=false;folder=null}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{chars.fill('\u0000');busy=false}}
   }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={setup=false;folder=null},enabled=!busy){Text(stringResource(R.string.back))}})

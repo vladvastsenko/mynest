@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Creează backup</string>
     <string name="sec_restore">Restabilește backup</string>
     <string name="sec_password">Parolă backup</string>
-    <string name="sec_password_hint">Cel puțin 12 caractere. O parolă pierdută nu poate fi recuperată.</string>
+    <string name="sec_password_hint">Cel puțin 4 caractere. O parolă pierdută nu poate fi recuperată. Se recomandă o parolă lungă și unică: parolele scurte sunt ușor de ghicit offline.</string>
     <string name="sec_restore_warning">Restaurarea înlocuiește datele și setările locale. Creează întâi un backup actual. Copiile nevalide sunt respinse.</string>
     <string name="sec_understand">Înțeleg</string>
     <string name="sec_backup_done">Backup salvat</string>

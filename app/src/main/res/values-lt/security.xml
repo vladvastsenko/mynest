@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Sukurti kopiją</string>
     <string name="sec_restore">Atkurti kopiją</string>
     <string name="sec_password">Kopijos slaptažodis</string>
-    <string name="sec_password_hint">Bent 12 simbolių. Prarasto slaptažodžio atkurti neįmanoma.</string>
+    <string name="sec_password_hint">Bent 4 simboliai. Prarasto slaptažodžio atkurti negalima. Rekomenduojamas ilgas unikalus slaptažodis: trumpus slaptažodžius lengva atspėti neprisijungus.</string>
     <string name="sec_restore_warning">Atkūrimas pakeičia vietinius duomenis ir nustatymus. Pirmiausia sukurkite dabartinę kopiją. Netinkamos kopijos atmetamos.</string>
     <string name="sec_understand">Suprantu</string>
     <string name="sec_backup_done">Kopija išsaugota</string>

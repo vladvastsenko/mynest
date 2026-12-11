@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Crear copia</string>
     <string name="sec_restore">Restaurar copia</string>
     <string name="sec_password">Contraseña de copia</string>
-    <string name="sec_password_hint">Al menos 12 caracteres. Una contraseña perdida no se puede recuperar.</string>
+    <string name="sec_password_hint">Al menos 4 caracteres. Una contraseña perdida no se puede recuperar. Se recomienda una contraseña larga y única: las cortas son fáciles de adivinar sin conexión.</string>
     <string name="sec_restore_warning">La restauración reemplaza registros y ajustes locales. Crea primero una copia actual. Se rechazan copias inválidas.</string>
     <string name="sec_understand">Entiendo</string>
     <string name="sec_backup_done">Copia guardada</string>

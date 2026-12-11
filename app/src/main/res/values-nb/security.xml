@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Opprett sikkerhetskopi</string>
     <string name="sec_restore">Gjenopprett sikkerhetskopi</string>
     <string name="sec_password">Passord for sikkerhetskopi</string>
-    <string name="sec_password_hint">Minst 12 tegn. Et mistet passord kan ikke gjenopprettes.</string>
+    <string name="sec_password_hint">Minst 4 tegn. Et mistet passord kan ikke gjenopprettes. Et langt, unikt passord anbefales: korte passord er lette å gjette frakoblet.</string>
     <string name="sec_restore_warning">Gjenoppretting erstatter lokale poster og innstillinger. Opprett først en aktuell kopi. Ugyldige kopier avvises.</string>
     <string name="sec_understand">Jeg forstår</string>
     <string name="sec_backup_done">Sikkerhetskopi lagret</string>

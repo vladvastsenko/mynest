@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Ustvari kopijo</string>
     <string name="sec_restore">Obnovi kopijo</string>
     <string name="sec_password">Geslo varnostne kopije</string>
-    <string name="sec_password_hint">Najmanj 12 znakov. Izgubljenega gesla ni mogoče obnoviti.</string>
+    <string name="sec_password_hint">Najmanj 4 znaki. Izgubljenega gesla ni mogoče obnoviti. Priporočamo dolgo edinstveno geslo: kratka gesla je enostavno uganiti brez povezave.</string>
     <string name="sec_restore_warning">Obnovitev zamenja lokalne podatke in nastavitve. Najprej ustvarite trenutno kopijo. Neveljavne kopije so zavrnjene.</string>
     <string name="sec_understand">Razumem</string>
     <string name="sec_backup_done">Kopija shranjena</string>

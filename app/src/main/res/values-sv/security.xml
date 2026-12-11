@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Skapa säkerhetskopia</string>
     <string name="sec_restore">Återställ säkerhetskopia</string>
     <string name="sec_password">Lösenord för säkerhetskopia</string>
-    <string name="sec_password_hint">Minst 12 tecken. Ett förlorat lösenord kan inte återställas.</string>
+    <string name="sec_password_hint">Minst 4 tecken. Ett förlorat lösenord kan inte återställas. Ett långt, unikt lösenord rekommenderas: korta lösenord är lätta att gissa offline.</string>
     <string name="sec_restore_warning">Återställning ersätter lokala poster och inställningar. Skapa först en aktuell kopia. Ogiltiga kopior avvisas.</string>
     <string name="sec_understand">Jag förstår</string>
     <string name="sec_backup_done">Säkerhetskopia sparad</string>

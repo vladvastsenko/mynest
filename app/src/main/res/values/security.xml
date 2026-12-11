@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Create backup</string>
     <string name="sec_restore">Restore backup</string>
     <string name="sec_password">Backup password</string>
-    <string name="sec_password_hint">Use at least 12 characters. A lost password cannot be recovered.</string>
+    <string name="sec_password_hint">At least 4 characters. A lost password cannot be recovered. A long, unique password is strongly recommended: short passwords are easy to guess offline.</string>
     <string name="sec_restore_warning">Restoring replaces all local records and settings. Create a current backup first. Invalid backups are rejected.</string>
     <string name="sec_understand">I understand</string>
     <string name="sec_backup_done">Backup saved</string>

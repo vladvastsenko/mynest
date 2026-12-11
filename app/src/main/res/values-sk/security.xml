@@ -11,7 +11,7 @@
     <string name="sec_create_backup">Vytvoriť zálohu</string>
     <string name="sec_restore">Obnoviť zálohu</string>
     <string name="sec_password">Heslo zálohy</string>
-    <string name="sec_password_hint">Najmenej 12 znakov. Stratené heslo nemožno obnoviť.</string>
+    <string name="sec_password_hint">Najmenej 4 znaky. Stratené heslo nemožno obnoviť. Odporúča sa dlhé jedinečné heslo: krátke heslá sa dajú ľahko uhádnuť offline.</string>
     <string name="sec_restore_warning">Obnovenie nahradí miestne údaje a nastavenia. Najprv vytvorte aktuálnu zálohu. Neplatné zálohy sú odmietnuté.</string>
     <string name="sec_understand">Rozumiem</string>
     <string name="sec_backup_done">Záloha uložená</string>

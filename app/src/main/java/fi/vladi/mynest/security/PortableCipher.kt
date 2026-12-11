@@ -17,7 +17,7 @@ internal fun deriveSecret(password:CharArray,salt:ByteArray,rounds:Int=KDF_ROUND
  val spec=PBEKeySpec(password,salt,rounds,256)
  return try{SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded}finally{spec.clearPassword()}
 }
-internal fun backupPasswordValid(password:CharArray)=password.size in 12..256
+internal fun backupPasswordValid(password:CharArray)=password.size in 4..256
 private fun header(salt:ByteArray,prefix:ByteArray)=ByteBuffer.allocate(36).put(MAGIC).putInt(KDF_ROUNDS).put(salt).put(prefix).array()
 private fun crypt(mode:Int,key:ByteArray,h:ByteArray,index:Int,size:Int,data:ByteArray):ByteArray{
  val nonce=ByteBuffer.allocate(12).put(h.copyOfRange(28,36)).putInt(index).array()
