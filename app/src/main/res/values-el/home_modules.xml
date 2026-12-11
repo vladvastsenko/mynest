@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Λογαριασμοί κοινής ωφέλειας</string>
+    <string name="h_subscriptions">Συνδρομές</string>
+    <string name="h_pets">Κατοικίδια</string>
+    <string name="h_payments">Πληρωμές</string>
+    <string name="h_meters">Μετρητές</string>
+    <string name="h_reading">Ένδειξη</string>
+    <string name="h_consumption">Κατανάλωση</string>
+    <string name="h_next_date">Επόμενη ημερομηνία</string>
+    <string name="h_month_interval">Διάστημα (μήνες)</string>
+    <string name="h_once_hint">0 = εφάπαξ πληρωμή</string>
+    <string name="h_paid">Πληρώθηκε</string>
+    <string name="h_pay">Επιβεβαίωση πληρωμής</string>
+    <string name="h_active">Ενεργό</string>
+    <string name="h_species">Είδος / φυλή</string>
+    <string name="h_birthday">Γενέθλια</string>
+    <string name="h_vaccine">Εμβολιασμός</string>
+    <string name="h_feeding">Σίτιση</string>
+    <string name="h_vet">Κτηνίατρος</string>
+    <string name="h_pet_record">Καταχώριση κατοικιδίου</string>
+    <string name="h_favorites">Αγαπημένα</string>
+    <string name="h_category_totals">Αγορές ανά κατηγορία</string>
+    <string name="h_uncategorized">Χωρίς κατηγορία / διαφορά</string>
+    <string name="h_category_hint">Ταξινομήστε με βάση το όνομα προϊόντος. Οι διαφορές αποδείξεων μένουν χωρίς κατηγορία.</string>
+    <string name="h_favorite">Αγαπημένο</string>
+</resources>

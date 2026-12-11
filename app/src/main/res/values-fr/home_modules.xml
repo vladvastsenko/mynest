@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Charges</string>
+    <string name="h_subscriptions">Abonnements</string>
+    <string name="h_pets">Animaux</string>
+    <string name="h_payments">Paiements</string>
+    <string name="h_meters">Compteurs</string>
+    <string name="h_reading">Relevé</string>
+    <string name="h_consumption">Consommation</string>
+    <string name="h_next_date">Prochaine date</string>
+    <string name="h_month_interval">Intervalle (mois)</string>
+    <string name="h_once_hint">0 = paiement unique</string>
+    <string name="h_paid">Payé</string>
+    <string name="h_pay">Confirmer le paiement</string>
+    <string name="h_active">Actif</string>
+    <string name="h_species">Espèce / race</string>
+    <string name="h_birthday">Anniversaire</string>
+    <string name="h_vaccine">Vaccination</string>
+    <string name="h_feeding">Alimentation</string>
+    <string name="h_vet">Vétérinaire</string>
+    <string name="h_pet_record">Fiche animal</string>
+    <string name="h_favorites">Favoris</string>
+    <string name="h_category_totals">Achats par catégorie</string>
+    <string name="h_uncategorized">Non classé / écart</string>
+    <string name="h_category_hint">Classez les produits par nom. Les écarts de ticket restent non classés.</string>
+    <string name="h_favorite">Favori</string>
+</resources>

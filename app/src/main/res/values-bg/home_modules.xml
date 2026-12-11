@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Комунални услуги</string>
+    <string name="h_subscriptions">Абонаменти</string>
+    <string name="h_pets">Любимци</string>
+    <string name="h_payments">Плащания</string>
+    <string name="h_meters">Измервателни уреди</string>
+    <string name="h_reading">Показание</string>
+    <string name="h_consumption">Потребление</string>
+    <string name="h_next_date">Следваща дата</string>
+    <string name="h_month_interval">Интервал (месеци)</string>
+    <string name="h_once_hint">0 = еднократно плащане</string>
+    <string name="h_paid">Платено</string>
+    <string name="h_pay">Потвърди плащане</string>
+    <string name="h_active">Активно</string>
+    <string name="h_species">Вид / порода</string>
+    <string name="h_birthday">Рожден ден</string>
+    <string name="h_vaccine">Ваксинация</string>
+    <string name="h_feeding">Хранене</string>
+    <string name="h_vet">Ветеринар</string>
+    <string name="h_pet_record">Запис за любимец</string>
+    <string name="h_favorites">Любими</string>
+    <string name="h_category_totals">Покупки по категории</string>
+    <string name="h_uncategorized">Без категория / разлика</string>
+    <string name="h_category_hint">Категоризирайте по име на продукта. Разликите по бележката остават без категория.</string>
+    <string name="h_favorite">Любим продукт</string>
+</resources>

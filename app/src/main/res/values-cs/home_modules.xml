@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Energie a služby</string>
+    <string name="h_subscriptions">Předplatné</string>
+    <string name="h_pets">Mazlíčci</string>
+    <string name="h_payments">Platby</string>
+    <string name="h_meters">Měřiče</string>
+    <string name="h_reading">Odečet</string>
+    <string name="h_consumption">Spotřeba</string>
+    <string name="h_next_date">Další datum</string>
+    <string name="h_month_interval">Interval (měsíce)</string>
+    <string name="h_once_hint">0 = jednorázová platba</string>
+    <string name="h_paid">Zaplaceno</string>
+    <string name="h_pay">Potvrdit platbu</string>
+    <string name="h_active">Aktivní</string>
+    <string name="h_species">Druh / plemeno</string>
+    <string name="h_birthday">Narozeniny</string>
+    <string name="h_vaccine">Očkování</string>
+    <string name="h_feeding">Krmení</string>
+    <string name="h_vet">Veterinář</string>
+    <string name="h_pet_record">Záznam mazlíčka</string>
+    <string name="h_favorites">Oblíbené</string>
+    <string name="h_category_totals">Nákupy podle kategorie</string>
+    <string name="h_uncategorized">Bez kategorie / rozdíl</string>
+    <string name="h_category_hint">Zařaďte podle názvu produktu. Rozdíly účtenky zůstanou bez kategorie.</string>
+    <string name="h_favorite">Oblíbené</string>
+</resources>

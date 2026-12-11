@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Forsyning</string>
+    <string name="h_subscriptions">Abonnementer</string>
+    <string name="h_pets">Kæledyr</string>
+    <string name="h_payments">Betalinger</string>
+    <string name="h_meters">Målere</string>
+    <string name="h_reading">Målerstand</string>
+    <string name="h_consumption">Forbrug</string>
+    <string name="h_next_date">Næste dato</string>
+    <string name="h_month_interval">Interval (måneder)</string>
+    <string name="h_once_hint">0 = engangsbetaling</string>
+    <string name="h_paid">Betalt</string>
+    <string name="h_pay">Bekræft betaling</string>
+    <string name="h_active">Aktiv</string>
+    <string name="h_species">Art / race</string>
+    <string name="h_birthday">Fødselsdag</string>
+    <string name="h_vaccine">Vaccination</string>
+    <string name="h_feeding">Fodring</string>
+    <string name="h_vet">Dyrlæge</string>
+    <string name="h_pet_record">Kæledyrsnotat</string>
+    <string name="h_favorites">Favoritter</string>
+    <string name="h_category_totals">Køb efter kategori</string>
+    <string name="h_uncategorized">Ukategoriseret / difference</string>
+    <string name="h_category_hint">Kategoriser efter produktnavn. Kvitteringsdifferencer forbliver ukategoriserede.</string>
+    <string name="h_favorite">Favorit</string>
+</resources>

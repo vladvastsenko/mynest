@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Коммунальные услуги</string>
+    <string name="h_subscriptions">Подписки</string>
+    <string name="h_pets">Питомцы</string>
+    <string name="h_payments">Платежи</string>
+    <string name="h_meters">Счётчики</string>
+    <string name="h_reading">Показание</string>
+    <string name="h_consumption">Расход ресурса</string>
+    <string name="h_next_date">Следующая дата</string>
+    <string name="h_month_interval">Интервал (месяцев)</string>
+    <string name="h_once_hint">0 — разовый платёж</string>
+    <string name="h_paid">Оплачено</string>
+    <string name="h_pay">Подтвердить оплату</string>
+    <string name="h_active">Активно</string>
+    <string name="h_species">Вид / порода</string>
+    <string name="h_birthday">Дата рождения</string>
+    <string name="h_vaccine">Прививка</string>
+    <string name="h_feeding">Питание</string>
+    <string name="h_vet">Ветеринар</string>
+    <string name="h_pet_record">Запись о питомце</string>
+    <string name="h_favorites">Избранное</string>
+    <string name="h_category_totals">Покупки по категориям</string>
+    <string name="h_uncategorized">Без категории / разница</string>
+    <string name="h_category_hint">Назначайте категории по названию товара. Разница по чеку остаётся без категории.</string>
+    <string name="h_favorite">Избранный товар</string>
+</resources>

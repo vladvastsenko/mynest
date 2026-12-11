@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Utenze</string>
+    <string name="h_subscriptions">Abbonamenti</string>
+    <string name="h_pets">Animali</string>
+    <string name="h_payments">Pagamenti</string>
+    <string name="h_meters">Contatori</string>
+    <string name="h_reading">Lettura</string>
+    <string name="h_consumption">Consumo</string>
+    <string name="h_next_date">Prossima data</string>
+    <string name="h_month_interval">Intervallo (mesi)</string>
+    <string name="h_once_hint">0 = pagamento unico</string>
+    <string name="h_paid">Pagato</string>
+    <string name="h_pay">Conferma pagamento</string>
+    <string name="h_active">Attivo</string>
+    <string name="h_species">Specie / razza</string>
+    <string name="h_birthday">Compleanno</string>
+    <string name="h_vaccine">Vaccinazione</string>
+    <string name="h_feeding">Alimentazione</string>
+    <string name="h_vet">Veterinario</string>
+    <string name="h_pet_record">Scheda animale</string>
+    <string name="h_favorites">Preferiti</string>
+    <string name="h_category_totals">Acquisti per categoria</string>
+    <string name="h_uncategorized">Senza categoria / differenza</string>
+    <string name="h_category_hint">Classifica i prodotti per nome. Le differenze dello scontrino restano senza categoria.</string>
+    <string name="h_favorite">Preferito</string>
+</resources>

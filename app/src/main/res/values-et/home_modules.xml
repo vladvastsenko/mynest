@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Kommunaalteenused</string>
+    <string name="h_subscriptions">Tellimused</string>
+    <string name="h_pets">Lemmikloomad</string>
+    <string name="h_payments">Maksed</string>
+    <string name="h_meters">Arvestid</string>
+    <string name="h_reading">Näitu</string>
+    <string name="h_consumption">Tarbimine</string>
+    <string name="h_next_date">Järgmine kuupäev</string>
+    <string name="h_month_interval">Vahe (kuud)</string>
+    <string name="h_once_hint">0 = ühekordne makse</string>
+    <string name="h_paid">Makstud</string>
+    <string name="h_pay">Kinnita makse</string>
+    <string name="h_active">Aktiivne</string>
+    <string name="h_species">Liik / tõug</string>
+    <string name="h_birthday">Sünnipäev</string>
+    <string name="h_vaccine">Vaktsineerimine</string>
+    <string name="h_feeding">Toitmine</string>
+    <string name="h_vet">Loomaarst</string>
+    <string name="h_pet_record">Lemmiku kirje</string>
+    <string name="h_favorites">Lemmikud</string>
+    <string name="h_category_totals">Ostud kategooriate kaupa</string>
+    <string name="h_uncategorized">Kategooriata / vahe</string>
+    <string name="h_category_hint">Määra kategooriad toote nime järgi. Tšeki vahe jääb kategooriata.</string>
+    <string name="h_favorite">Lemmik</string>
+</resources>

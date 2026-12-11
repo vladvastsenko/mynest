@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Utilities</string>
+    <string name="h_subscriptions">Subscriptions</string>
+    <string name="h_pets">Pets</string>
+    <string name="h_payments">Payments</string>
+    <string name="h_meters">Meters</string>
+    <string name="h_reading">Reading</string>
+    <string name="h_consumption">Consumption</string>
+    <string name="h_next_date">Next date</string>
+    <string name="h_month_interval">Interval (months)</string>
+    <string name="h_once_hint">0 = one-time payment</string>
+    <string name="h_paid">Paid</string>
+    <string name="h_pay">Confirm payment</string>
+    <string name="h_active">Active</string>
+    <string name="h_species">Species / breed</string>
+    <string name="h_birthday">Birthday</string>
+    <string name="h_vaccine">Vaccination</string>
+    <string name="h_feeding">Feeding</string>
+    <string name="h_vet">Veterinarian</string>
+    <string name="h_pet_record">Pet record</string>
+    <string name="h_favorites">Favorites</string>
+    <string name="h_category_totals">Purchases by category</string>
+    <string name="h_uncategorized">Uncategorized / difference</string>
+    <string name="h_category_hint">Categorize products by name. Receipt differences remain uncategorized.</string>
+    <string name="h_favorite">Favorite</string>
+</resources>

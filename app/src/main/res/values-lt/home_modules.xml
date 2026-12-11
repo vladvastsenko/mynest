@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Komunalinės paslaugos</string>
+    <string name="h_subscriptions">Prenumeratos</string>
+    <string name="h_pets">Augintiniai</string>
+    <string name="h_payments">Mokėjimai</string>
+    <string name="h_meters">Skaitikliai</string>
+    <string name="h_reading">Rodmuo</string>
+    <string name="h_consumption">Suvartojimas</string>
+    <string name="h_next_date">Kita data</string>
+    <string name="h_month_interval">Intervalas (mėnesiai)</string>
+    <string name="h_once_hint">0 = vienkartinis mokėjimas</string>
+    <string name="h_paid">Sumokėta</string>
+    <string name="h_pay">Patvirtinti mokėjimą</string>
+    <string name="h_active">Aktyvus</string>
+    <string name="h_species">Rūšis / veislė</string>
+    <string name="h_birthday">Gimtadienis</string>
+    <string name="h_vaccine">Skiepai</string>
+    <string name="h_feeding">Šėrimas</string>
+    <string name="h_vet">Veterinaras</string>
+    <string name="h_pet_record">Augintinio įrašas</string>
+    <string name="h_favorites">Mėgstami</string>
+    <string name="h_category_totals">Pirkiniai pagal kategoriją</string>
+    <string name="h_uncategorized">Be kategorijos / skirtumas</string>
+    <string name="h_category_hint">Kategorijas priskirkite pagal prekės pavadinimą. Kvito skirtumai lieka be kategorijos.</string>
+    <string name="h_favorite">Mėgstamas</string>
+</resources>

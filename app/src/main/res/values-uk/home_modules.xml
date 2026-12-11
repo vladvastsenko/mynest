@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Комунальні послуги</string>
+    <string name="h_subscriptions">Підписки</string>
+    <string name="h_pets">Тварини</string>
+    <string name="h_payments">Платежі</string>
+    <string name="h_meters">Лічильники</string>
+    <string name="h_reading">Показання</string>
+    <string name="h_consumption">Споживання</string>
+    <string name="h_next_date">Наступна дата</string>
+    <string name="h_month_interval">Інтервал (місяців)</string>
+    <string name="h_once_hint">0 — разовий платіж</string>
+    <string name="h_paid">Сплачено</string>
+    <string name="h_pay">Підтвердити оплату</string>
+    <string name="h_active">Активно</string>
+    <string name="h_species">Вид / порода</string>
+    <string name="h_birthday">Дата народження</string>
+    <string name="h_vaccine">Щеплення</string>
+    <string name="h_feeding">Харчування</string>
+    <string name="h_vet">Ветеринар</string>
+    <string name="h_pet_record">Запис про тварину</string>
+    <string name="h_favorites">Обране</string>
+    <string name="h_category_totals">Покупки за категоріями</string>
+    <string name="h_uncategorized">Без категорії / різниця</string>
+    <string name="h_category_hint">Призначайте категорії за назвою товару. Різниця чека лишається без категорії.</string>
+    <string name="h_favorite">Обраний товар</string>
+</resources>

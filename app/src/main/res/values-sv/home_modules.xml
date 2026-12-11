@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Hushållsavgifter</string>
+    <string name="h_subscriptions">Prenumerationer</string>
+    <string name="h_pets">Husdjur</string>
+    <string name="h_payments">Betalningar</string>
+    <string name="h_meters">Mätare</string>
+    <string name="h_reading">Mätarställning</string>
+    <string name="h_consumption">Förbrukning</string>
+    <string name="h_next_date">Nästa datum</string>
+    <string name="h_month_interval">Intervall (månader)</string>
+    <string name="h_once_hint">0 = engångsbetalning</string>
+    <string name="h_paid">Betalat</string>
+    <string name="h_pay">Bekräfta betalning</string>
+    <string name="h_active">Aktiv</string>
+    <string name="h_species">Art / ras</string>
+    <string name="h_birthday">Födelsedag</string>
+    <string name="h_vaccine">Vaccination</string>
+    <string name="h_feeding">Utfodring</string>
+    <string name="h_vet">Veterinär</string>
+    <string name="h_pet_record">Husdjursanteckning</string>
+    <string name="h_favorites">Favoriter</string>
+    <string name="h_category_totals">Inköp per kategori</string>
+    <string name="h_uncategorized">Okategoriserat / differens</string>
+    <string name="h_category_hint">Kategorisera efter produktnamn. Kvittodifferenser lämnas okategoriserade.</string>
+    <string name="h_favorite">Favorit</string>
+</resources>

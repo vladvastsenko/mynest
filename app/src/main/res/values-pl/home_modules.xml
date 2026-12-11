@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Media domowe</string>
+    <string name="h_subscriptions">Subskrypcje</string>
+    <string name="h_pets">Zwierzęta</string>
+    <string name="h_payments">Płatności</string>
+    <string name="h_meters">Liczniki</string>
+    <string name="h_reading">Odczyt</string>
+    <string name="h_consumption">Zużycie</string>
+    <string name="h_next_date">Następna data</string>
+    <string name="h_month_interval">Odstęp (miesiące)</string>
+    <string name="h_once_hint">0 = płatność jednorazowa</string>
+    <string name="h_paid">Opłacono</string>
+    <string name="h_pay">Potwierdź płatność</string>
+    <string name="h_active">Aktywne</string>
+    <string name="h_species">Gatunek / rasa</string>
+    <string name="h_birthday">Urodziny</string>
+    <string name="h_vaccine">Szczepienie</string>
+    <string name="h_feeding">Karmienie</string>
+    <string name="h_vet">Weterynarz</string>
+    <string name="h_pet_record">Wpis o zwierzęciu</string>
+    <string name="h_favorites">Ulubione</string>
+    <string name="h_category_totals">Zakupy według kategorii</string>
+    <string name="h_uncategorized">Bez kategorii / różnica</string>
+    <string name="h_category_hint">Kategoryzuj według nazwy produktu. Różnice z paragonu pozostają bez kategorii.</string>
+    <string name="h_favorite">Ulubione</string>
+</resources>

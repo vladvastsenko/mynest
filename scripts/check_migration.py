@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v13 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v14 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(13)
+fresh=database(14)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -189,9 +189,21 @@ print("Migration 11->12 preserves expenses and supports independent income")
 
 v12=database(12)
 v12.execute("INSERT INTO shopping_items VALUES ('s','Milk','2','L',NULL,0,'Weekend')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_12_13")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_12_13")[1].split("val MIGRATION_13_14")[0]):
     v12.execute(sql)
 v12.execute("INSERT INTO confirmed_purchases VALUES ('s','Milk','2026-12-10','2','L')")
 v12.execute("DELETE FROM shopping_items WHERE id='s'")
 assert v12.execute("SELECT title,quantity FROM confirmed_purchases").fetchone()==("Milk","2")
 print("Migration 12->13 preserves shopping and independent purchase history")
+
+v13=database(13)
+v13.execute("INSERT INTO confirmed_purchases VALUES ('old','Milk','2026-12-10','2','L')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_13_14")[1]):
+    v13.execute(sql)
+v13.execute("INSERT INTO home_meters VALUES ('m','Water','m3','')")
+v13.execute("INSERT INTO meter_readings VALUES ('r','m','2026-12-10','100')")
+v13.execute("DELETE FROM home_meters WHERE id='m'")
+assert v13.execute("SELECT count(*) FROM meter_readings").fetchone()==(0,)
+assert v13.execute("SELECT title FROM confirmed_purchases").fetchone()==("Milk",)
+assert not v13.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 13->14 preserves purchase history and meter cascade integrity")

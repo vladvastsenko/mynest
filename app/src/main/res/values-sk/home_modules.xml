@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Energie a služby</string>
+    <string name="h_subscriptions">Predplatné</string>
+    <string name="h_pets">Zvieratá</string>
+    <string name="h_payments">Platby</string>
+    <string name="h_meters">Merače</string>
+    <string name="h_reading">Odpočet</string>
+    <string name="h_consumption">Spotreba</string>
+    <string name="h_next_date">Ďalší dátum</string>
+    <string name="h_month_interval">Interval (mesiace)</string>
+    <string name="h_once_hint">0 = jednorazová platba</string>
+    <string name="h_paid">Zaplatené</string>
+    <string name="h_pay">Potvrdiť platbu</string>
+    <string name="h_active">Aktívne</string>
+    <string name="h_species">Druh / plemeno</string>
+    <string name="h_birthday">Narodeniny</string>
+    <string name="h_vaccine">Očkovanie</string>
+    <string name="h_feeding">Kŕmenie</string>
+    <string name="h_vet">Veterinár</string>
+    <string name="h_pet_record">Záznam zvieraťa</string>
+    <string name="h_favorites">Obľúbené</string>
+    <string name="h_category_totals">Nákupy podľa kategórie</string>
+    <string name="h_uncategorized">Bez kategórie / rozdiel</string>
+    <string name="h_category_hint">Kategorizujte podľa názvu produktu. Rozdiely bločku zostanú bez kategórie.</string>
+    <string name="h_favorite">Obľúbené</string>
+</resources>

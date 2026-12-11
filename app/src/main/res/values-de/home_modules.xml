@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Nebenkosten</string>
+    <string name="h_subscriptions">Abonnements</string>
+    <string name="h_pets">Haustiere</string>
+    <string name="h_payments">Zahlungen</string>
+    <string name="h_meters">Zähler</string>
+    <string name="h_reading">Zählerstand</string>
+    <string name="h_consumption">Verbrauch</string>
+    <string name="h_next_date">Nächster Termin</string>
+    <string name="h_month_interval">Intervall (Monate)</string>
+    <string name="h_once_hint">0 = einmalige Zahlung</string>
+    <string name="h_paid">Bezahlt</string>
+    <string name="h_pay">Zahlung bestätigen</string>
+    <string name="h_active">Aktiv</string>
+    <string name="h_species">Art / Rasse</string>
+    <string name="h_birthday">Geburtstag</string>
+    <string name="h_vaccine">Impfung</string>
+    <string name="h_feeding">Fütterung</string>
+    <string name="h_vet">Tierarzt</string>
+    <string name="h_pet_record">Haustiereintrag</string>
+    <string name="h_favorites">Favoriten</string>
+    <string name="h_category_totals">Einkäufe nach Kategorie</string>
+    <string name="h_uncategorized">Ohne Kategorie / Differenz</string>
+    <string name="h_category_hint">Produkte nach Namen kategorisieren. Belegdifferenzen bleiben ohne Kategorie.</string>
+    <string name="h_favorite">Favorit</string>
+</resources>

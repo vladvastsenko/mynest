@@ -14,15 +14,15 @@ import java.security.MessageDigest
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
 
-internal const val BACKUP_SCHEMA=13
+internal const val BACKUP_SCHEMA=14
 // Parents precede children. The restore-settings journal is internal, not user data.
 internal val backupTables=listOf(
  "households","assets","documents","warranties","document_chunks","asset_documents",
  "calendar_events","receipts","receipt_lines","vehicles","vehicle_logs","vehicle_plans","vehicle_documents",
  "stock_products","stock_batches","stock_movements","shopping_items","stock_receipt_imports",
- "care_plans","care_materials","care_logs","manual_expenses","expense_labels","expense_budgets","incomes","confirmed_purchases"
+ "care_plans","care_materials","care_logs","manual_expenses","expense_labels","expense_budgets","incomes","confirmed_purchases","shopping_preferences","home_meters","meter_readings","home_payments","pets","pet_records"
 )
-internal fun tablesForBackupSchema(schema:Int):List<String> = when(schema){11->backupTables.dropLast(2);12->backupTables.dropLast(1);BACKUP_SCHEMA->backupTables;else->error("Unsupported backup schema")}
+internal fun tablesForBackupSchema(schema:Int):List<String> = when(schema){11->backupTables.dropLast(8);12->backupTables.dropLast(7);13->backupTables.dropLast(6);BACKUP_SCHEMA->backupTables;else->error("Unsupported backup schema")}
 private const val MAX_CELL=4*1024*1024
 private const val MAX_ROWS=2_000_000
 private fun DataOutputStream.bytes(value:ByteArray){require(value.size<=MAX_CELL);writeInt(value.size);write(value)}

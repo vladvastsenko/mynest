@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Komunālie pakalpojumi</string>
+    <string name="h_subscriptions">Abonementi</string>
+    <string name="h_pets">Mājdzīvnieki</string>
+    <string name="h_payments">Maksājumi</string>
+    <string name="h_meters">Skaitītāji</string>
+    <string name="h_reading">Rādījums</string>
+    <string name="h_consumption">Patēriņš</string>
+    <string name="h_next_date">Nākamais datums</string>
+    <string name="h_month_interval">Intervāls (mēneši)</string>
+    <string name="h_once_hint">0 = vienreizējs maksājums</string>
+    <string name="h_paid">Samaksāts</string>
+    <string name="h_pay">Apstiprināt maksājumu</string>
+    <string name="h_active">Aktīvs</string>
+    <string name="h_species">Suga / šķirne</string>
+    <string name="h_birthday">Dzimšanas diena</string>
+    <string name="h_vaccine">Vakcinācija</string>
+    <string name="h_feeding">Barošana</string>
+    <string name="h_vet">Veterinārārsts</string>
+    <string name="h_pet_record">Dzīvnieka ieraksts</string>
+    <string name="h_favorites">Izlase</string>
+    <string name="h_category_totals">Pirkumi pēc kategorijas</string>
+    <string name="h_uncategorized">Bez kategorijas / starpība</string>
+    <string name="h_category_hint">Kategorizējiet pēc preces nosaukuma. Čeka starpības paliek bez kategorijas.</string>
+    <string name="h_favorite">Izlases prece</string>
+</resources>

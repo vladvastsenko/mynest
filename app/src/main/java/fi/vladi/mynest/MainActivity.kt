@@ -57,6 +57,8 @@ import fi.vladi.mynest.feature.stock.ShoppingScreen
 import fi.vladi.mynest.feature.care.CareScreen
 import fi.vladi.mynest.feature.care.ExpenseOverview
 import fi.vladi.mynest.feature.finance.IncomeScreen
+import fi.vladi.mynest.feature.home.HomePaymentsScreen
+import fi.vladi.mynest.feature.home.PetsScreen
 import fi.vladi.mynest.feature.inventory.OcrModelSettings
 import fi.vladi.mynest.feature.branding.LanguagePicker
 import fi.vladi.mynest.feature.branding.WelcomeArtwork
@@ -192,6 +194,9 @@ private val sections = listOf(
     Section("shopping", R.string.shopping, Icons.Outlined.ShoppingBasket, 0xFFF5E1D7),
     Section("expenses", R.string.expenses, Icons.Outlined.AccountBalanceWallet, 0xFFE9EDD6),
     Section("income", R.string.income, Icons.Outlined.AccountBalanceWallet, 0xFFE1E6F4),
+    Section("utilities", R.string.h_utilities, Icons.Outlined.ElectricBolt, 0xFFE2E9F1),
+    Section("subscriptions", R.string.h_subscriptions, Icons.Outlined.ReceiptLong, 0xFFF0E3CA),
+    Section("pets", R.string.h_pets, Icons.Outlined.Pets, 0xFFEADDE3),
     Section("settings", R.string.settings, Icons.Outlined.Settings, 0xFFE7E9EB)
 )
 private sealed interface DatabaseUi {
@@ -244,6 +249,9 @@ private sealed interface DatabaseUi {
     val allCare by remember(ready.db){ready.db.care().plans()}.collectAsStateWithLifecycle(emptyList())
     val allExpenses by remember(ready.db){ready.db.expenseEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
     val allIncomes by remember(ready.db){ready.db.incomes().observe()}.collectAsStateWithLifecycle(emptyList())
+    val homePayments by remember(ready.db){ready.db.home().payments()}.collectAsStateWithLifecycle(emptyList())
+    val homePets by remember(ready.db){ready.db.home().pets()}.collectAsStateWithLifecycle(emptyList())
+    val homeLinks=homeRecordLinks(homePayments,homePets)
     val allShopping by remember(ready.db){ready.db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
     var linkedRecord by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(calendarLaunch){if(calendarLaunch>0){route="calendar";linkedRecord=""}}
@@ -291,7 +299,7 @@ private sealed interface DatabaseUi {
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("income", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
+    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar","utilities","subscriptions","pets")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
@@ -323,7 +331,7 @@ private sealed interface DatabaseUi {
                         }
                         OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if(calendarError)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes)
+                        CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,compact=true,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,homeLinks=homeLinks)
                         Button(onClick = { route = "scan" }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.scan)) }
                         Text(stringResource(R.string.my_home), style = MaterialTheme.typography.titleLarge)
                     }
@@ -342,8 +350,12 @@ private sealed interface DatabaseUi {
         } else if (route == "calendar") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp)) {
                 if(calendarError)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
-                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,initialRecord=linkedRecord) }
+                item { CalendarPanel(calendarEntries,allAssets,allDocuments,saveEvent,deleteEvent,openRecord,onNotifications=openNotifications,vehicles=allVehicles,products=allProducts,carePlans=allCare,expenses=allExpenses,shoppingItems=allShopping,incomes=allIncomes,homeLinks=homeLinks,initialRecord=linkedRecord) }
             }
+        } else if (route == "utilities" || route=="subscriptions") {
+            key(route,linkedRecord){HomePaymentsScreen(ready.db,route,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
+        } else if(route=="pets") {
+            key(route,linkedRecord){PetsScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "income") {
             key(route,linkedRecord){IncomeScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
         } else if (route == "expenses") {

@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Kunnallispalvelut</string>
+    <string name="h_subscriptions">Tilaukset</string>
+    <string name="h_pets">Lemmikit</string>
+    <string name="h_payments">Maksut</string>
+    <string name="h_meters">Mittarit</string>
+    <string name="h_reading">Lukema</string>
+    <string name="h_consumption">Kulutus</string>
+    <string name="h_next_date">Seuraava päivä</string>
+    <string name="h_month_interval">Väli (kuukautta)</string>
+    <string name="h_once_hint">0 = kertamaksu</string>
+    <string name="h_paid">Maksettu</string>
+    <string name="h_pay">Vahvista maksu</string>
+    <string name="h_active">Aktiivinen</string>
+    <string name="h_species">Laji / rotu</string>
+    <string name="h_birthday">Syntymäpäivä</string>
+    <string name="h_vaccine">Rokotus</string>
+    <string name="h_feeding">Ruokinta</string>
+    <string name="h_vet">Eläinlääkäri</string>
+    <string name="h_pet_record">Lemmikin merkintä</string>
+    <string name="h_favorites">Suosikit</string>
+    <string name="h_category_totals">Ostot luokittain</string>
+    <string name="h_uncategorized">Luokittelematon / erotus</string>
+    <string name="h_category_hint">Luokittele tuotteet nimen mukaan. Kuitin erotus jää luokittelematta.</string>
+    <string name="h_favorite">Suosikki</string>
+</resources>

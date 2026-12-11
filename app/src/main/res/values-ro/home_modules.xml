@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Utilități</string>
+    <string name="h_subscriptions">Abonamente</string>
+    <string name="h_pets">Animale</string>
+    <string name="h_payments">Plăți</string>
+    <string name="h_meters">Contoare</string>
+    <string name="h_reading">Index</string>
+    <string name="h_consumption">Consum</string>
+    <string name="h_next_date">Data următoare</string>
+    <string name="h_month_interval">Interval (luni)</string>
+    <string name="h_once_hint">0 = plată unică</string>
+    <string name="h_paid">Plătit</string>
+    <string name="h_pay">Confirmă plata</string>
+    <string name="h_active">Activ</string>
+    <string name="h_species">Specie / rasă</string>
+    <string name="h_birthday">Zi de naștere</string>
+    <string name="h_vaccine">Vaccinare</string>
+    <string name="h_feeding">Hrănire</string>
+    <string name="h_vet">Veterinar</string>
+    <string name="h_pet_record">Fișa animalului</string>
+    <string name="h_favorites">Favorite</string>
+    <string name="h_category_totals">Cumpărături pe categorii</string>
+    <string name="h_uncategorized">Fără categorie / diferență</string>
+    <string name="h_category_hint">Clasifică după numele produsului. Diferențele bonului rămân neclasificate.</string>
+    <string name="h_favorite">Favorit</string>
+</resources>

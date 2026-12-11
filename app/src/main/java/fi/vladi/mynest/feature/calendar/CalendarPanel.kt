@@ -31,14 +31,14 @@ import java.time.temporal.WeekFields
 import java.util.UUID
 import kotlinx.coroutines.delay
 
-private val moduleLabels=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"supplies" to R.string.supplies,"care" to R.string.home_care,"documents" to R.string.documents,"shopping" to R.string.shopping,"expenses" to R.string.expenses,"income" to R.string.income)
+private val moduleLabels=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"supplies" to R.string.supplies,"care" to R.string.home_care,"documents" to R.string.documents,"shopping" to R.string.shopping,"expenses" to R.string.expenses,"income" to R.string.income,"utilities" to R.string.h_utilities,"subscriptions" to R.string.h_subscriptions,"pets" to R.string.h_pets)
 private val repeatLabels=mapOf("none" to R.string.repeat_none,"daily" to R.string.repeat_daily,"weekly" to R.string.repeat_weekly,"monthly" to R.string.repeat_monthly,"yearly" to R.string.repeat_yearly)
 private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color(0xFF52866C),"transport" to Color(0xFF4375AD),"supplies" to Color(0xFFB07D32),"care" to Color(0xFF8961AB),"documents" to Color(0xFF388A86),"shopping" to Color(0xFFC26D52),"expenses" to Color(0xFF828637),"income" to Color(0xFF437F68))
 
 @Composable
 fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
     onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
-    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList(),carePlans:List<CarePlan> = emptyList(),expenses:List<ExpenseEntry> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList(),initialRecord:String="",incomes:List<Income> = emptyList()) {
+    compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList(),carePlans:List<CarePlan> = emptyList(),expenses:List<ExpenseEntry> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList(),initialRecord:String="",incomes:List<Income> = emptyList(),homeLinks:Map<String,List<Pair<String,String>>> = emptyMap()) {
     val locale=LocalConfiguration.current.locales[0]
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var dayText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -58,7 +58,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val dates=remember(shown,month){shown.flatMap{e->occurrences(e,month.atDay(1),month.atEndOfMonth()).map{it to e}}.groupBy({it.first},{it.second})}
     val events=shown.filter{occurrences(it,listDay,listDay).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title}))
     val selectedLabel=listDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-    if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,carePlans,expenses,shoppingItems,incomes,
+    if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,carePlans,expenses,shoppingItems,incomes,homeLinks,
         onDismiss={adding=false;editorId=null},
         onSave={onSave(it);adding=false;editorId=null},
         onDelete={onDelete(it);editorId=null},
@@ -122,7 +122,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,vehicles:List<Vehicle>,products:List<StockProduct>,carePlans:List<CarePlan>,expenses:List<ExpenseEntry>,shoppingItems:List<ShoppingItem>,incomes:List<Income>,
+@Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,vehicles:List<Vehicle>,products:List<StockProduct>,carePlans:List<CarePlan>,expenses:List<ExpenseEntry>,shoppingItems:List<ShoppingItem>,incomes:List<Income>,homeLinks:Map<String,List<Pair<String,String>>>,
     onDismiss:()->Unit,onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit){
     val automatic=entry?.automatic==true
     val locale=LocalConfiguration.current.locales[0]
@@ -139,7 +139,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     var notes by rememberSaveable(entry?.id){mutableStateOf(entry?.notes.orEmpty())}
     var menu by remember{mutableStateOf("")}
     var confirm by remember{mutableStateOf(false)}
-    val records=when(module){"assets"->assets.map{it.id to it.title};"documents"->documents.map{it.id to it.title};"transport"->vehicles.map{it.id to it.title};"supplies"->products.map{it.id to it.title};"care"->carePlans.map{it.id to it.title};"expenses"->expenses.map{it.key to it.title};"shopping"->shoppingItems.map{it.id to it.title};"income"->incomes.map{it.id to it.title};else->emptyList()}
+    val records=when(module){"assets"->assets.map{it.id to it.title};"documents"->documents.map{it.id to it.title};"transport"->vehicles.map{it.id to it.title};"supplies"->products.map{it.id to it.title};"care"->carePlans.map{it.id to it.title};"expenses"->expenses.map{it.key to it.title};"shopping"->shoppingItems.map{it.id to it.title};"income"->incomes.map{it.id to it.title};else->homeLinks[module].orEmpty()}
     val candidate=runCatching {
         require(title.isNotBlank())
         val parsedTime=LocalTime.parse(time).format(DateTimeFormatter.ofPattern("HH:mm"))

@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Nutsvoorzieningen</string>
+    <string name="h_subscriptions">Abonnementen</string>
+    <string name="h_pets">Huisdieren</string>
+    <string name="h_payments">Betalingen</string>
+    <string name="h_meters">Meters</string>
+    <string name="h_reading">Meterstand</string>
+    <string name="h_consumption">Verbruik</string>
+    <string name="h_next_date">Volgende datum</string>
+    <string name="h_month_interval">Interval (maanden)</string>
+    <string name="h_once_hint">0 = eenmalige betaling</string>
+    <string name="h_paid">Betaald</string>
+    <string name="h_pay">Betaling bevestigen</string>
+    <string name="h_active">Actief</string>
+    <string name="h_species">Soort / ras</string>
+    <string name="h_birthday">Verjaardag</string>
+    <string name="h_vaccine">Vaccinatie</string>
+    <string name="h_feeding">Voeding</string>
+    <string name="h_vet">Dierenarts</string>
+    <string name="h_pet_record">Huisdiernotitie</string>
+    <string name="h_favorites">Favorieten</string>
+    <string name="h_category_totals">Aankopen per categorie</string>
+    <string name="h_uncategorized">Geen categorie / verschil</string>
+    <string name="h_category_hint">Categoriseer op productnaam. Bonverschillen blijven ongecategoriseerd.</string>
+    <string name="h_favorite">Favoriet</string>
+</resources>

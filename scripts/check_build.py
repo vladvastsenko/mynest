@@ -16,10 +16,10 @@ for p in manifests:
     assert {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "com.android.vending.BILLING"} <= permissions, (p, permissions)
     assert not permissions.intersection({"com.google.android.gms.permission.AD_ID","android.permission.ACCESS_ADSERVICES_AD_ID","android.permission.FOREGROUND_SERVICE"})
 print("Merged app manifest: network for billing and ads; AD_ID removed; backup disabled")
-schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/13.json"
+schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/14.json"
 db = json.loads(schema.read_text(encoding="utf-8"))["database"]
-assert db["version"] == 13 and db["identityHash"]
-assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements", "shopping_items", "stock_receipt_imports", "care_plans", "care_materials", "care_logs", "manual_expenses", "expense_labels", "expense_budgets", "restore_journal", "incomes", "confirmed_purchases"}
+assert db["version"] == 14 and db["identityHash"]
+assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements", "shopping_items", "stock_receipt_imports", "care_plans", "care_materials", "care_logs", "manual_expenses", "expense_labels", "expense_budgets", "restore_journal", "incomes", "confirmed_purchases", "shopping_preferences", "home_meters", "meter_readings", "home_payments", "pets", "pet_records"}
 import re
 backup_code = (app/"src/main/java/fi/vladi/mynest/security/BackupStore.kt").read_text()
 snapshot_tables = re.findall(r'"([a-z_]+)"',backup_code.split("val backupTables=listOf(")[1].split(")")[0])
@@ -29,7 +29,7 @@ positions={name:i for i,name in enumerate(snapshot_tables)}
 for e in db["entities"]:
     for fk in e.get("foreignKeys",[]):
         assert positions[fk["table"]] < positions[e["tableName"]],(e["tableName"],fk)
-assert "BACKUP_SCHEMA=13" in backup_code
+assert "BACKUP_SCHEMA=14" in backup_code
 print("Backup covers every user table, foreign-key order verified")
 print("Room schema exported:", schema)
 print("MYNEST_SCHEMA=" + json.dumps(json.loads(schema.read_text(encoding="utf-8")), ensure_ascii=False))

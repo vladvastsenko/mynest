@@ -26,7 +26,7 @@ import java.time.YearMonth
 import java.util.Locale
 import java.util.UUID
 
-internal val categoryResources=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"care" to R.string.home_care,"supplies" to R.string.supplies,"shopping" to R.string.shopping,"documents" to R.string.documents,"other" to R.string.f_other)
+internal val categoryResources=mapOf("personal" to R.string.event_personal,"assets" to R.string.assets,"transport" to R.string.transport,"care" to R.string.home_care,"supplies" to R.string.supplies,"shopping" to R.string.shopping,"documents" to R.string.documents,"utilities" to R.string.h_utilities,"subscriptions" to R.string.h_subscriptions,"pets" to R.string.h_pets,"other" to R.string.f_other)
 internal fun categoryName(context:android.content.Context,key:String):String=categoryResources[key]?.let{context.getString(it)}?:key.removePrefix("custom:").ifBlank{context.getString(R.string.f_all)}
 @Composable private fun categoryName(key:String):String=categoryName(LocalContext.current,key)
 @Composable private fun FinanceField(value:String,change:(String)->Unit,label:Int,enabled:Boolean=true){OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,enabled=enabled,modifier=Modifier.fillMaxWidth())}
@@ -56,6 +56,8 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  val products by remember(db){db.stock().products()}.collectAsStateWithLifecycle(emptyList())
  val shopping by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
  val events by remember(db){db.calendar().observe()}.collectAsStateWithLifecycle(emptyList())
+ val homePayments by remember(db){db.home().payments()}.collectAsStateWithLifecycle(emptyList())
+ val pets by remember(db){db.home().pets()}.collectAsStateWithLifecycle(emptyList())
  val context=LocalContext.current
  val scope=rememberCoroutineScope()
  var month by rememberSaveable{mutableStateOf(if(initialRecord.isBlank())YearMonth.now().toString() else "")}
@@ -79,7 +81,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  val months=((0L..11L).map{YearMonth.now().minusMonths(it).toString()}+all.mapNotNull{runCatching{YearMonth.parse(it.date.take(7)).toString()}.getOrNull()}+budgets.map{it.month}).distinct().sortedDescending()
  val graphCurrency=currency.ifBlank{defaultCurrency.takeIf{it in currencies}?:currencies.firstOrNull()?:"EUR"}
  val budgetRows=budgets.filter{(month.isBlank()||it.month==month)&&(currency.isBlank()||it.currency==currency)&&(category.isBlank()||it.category==category)}
- val links=mapOf("assets" to assets.map{it.id to it.title},"transport" to vehicles.map{it.id to it.title},"care" to care.map{it.id to it.title},"supplies" to products.map{it.id to it.title},"shopping" to shopping.map{it.id to it.title},"documents" to docs.map{it.id to it.title},"calendar" to events.filter{!it.id.startsWith("care-plan:")}.map{it.id to it.title})
+ val links=mapOf("assets" to assets.map{it.id to it.title},"transport" to vehicles.map{it.id to it.title},"care" to care.map{it.id to it.title},"supplies" to products.map{it.id to it.title},"shopping" to shopping.map{it.id to it.title},"documents" to docs.map{it.id to it.title},"calendar" to events.filter{!it.id.startsWith("care-plan:")}.map{it.id to it.title})+homeRecordLinks(homePayments,pets)
  fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  var report by remember{mutableStateOf<FinanceReport?>(null)}
  val exporter=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri:Uri?->

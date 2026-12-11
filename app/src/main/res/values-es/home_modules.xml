@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Servicios del hogar</string>
+    <string name="h_subscriptions">Suscripciones</string>
+    <string name="h_pets">Mascotas</string>
+    <string name="h_payments">Pagos</string>
+    <string name="h_meters">Contadores</string>
+    <string name="h_reading">Lectura</string>
+    <string name="h_consumption">Consumo</string>
+    <string name="h_next_date">Próxima fecha</string>
+    <string name="h_month_interval">Intervalo (meses)</string>
+    <string name="h_once_hint">0 = pago único</string>
+    <string name="h_paid">Pagado</string>
+    <string name="h_pay">Confirmar pago</string>
+    <string name="h_active">Activo</string>
+    <string name="h_species">Especie / raza</string>
+    <string name="h_birthday">Cumpleaños</string>
+    <string name="h_vaccine">Vacunación</string>
+    <string name="h_feeding">Alimentación</string>
+    <string name="h_vet">Veterinario</string>
+    <string name="h_pet_record">Registro de mascota</string>
+    <string name="h_favorites">Favoritos</string>
+    <string name="h_category_totals">Compras por categoría</string>
+    <string name="h_uncategorized">Sin categoría / diferencia</string>
+    <string name="h_category_hint">Clasifica productos por nombre. Las diferencias del recibo quedan sin categoría.</string>
+    <string name="h_favorite">Favorito</string>
+</resources>

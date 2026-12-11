@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Husholdningsutgifter</string>
+    <string name="h_subscriptions">Abonnementer</string>
+    <string name="h_pets">Kjæledyr</string>
+    <string name="h_payments">Betalinger</string>
+    <string name="h_meters">Målere</string>
+    <string name="h_reading">Målerstand</string>
+    <string name="h_consumption">Forbruk</string>
+    <string name="h_next_date">Neste dato</string>
+    <string name="h_month_interval">Intervall (måneder)</string>
+    <string name="h_once_hint">0 = engangsbetaling</string>
+    <string name="h_paid">Betalt</string>
+    <string name="h_pay">Bekreft betaling</string>
+    <string name="h_active">Aktiv</string>
+    <string name="h_species">Art / rase</string>
+    <string name="h_birthday">Fødselsdag</string>
+    <string name="h_vaccine">Vaksinasjon</string>
+    <string name="h_feeding">Fôring</string>
+    <string name="h_vet">Veterinær</string>
+    <string name="h_pet_record">Kjæledyrnotat</string>
+    <string name="h_favorites">Favoritter</string>
+    <string name="h_category_totals">Kjøp etter kategori</string>
+    <string name="h_uncategorized">Ukategorisert / avvik</string>
+    <string name="h_category_hint">Kategoriser etter produktnavn. Kvitteringsavvik forblir ukategorisert.</string>
+    <string name="h_favorite">Favoritt</string>
+</resources>

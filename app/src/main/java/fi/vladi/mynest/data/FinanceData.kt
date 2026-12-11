@@ -14,10 +14,11 @@ data class ManualExpense(@PrimaryKey val id:String=UUID.randomUUID().toString(),
 data class ExpenseLabel(@PrimaryKey val sourceKey:String,val category:String="",val receiptId:String?=null,val excluded:Boolean=false)
 @Entity(tableName="expense_budgets",primaryKeys=["month","currency","category"])
 data class ExpenseBudget(val month:String,val currency:String,val category:String="",val limitMinor:Long)
-val expenseCategories=setOf("personal","assets","transport","care","supplies","shopping","documents","other")
+val expenseCategories=setOf("personal","assets","transport","care","supplies","shopping","documents","utilities","subscriptions","pets","other")
 fun validExpenseCategory(value:String)=value in expenseCategories||value.startsWith("custom:")&&value.removePrefix("custom:").isNotBlank()&&value.length<=128
 fun validateExpenseCurrency(code:String){require(code.length==3&&code==code.uppercase(java.util.Locale.ROOT)&&Currency.getInstance(code).defaultFractionDigits in 0..4)}
 @Dao interface FinanceDao{
+ @Query("SELECT * FROM manual_expenses WHERE id=:id") suspend fun expense(id:String):ManualExpense?
  @Query("SELECT * FROM manual_expenses ORDER BY date DESC,id") fun expenses():Flow<List<ManualExpense>>
  @Query("SELECT * FROM expense_labels") fun labels():Flow<List<ExpenseLabel>>
  @Query("SELECT * FROM expense_budgets ORDER BY month DESC,currency,category") fun budgets():Flow<List<ExpenseBudget>>
@@ -25,7 +26,7 @@ fun validateExpenseCurrency(code:String){require(code.length==3&&code==code.uppe
  @Transaction suspend fun save(e:ManualExpense){
   require(e.title.isNotBlank()&&e.minor>=0&&validExpenseCategory(e.category))
   require(LocalDate.parse(e.date)<=LocalDate.now());validateExpenseCurrency(e.currency)
-  require(e.module in setOf("","assets","transport","care","supplies","shopping","documents","calendar"))
+  require(e.module in setOf("","assets","transport","care","supplies","shopping","documents","calendar","utilities","subscriptions","pets"))
   require(e.module.isBlank()==e.recordId.isBlank())
   upsertExpense(e)
  }

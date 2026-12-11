@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Komunalne storitve</string>
+    <string name="h_subscriptions">Naročnine</string>
+    <string name="h_pets">Ljubljenčki</string>
+    <string name="h_payments">Plačila</string>
+    <string name="h_meters">Števci</string>
+    <string name="h_reading">Odčitek</string>
+    <string name="h_consumption">Poraba</string>
+    <string name="h_next_date">Naslednji datum</string>
+    <string name="h_month_interval">Interval (meseci)</string>
+    <string name="h_once_hint">0 = enkratno plačilo</string>
+    <string name="h_paid">Plačano</string>
+    <string name="h_pay">Potrdi plačilo</string>
+    <string name="h_active">Aktivno</string>
+    <string name="h_species">Vrsta / pasma</string>
+    <string name="h_birthday">Rojstni dan</string>
+    <string name="h_vaccine">Cepljenje</string>
+    <string name="h_feeding">Hranjenje</string>
+    <string name="h_vet">Veterinar</string>
+    <string name="h_pet_record">Zapis o ljubljenčku</string>
+    <string name="h_favorites">Priljubljeni</string>
+    <string name="h_category_totals">Nakupi po kategoriji</string>
+    <string name="h_uncategorized">Brez kategorije / razlika</string>
+    <string name="h_category_hint">Razvrstite po imenu izdelka. Razlike računa ostanejo brez kategorije.</string>
+    <string name="h_favorite">Priljubljeno</string>
+</resources>

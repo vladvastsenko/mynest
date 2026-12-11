@@ -1,0 +1,26 @@
+<resources>
+    <string name="h_utilities">Közüzemek</string>
+    <string name="h_subscriptions">Előfizetések</string>
+    <string name="h_pets">Háziállatok</string>
+    <string name="h_payments">Fizetések</string>
+    <string name="h_meters">Mérők</string>
+    <string name="h_reading">Mérőállás</string>
+    <string name="h_consumption">Fogyasztás</string>
+    <string name="h_next_date">Következő dátum</string>
+    <string name="h_month_interval">Időköz (hónap)</string>
+    <string name="h_once_hint">0 = egyszeri fizetés</string>
+    <string name="h_paid">Fizetve</string>
+    <string name="h_pay">Fizetés megerősítése</string>
+    <string name="h_active">Aktív</string>
+    <string name="h_species">Faj / fajta</string>
+    <string name="h_birthday">Születésnap</string>
+    <string name="h_vaccine">Oltás</string>
+    <string name="h_feeding">Etetés</string>
+    <string name="h_vet">Állatorvos</string>
+    <string name="h_pet_record">Állatbejegyzés</string>
+    <string name="h_favorites">Kedvencek</string>
+    <string name="h_category_totals">Vásárlások kategóriánként</string>
+    <string name="h_uncategorized">Kategória nélkül / eltérés</string>
+    <string name="h_category_hint">Kategorizáljon terméknév szerint. A nyugta eltérései kategória nélkül maradnak.</string>
+    <string name="h_favorite">Kedvenc</string>
+</resources>
