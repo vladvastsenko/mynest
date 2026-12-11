@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Статистика</string>
+    <string name="smart_suggestions">Рекомендации</string>
+    <string name="smart_confirm_purchase">Подтвердить покупку</string>
+    <string name="smart_suggestion_hint">Выберите товары для добавления. Рекомендации основаны на истории и остатках запасов.</string>
+    <string name="smart_no_history">Пока недостаточно истории. Подтверждайте покупки или установите минимум запасов.</string>
+    <string name="smart_due">Пора купить</string>
+    <string name="smart_interval">Обычно каждые %1$d дн.</string>
+    <string name="smart_last">Последняя покупка или пополнение</string>
+    <string name="smart_add_selected">Добавить выбранные</string>
+    <string name="smart_receipt_count">Чеков: %1$d</string>
+    <string name="smart_confirmed_count">Подтверждённых покупок из списка: %1$d</string>
+    <string name="smart_stats_hint">Суммы только по чекам. Разные валюты не складываются.</string>
+    <string name="smart_price_history">История цен за единицу</string>
+    <string name="smart_manual_history">История подтверждённых покупок</string>
+</resources>

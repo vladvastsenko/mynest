@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Estadísticas</string>
+    <string name="smart_suggestions">Sugerencias</string>
+    <string name="smart_confirm_purchase">Confirmar compra</string>
+    <string name="smart_suggestion_hint">Selecciona artículos. Las sugerencias usan historial y existencias.</string>
+    <string name="smart_no_history">Falta historial. Confirma compras o fija un mínimo de existencias.</string>
+    <string name="smart_due">Toca comprar</string>
+    <string name="smart_interval">Intervalo habitual: %1$d días</string>
+    <string name="smart_last">Última compra o reposición</string>
+    <string name="smart_add_selected">Añadir selección</string>
+    <string name="smart_receipt_count">Recibos: %1$d</string>
+    <string name="smart_confirmed_count">Compras de lista confirmadas: %1$d</string>
+    <string name="smart_stats_hint">Importes solo de recibos. Divisas separadas.</string>
+    <string name="smart_price_history">Precios unitarios registrados</string>
+    <string name="smart_manual_history">Compras confirmadas</string>
+</resources>

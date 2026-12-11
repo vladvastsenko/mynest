@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Στατιστικά</string>
+    <string name="smart_suggestions">Προτάσεις</string>
+    <string name="smart_confirm_purchase">Επιβεβαίωση αγοράς</string>
+    <string name="smart_suggestion_hint">Επιλέξτε προϊόντα. Οι προτάσεις βασίζονται στο ιστορικό και στα αποθέματα.</string>
+    <string name="smart_no_history">Ανεπαρκές ιστορικό. Επιβεβαιώστε αγορές ή ορίστε ελάχιστο απόθεμα.</string>
+    <string name="smart_due">Ώρα αγοράς</string>
+    <string name="smart_interval">Συνήθες διάστημα: %1$d ημέρες</string>
+    <string name="smart_last">Τελευταία αγορά ή αναπλήρωση</string>
+    <string name="smart_add_selected">Προσθήκη επιλεγμένων</string>
+    <string name="smart_receipt_count">Αποδείξεις: %1$d</string>
+    <string name="smart_confirmed_count">Επιβεβαιωμένες αγορές λίστας: %1$d</string>
+    <string name="smart_stats_hint">Ποσά μόνο από αποδείξεις. Χωριστά νομίσματα.</string>
+    <string name="smart_price_history">Καταγεγραμμένες τιμές μονάδας</string>
+    <string name="smart_manual_history">Επιβεβαιωμένες αγορές</string>
+</resources>

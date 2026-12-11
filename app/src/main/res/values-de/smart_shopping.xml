@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistik</string>
+    <string name="smart_suggestions">Vorschläge</string>
+    <string name="smart_confirm_purchase">Kauf bestätigen</string>
+    <string name="smart_suggestion_hint">Artikel auswählen. Vorschläge basieren auf Verlauf und Bestand.</string>
+    <string name="smart_no_history">Noch nicht genug Verlauf. Käufe bestätigen oder Mindestbestand festlegen.</string>
+    <string name="smart_due">Kauf fällig</string>
+    <string name="smart_interval">Üblicher Abstand: %1$d Tage</string>
+    <string name="smart_last">Letzter Kauf oder Auffüllung</string>
+    <string name="smart_add_selected">Auswahl hinzufügen</string>
+    <string name="smart_receipt_count">Belege: %1$d</string>
+    <string name="smart_confirmed_count">Bestätigte Listenkäufe: %1$d</string>
+    <string name="smart_stats_hint">Beträge nur aus Belegen. Währungen bleiben getrennt.</string>
+    <string name="smart_price_history">Erfasste Stückpreise</string>
+    <string name="smart_manual_history">Bestätigte Käufe</string>
+</resources>

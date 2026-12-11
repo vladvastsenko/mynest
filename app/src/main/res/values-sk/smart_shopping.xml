@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Štatistiky</string>
+    <string name="smart_suggestions">Návrhy</string>
+    <string name="smart_confirm_purchase">Potvrdiť nákup</string>
+    <string name="smart_suggestion_hint">Vyberte položky. Návrhy vychádzajú z histórie a zásob.</string>
+    <string name="smart_no_history">Málo histórie. Potvrďte nákupy alebo nastavte minimum zásob.</string>
+    <string name="smart_due">Čas nakúpiť</string>
+    <string name="smart_interval">Bežný interval: %1$d dní</string>
+    <string name="smart_last">Posledný nákup alebo doplnenie</string>
+    <string name="smart_add_selected">Pridať vybrané</string>
+    <string name="smart_receipt_count">Bločky: %1$d</string>
+    <string name="smart_confirmed_count">Potvrdené nákupy zo zoznamu: %1$d</string>
+    <string name="smart_stats_hint">Sumy iba z bločkov. Meny oddelene.</string>
+    <string name="smart_price_history">Zaznamenané jednotkové ceny</string>
+    <string name="smart_manual_history">Potvrdené nákupy</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistics</string>
+    <string name="smart_suggestions">Suggestions</string>
+    <string name="smart_confirm_purchase">Confirm purchase</string>
+    <string name="smart_suggestion_hint">Choose items to add. Suggestions are based on recorded dates and stock levels.</string>
+    <string name="smart_no_history">Not enough history yet. Record purchases or set stock minimums.</string>
+    <string name="smart_due">Due for purchase</string>
+    <string name="smart_interval">Usual interval: %1$d days</string>
+    <string name="smart_last">Last purchase or replenishment</string>
+    <string name="smart_add_selected">Add selected</string>
+    <string name="smart_receipt_count">Receipts: %1$d</string>
+    <string name="smart_confirmed_count">Confirmed list purchases: %1$d</string>
+    <string name="smart_stats_hint">Amounts are receipt totals only. Currencies are not combined.</string>
+    <string name="smart_price_history">Recorded unit prices</string>
+    <string name="smart_manual_history">Confirmed list history</string>
+</resources>

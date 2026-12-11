@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistik</string>
+    <string name="smart_suggestions">Forslag</string>
+    <string name="smart_confirm_purchase">Bekræft køb</string>
+    <string name="smart_suggestion_hint">Vælg varer. Forslag bygger på historik og lager.</string>
+    <string name="smart_no_history">Ikke nok historik. Bekræft køb eller angiv minimumslager.</string>
+    <string name="smart_due">Tid til køb</string>
+    <string name="smart_interval">Typisk interval: %1$d dage</string>
+    <string name="smart_last">Seneste køb eller opfyldning</string>
+    <string name="smart_add_selected">Tilføj valgte</string>
+    <string name="smart_receipt_count">Kvitteringer: %1$d</string>
+    <string name="smart_confirmed_count">Bekræftede listekøb: %1$d</string>
+    <string name="smart_stats_hint">Beløb kun fra kvitteringer. Valutaer holdes adskilt.</string>
+    <string name="smart_price_history">Registrerede enhedspriser</string>
+    <string name="smart_manual_history">Bekræftede køb</string>
+</resources>

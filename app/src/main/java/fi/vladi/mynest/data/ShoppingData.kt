@@ -10,7 +10,13 @@ import java.math.BigDecimal
 data class ShoppingItem(@PrimaryKey val id:String=UUID.randomUUID().toString(),val title:String,val quantity:String="",val unit:String="",val productId:String?=null,val done:Boolean=false,@ColumnInfo(defaultValue="''") val listName:String="")
 @Entity(tableName="stock_receipt_imports",indices=[Index("documentId"),Index("documentHash")])
 data class StockReceiptImport(@PrimaryKey val lineKey:String,val documentId:String,val position:Int,val batchId:String,val documentHash:String)
+@Entity(tableName="confirmed_purchases")
+data class ConfirmedPurchase(@PrimaryKey val id:String,val title:String,val date:String,val quantity:String,val unit:String)
 @Dao interface ShoppingDao{
+ @Query("SELECT * FROM confirmed_purchases ORDER BY date DESC,id") fun purchases():Flow<List<ConfirmedPurchase>>
+ @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun insertPurchase(p:ConfirmedPurchase)
+ @Query("DELETE FROM confirmed_purchases WHERE id=:id") suspend fun deletePurchase(id:String)
+ @Query("SELECT * FROM shopping_items") suspend fun currentItems():List<ShoppingItem>
  @Query("SELECT * FROM shopping_items ORDER BY done,title COLLATE NOCASE") fun items():Flow<List<ShoppingItem>>
  @Query("SELECT * FROM shopping_items WHERE id=:id") suspend fun get(id:String):ShoppingItem?
  @Query("SELECT * FROM shopping_items WHERE productId=:id") suspend fun linked(id:String):ShoppingItem?
@@ -77,4 +83,23 @@ suspend fun NestDatabase.receivePurchase(expected:ShoppingItem,quantity:String,e
  val q=stockAmount(quantity);require(q.signum()>0)
  stock().receive(StockBatch(productId=p.id,received=LocalDate.now().toString(),expires=parseIsoDate(expiry)?.toString().orEmpty(),quantity=stockText(q)))
  reduceShopping(p.id,q)
+}
+
+suspend fun NestDatabase.confirmUnlinkedPurchase(expected:ShoppingItem)=withTransaction{
+ val item=shopping().get(expected.id)?:error("Missing item")
+ require(item==expected&&item.productId==null&&!item.done)
+ shopping().insertPurchase(ConfirmedPurchase(item.id,item.title,LocalDate.now().toString(),item.quantity,item.unit))
+ shopping().save(item.copy(done=true))
+}
+suspend fun NestDatabase.addSmartPurchases(suggestions:List<ShoppingSuggestion>,listName:String)=withTransaction{
+ val dao=shopping()
+ for(s in suggestions){
+  val p=s.productId?.let{stock().product(it)}
+  if(s.productId!=null&&p==null)continue
+  val old=dao.currentItems()
+  val active=old.any{!it.done&&(if(p!=null)it.productId==p.id||it.productId==null&&purchaseKey(it.title)==purchaseKey(p.title) else purchaseKey(it.title)==purchaseKey(s.title))}
+  if(active)continue
+  val prior=p?.let{dao.linked(it.id)}
+  dao.save(ShoppingItem(prior?.id?:UUID.randomUUID().toString(),p?.title?:s.title,s.quantity,p?.unit?:s.unit,p?.id,false,prior?.listName?:listName))
+ }
 }

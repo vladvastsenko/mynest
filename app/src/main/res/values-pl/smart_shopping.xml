@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statystyki</string>
+    <string name="smart_suggestions">Sugestie</string>
+    <string name="smart_confirm_purchase">Potwierdź zakup</string>
+    <string name="smart_suggestion_hint">Wybierz produkty. Sugestie uwzględniają historię i zapasy.</string>
+    <string name="smart_no_history">Za mało historii. Potwierdź zakupy lub ustaw minimum zapasów.</string>
+    <string name="smart_due">Czas na zakup</string>
+    <string name="smart_interval">Typowy odstęp: %1$d dni</string>
+    <string name="smart_last">Ostatni zakup lub uzupełnienie</string>
+    <string name="smart_add_selected">Dodaj wybrane</string>
+    <string name="smart_receipt_count">Paragony: %1$d</string>
+    <string name="smart_confirmed_count">Potwierdzone zakupy z listy: %1$d</string>
+    <string name="smart_stats_hint">Kwoty tylko z paragonów. Waluty oddzielnie.</string>
+    <string name="smart_price_history">Zapisane ceny jednostkowe</string>
+    <string name="smart_manual_history">Potwierdzone zakupy</string>
+</resources>

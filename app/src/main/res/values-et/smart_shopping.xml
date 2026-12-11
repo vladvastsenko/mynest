@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistika</string>
+    <string name="smart_suggestions">Soovitused</string>
+    <string name="smart_confirm_purchase">Kinnita ost</string>
+    <string name="smart_suggestion_hint">Vali lisatavad tooted. Soovitused põhinevad ajalool ja varudel.</string>
+    <string name="smart_no_history">Ajalugu pole veel piisavalt. Kinnita ostud või määra miinimumvaru.</string>
+    <string name="smart_due">Ostmise aeg</string>
+    <string name="smart_interval">Tavaline vahe: %1$d päeva</string>
+    <string name="smart_last">Viimane ost või täiendus</string>
+    <string name="smart_add_selected">Lisa valitud</string>
+    <string name="smart_receipt_count">Tšekke: %1$d</string>
+    <string name="smart_confirmed_count">Kinnitatud nimekirjaoste: %1$d</string>
+    <string name="smart_stats_hint">Summad ainult tšekkidelt. Valuutasid ei liideta.</string>
+    <string name="smart_price_history">Ühikuhindade ajalugu</string>
+    <string name="smart_manual_history">Kinnitatud ostude ajalugu</string>
+</resources>

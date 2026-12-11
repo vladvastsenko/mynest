@@ -9,6 +9,7 @@ data class ReceiptLine(val documentId:String,val position:Int,val name:String,va
 data class ReceiptBundle(@Embedded val receipt:Receipt,@Relation(parentColumn="documentId",entityColumn="documentId")val lines:List<ReceiptLine>)
 @Dao interface ReceiptDao {
     @Query("SELECT * FROM receipts") fun all():Flow<List<Receipt>>
+    @Transaction @Query("SELECT * FROM receipts") fun bundles():Flow<List<ReceiptBundle>>
     @Transaction @Query("SELECT * FROM receipts WHERE documentId=:id") fun observe(id:String):Flow<ReceiptBundle?>
     @Transaction @Query("SELECT * FROM receipts WHERE documentId=:id") suspend fun get(id:String):ReceiptBundle?
     @Upsert suspend fun upsert(receipt:Receipt)

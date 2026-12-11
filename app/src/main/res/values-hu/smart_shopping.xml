@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statisztika</string>
+    <string name="smart_suggestions">Javaslatok</string>
+    <string name="smart_confirm_purchase">Vásárlás megerősítése</string>
+    <string name="smart_suggestion_hint">Válasszon termékeket. A javaslatok az előzményeken és készleten alapulnak.</string>
+    <string name="smart_no_history">Kevés előzmény. Erősítse meg a vásárlásokat vagy adjon meg minimumkészletet.</string>
+    <string name="smart_due">Ideje vásárolni</string>
+    <string name="smart_interval">Szokásos időköz: %1$d nap</string>
+    <string name="smart_last">Utolsó vásárlás vagy feltöltés</string>
+    <string name="smart_add_selected">Kijelöltek hozzáadása</string>
+    <string name="smart_receipt_count">Nyugták: %1$d</string>
+    <string name="smart_confirmed_count">Megerősített listás vásárlások: %1$d</string>
+    <string name="smart_stats_hint">Összegek csak nyugtákból. Pénznemek külön.</string>
+    <string name="smart_price_history">Rögzített egységárak</string>
+    <string name="smart_manual_history">Megerősített vásárlások</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistiche</string>
+    <string name="smart_suggestions">Suggerimenti</string>
+    <string name="smart_confirm_purchase">Conferma acquisto</string>
+    <string name="smart_suggestion_hint">Seleziona articoli. I suggerimenti usano storico e scorte.</string>
+    <string name="smart_no_history">Storico insufficiente. Conferma acquisti o imposta scorte minime.</string>
+    <string name="smart_due">Da acquistare</string>
+    <string name="smart_interval">Intervallo abituale: %1$d giorni</string>
+    <string name="smart_last">Ultimo acquisto o rifornimento</string>
+    <string name="smart_add_selected">Aggiungi selezionati</string>
+    <string name="smart_receipt_count">Scontrini: %1$d</string>
+    <string name="smart_confirmed_count">Acquisti da lista confermati: %1$d</string>
+    <string name="smart_stats_hint">Importi solo da scontrini. Valute separate.</string>
+    <string name="smart_price_history">Prezzi unitari registrati</string>
+    <string name="smart_manual_history">Acquisti confermati</string>
+</resources>

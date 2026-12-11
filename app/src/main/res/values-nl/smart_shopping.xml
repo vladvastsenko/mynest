@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistieken</string>
+    <string name="smart_suggestions">Suggesties</string>
+    <string name="smart_confirm_purchase">Aankoop bevestigen</string>
+    <string name="smart_suggestion_hint">Selecteer artikelen. Suggesties gebruiken historie en voorraad.</string>
+    <string name="smart_no_history">Onvoldoende historie. Bevestig aankopen of stel minimumvoorraad in.</string>
+    <string name="smart_due">Tijd om te kopen</string>
+    <string name="smart_interval">Gebruikelijk interval: %1$d dagen</string>
+    <string name="smart_last">Laatste aankoop of aanvulling</string>
+    <string name="smart_add_selected">Selectie toevoegen</string>
+    <string name="smart_receipt_count">Bonnen: %1$d</string>
+    <string name="smart_confirmed_count">Bevestigde lijstaankopen: %1$d</string>
+    <string name="smart_stats_hint">Bedragen alleen uit bonnen. Valuta apart.</string>
+    <string name="smart_price_history">Vastgelegde eenheidsprijzen</string>
+    <string name="smart_manual_history">Bevestigde aankopen</string>
+</resources>

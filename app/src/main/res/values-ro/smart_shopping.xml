@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistici</string>
+    <string name="smart_suggestions">Sugestii</string>
+    <string name="smart_confirm_purchase">Confirmă cumpărătura</string>
+    <string name="smart_suggestion_hint">Alege articole. Sugestiile folosesc istoricul și stocul.</string>
+    <string name="smart_no_history">Istoric insuficient. Confirmă cumpărături sau setează stocul minim.</string>
+    <string name="smart_due">De cumpărat</string>
+    <string name="smart_interval">Interval obișnuit: %1$d zile</string>
+    <string name="smart_last">Ultima cumpărătură sau reaprovizionare</string>
+    <string name="smart_add_selected">Adaugă selecția</string>
+    <string name="smart_receipt_count">Bonuri: %1$d</string>
+    <string name="smart_confirmed_count">Cumpărături din listă confirmate: %1$d</string>
+    <string name="smart_stats_hint">Sume doar din bonuri. Monede separate.</string>
+    <string name="smart_price_history">Prețuri unitare înregistrate</string>
+    <string name="smart_manual_history">Cumpărături confirmate</string>
+</resources>

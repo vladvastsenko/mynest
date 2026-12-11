@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Tilastot</string>
+    <string name="smart_suggestions">Suositukset</string>
+    <string name="smart_confirm_purchase">Vahvista ostos</string>
+    <string name="smart_suggestion_hint">Valitse lisättävät tuotteet. Suositukset perustuvat historiaan ja varastoon.</string>
+    <string name="smart_no_history">Historiaa ei ole riittävästi. Vahvista ostoksia tai aseta vähimmäisvarasto.</string>
+    <string name="smart_due">Ostamisen aika</string>
+    <string name="smart_interval">Tavallinen väli: %1$d pv</string>
+    <string name="smart_last">Viimeisin osto tai täydennys</string>
+    <string name="smart_add_selected">Lisää valitut</string>
+    <string name="smart_receipt_count">Kuitteja: %1$d</string>
+    <string name="smart_confirmed_count">Vahvistettuja listan ostoksia: %1$d</string>
+    <string name="smart_stats_hint">Summat vain kuiteista. Valuuttoja ei yhdistetä.</string>
+    <string name="smart_price_history">Yksikköhinnat</string>
+    <string name="smart_manual_history">Vahvistettujen ostosten historia</string>
+</resources>

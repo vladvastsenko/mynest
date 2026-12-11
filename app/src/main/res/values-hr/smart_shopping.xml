@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistika</string>
+    <string name="smart_suggestions">Prijedlozi</string>
+    <string name="smart_confirm_purchase">Potvrdi kupnju</string>
+    <string name="smart_suggestion_hint">Odaberite artikle. Prijedlozi koriste povijest i zalihe.</string>
+    <string name="smart_no_history">Premalo povijesti. Potvrdite kupnje ili postavite minimum zaliha.</string>
+    <string name="smart_due">Vrijeme za kupnju</string>
+    <string name="smart_interval">Uobičajeni razmak: %1$d dana</string>
+    <string name="smart_last">Zadnja kupnja ili dopuna</string>
+    <string name="smart_add_selected">Dodaj odabrano</string>
+    <string name="smart_receipt_count">Računi: %1$d</string>
+    <string name="smart_confirmed_count">Potvrđene kupnje s popisa: %1$d</string>
+    <string name="smart_stats_hint">Iznosi samo s računa. Valute odvojeno.</string>
+    <string name="smart_price_history">Zabilježene jedinične cijene</string>
+    <string name="smart_manual_history">Potvrđene kupnje</string>
+</resources>

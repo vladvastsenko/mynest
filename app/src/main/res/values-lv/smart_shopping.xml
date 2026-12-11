@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistika</string>
+    <string name="smart_suggestions">Ieteikumi</string>
+    <string name="smart_confirm_purchase">Apstiprināt pirkumu</string>
+    <string name="smart_suggestion_hint">Izvēlieties preces. Ieteikumi balstīti vēsturē un krājumos.</string>
+    <string name="smart_no_history">Nepietiek vēstures. Apstipriniet pirkumus vai iestatiet minimumu.</string>
+    <string name="smart_due">Laiks pirkt</string>
+    <string name="smart_interval">Parastais intervāls: %1$d dienas</string>
+    <string name="smart_last">Pēdējais pirkums vai papildinājums</string>
+    <string name="smart_add_selected">Pievienot izvēlētos</string>
+    <string name="smart_receipt_count">Čeki: %1$d</string>
+    <string name="smart_confirmed_count">Apstiprinātie saraksta pirkumi: %1$d</string>
+    <string name="smart_stats_hint">Summas tikai no čekiem. Valūtas atsevišķi.</string>
+    <string name="smart_price_history">Reģistrētās vienības cenas</string>
+    <string name="smart_manual_history">Apstiprinātie pirkumi</string>
+</resources>

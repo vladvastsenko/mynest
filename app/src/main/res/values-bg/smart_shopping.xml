@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Статистика</string>
+    <string name="smart_suggestions">Предложения</string>
+    <string name="smart_confirm_purchase">Потвърди покупка</string>
+    <string name="smart_suggestion_hint">Изберете стоки. Предложенията използват история и наличности.</string>
+    <string name="smart_no_history">Недостатъчна история. Потвърдете покупки или задайте минимум.</string>
+    <string name="smart_due">Време за покупка</string>
+    <string name="smart_interval">Обичаен интервал: %1$d дни</string>
+    <string name="smart_last">Последна покупка или попълване</string>
+    <string name="smart_add_selected">Добави избраните</string>
+    <string name="smart_receipt_count">Касови бележки: %1$d</string>
+    <string name="smart_confirmed_count">Потвърдени покупки от списъка: %1$d</string>
+    <string name="smart_stats_hint">Суми само от бележки. Валутите са отделно.</string>
+    <string name="smart_price_history">Записани единични цени</string>
+    <string name="smart_manual_history">Потвърдени покупки</string>
+</resources>

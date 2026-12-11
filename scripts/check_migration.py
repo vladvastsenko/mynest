@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v12 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v13 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(12)
+fresh=database(13)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -180,9 +180,18 @@ print("Migration 10->11 and atomic restore journal rollback verified")
 
 v11=database(11)
 v11.execute("INSERT INTO manual_expenses VALUES ('m','Cost','2026-12-10','EUR',100,'personal','',NULL,'','')")
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_11_12")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_11_12")[1].split("val MIGRATION_12_13")[0]):
     v11.execute(sql)
 v11.execute("INSERT INTO incomes VALUES ('i','Salary','2026-12-10','EUR',500,'salary','')")
 assert v11.execute("SELECT minor FROM manual_expenses").fetchone()==(100,)
 assert v11.execute("SELECT minor FROM incomes").fetchone()==(500,)
 print("Migration 11->12 preserves expenses and supports independent income")
+
+v12=database(12)
+v12.execute("INSERT INTO shopping_items VALUES ('s','Milk','2','L',NULL,0,'Weekend')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_12_13")[1]):
+    v12.execute(sql)
+v12.execute("INSERT INTO confirmed_purchases VALUES ('s','Milk','2026-12-10','2','L')")
+v12.execute("DELETE FROM shopping_items WHERE id='s'")
+assert v12.execute("SELECT title,quantity FROM confirmed_purchases").fetchone()==("Milk","2")
+print("Migration 12->13 preserves shopping and independent purchase history")

@@ -1,0 +1,16 @@
+<resources>
+    <string name="smart_statistics">Statistik</string>
+    <string name="smart_suggestions">Förslag</string>
+    <string name="smart_confirm_purchase">Bekräfta köp</string>
+    <string name="smart_suggestion_hint">Välj varor att lägga till. Förslag baseras på historik och lager.</string>
+    <string name="smart_no_history">Otillräcklig historik. Bekräfta köp eller ange minimilager.</string>
+    <string name="smart_due">Dags att köpa</string>
+    <string name="smart_interval">Vanligt intervall: %1$d dagar</string>
+    <string name="smart_last">Senaste köp eller påfyllning</string>
+    <string name="smart_add_selected">Lägg till valda</string>
+    <string name="smart_receipt_count">Kvitton: %1$d</string>
+    <string name="smart_confirmed_count">Bekräftade listköp: %1$d</string>
+    <string name="smart_stats_hint">Belopp endast från kvitton. Valutor hålls isär.</string>
+    <string name="smart_price_history">Registrerade styckpriser</string>
+    <string name="smart_manual_history">Bekräftade köp</string>
+</resources>
