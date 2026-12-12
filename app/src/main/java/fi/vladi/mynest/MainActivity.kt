@@ -17,6 +17,7 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
@@ -34,7 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
@@ -203,20 +207,30 @@ class MainActivity : AppCompatActivity() {
     private fun changeLanguage(tag: String) { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
 }
 
-private data class Section(val id: String, val title: Int, val icon: ImageVector, val color: Long)
+private data class Section(val id: String, val title: Int, val icon: ImageVector, val color: Long, val artwork: Int? = null)
+@Composable private fun SectionArtwork(section: Section, size: Dp) {
+    val artwork = section.artwork
+    if (artwork != null) {
+        Image(painter = painterResource(artwork), contentDescription = null,
+            modifier = Modifier.size(size), contentScale = ContentScale.Fit)
+    } else {
+        Icon(section.icon, contentDescription = null, modifier = Modifier.size(size))
+    }
+}
+
 private val sections = listOf(
-    Section("medicine", R.string.med_cabinet, Icons.Outlined.MedicalServices, 0xFFF3DFE4),
-    Section("assets", R.string.assets, Icons.Outlined.Home, 0xFFE0EADE),
-    Section("transport", R.string.transport, Icons.Outlined.DirectionsCar, 0xFFDCE7F2),
-    Section("supplies", R.string.supplies, Icons.Outlined.Inventory2, 0xFFF5E8D0),
-    Section("care", R.string.home_care, Icons.Outlined.Build, 0xFFEBE1F2),
-    Section("documents", R.string.documents, Icons.Outlined.Description, 0xFFDCECE8),
-    Section("shopping", R.string.shopping, Icons.Outlined.ShoppingBasket, 0xFFF5E1D7),
-    Section("expenses", R.string.expenses, Icons.Outlined.AccountBalanceWallet, 0xFFE9EDD6),
-    Section("income", R.string.income, Icons.Outlined.AccountBalanceWallet, 0xFFE1E6F4),
-    Section("utilities", R.string.h_utilities, Icons.Outlined.ElectricBolt, 0xFFE2E9F1),
-    Section("subscriptions", R.string.h_subscriptions, Icons.Outlined.ReceiptLong, 0xFFF0E3CA),
-    Section("pets", R.string.h_pets, Icons.Outlined.Pets, 0xFFEADDE3),
+    Section("medicine", R.string.med_cabinet, Icons.Outlined.MedicalServices, 0xFFF3DFE4, R.drawable.ic_mynest_medicine),
+    Section("assets", R.string.assets, Icons.Outlined.Home, 0xFFE0EADE, R.drawable.ic_mynest_assets),
+    Section("transport", R.string.transport, Icons.Outlined.DirectionsCar, 0xFFDCE7F2, R.drawable.ic_mynest_transport),
+    Section("supplies", R.string.supplies, Icons.Outlined.Inventory2, 0xFFF5E8D0, R.drawable.ic_mynest_supplies),
+    Section("care", R.string.home_care, Icons.Outlined.Build, 0xFFEBE1F2, R.drawable.ic_mynest_care),
+    Section("documents", R.string.documents, Icons.Outlined.Description, 0xFFDCECE8, R.drawable.ic_mynest_documents),
+    Section("shopping", R.string.shopping, Icons.Outlined.ShoppingBasket, 0xFFF5E1D7, R.drawable.ic_mynest_shopping),
+    Section("expenses", R.string.expenses, Icons.Outlined.AccountBalanceWallet, 0xFFE9EDD6, R.drawable.ic_mynest_expenses),
+    Section("income", R.string.income, Icons.Outlined.AccountBalanceWallet, 0xFFE1E6F4, R.drawable.ic_mynest_income),
+    Section("utilities", R.string.h_utilities, Icons.Outlined.ElectricBolt, 0xFFE2E9F1, R.drawable.ic_mynest_utilities),
+    Section("subscriptions", R.string.h_subscriptions, Icons.Outlined.ReceiptLong, 0xFFF0E3CA, R.drawable.ic_mynest_subscriptions),
+    Section("pets", R.string.h_pets, Icons.Outlined.Pets, 0xFFEADDE3, R.drawable.ic_mynest_pets),
     Section("settings", R.string.settings, Icons.Outlined.Settings, 0xFFE7E9EB)
 )
 private sealed interface DatabaseUi {
@@ -328,7 +342,7 @@ private sealed interface DatabaseUi {
         if (wide) NavigationRail {
             NavigationRailItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
             navSections.forEach { section ->
-                NavigationRailItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) })
+                NavigationRailItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) })
             }
         }
     Scaffold(
@@ -336,7 +350,7 @@ private sealed interface DatabaseUi {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = { if (!wide) NavigationBar {
             NavigationBarItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home), maxLines = 2) })
-            navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { Icon(section.icon, null) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
+            navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
@@ -364,8 +378,8 @@ private sealed interface DatabaseUi {
                 items(sectionLabels.filter { it.second.contains(query, ignoreCase = true) }, key = { it.first.id }) { (section,label) ->
                     val tile = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.surfaceVariant else Color(section.color.toInt())
                     Card(onClick = { openRoute(section.id) }, colors = CardDefaults.cardColors(containerColor = tile), shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().heightIn(min = 106.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
-                            Icon(section.icon, null, Modifier.size(32.dp), tint = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
+                        Column(Modifier.fillMaxWidth().heightIn(min = 116.dp).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+                            SectionArtwork(section, if (wide) 64.dp else 56.dp)
                             Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge, color = if(settings.theme == "dark" || (settings.theme == "system" && isSystemInDarkTheme())) MaterialTheme.colorScheme.onSurface else Color(0xFF30493C))
                         }
                     }
@@ -484,7 +498,7 @@ private sealed interface DatabaseUi {
             Card {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(section.icon, null)
+                        SectionArtwork(section, 32.dp)
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(section.title), modifier = Modifier.weight(1f))
                         Switch(checked = id !in layout.hidden, onCheckedChange = { change(layout.visible(id, it)) }, enabled = id != "settings")

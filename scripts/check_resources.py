@@ -54,3 +54,15 @@ for path, (dimensions, digest) in branding.items():
 assert manifest.find("application").attrib[ns+"icon"] == "@drawable/mynest_brand_icon"
 assert "R.drawable.mynest_welcome" in code
 print("Approved branding: three original PNGs, SHA-256, dimensions and direct resource references verified")
+
+# Verify the original uploaded MyNest module artwork is used without alteration.
+module_art = ["assets","transport","medicine","supplies","care","documents","shopping","expenses","income","subscriptions","pets","utilities"]
+for module in module_art:
+    filename = f"ic_mynest_{module}.png"
+    data = (root / "drawable-nodpi" / filename).read_bytes()
+    assert data == Path(filename).read_bytes(), filename
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR", filename
+    assert struct.unpack(">II", data[16:24]) == (384, 384), filename
+    assert data[25] in (4, 6) or b"tRNS" in data, filename
+    assert f"R.drawable.ic_mynest_{module}" in code, filename
+print("All 12 original MyNest module icons: PNG dimensions, transparency format and resource references verified")
