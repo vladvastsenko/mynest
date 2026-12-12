@@ -54,7 +54,7 @@ import java.util.UUID
     val item=ShoppingItem(id,title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false,listName.trim())
     db.withTransaction{db.shopping().save(item);db.saveRecordCost("shopping",item.id,"shopping",item.id,item.title,cost)};editing=null
   } }
-  }}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
+  }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
  }
  val purchase=items.firstOrNull{it.id==receiving}
  if(purchase!=null){
