@@ -53,6 +53,7 @@ import fi.vladi.mynest.monetization.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import fi.vladi.mynest.data.*
+import androidx.room.withTransaction
 import fi.vladi.mynest.feature.inventory.InventoryScreen
 import fi.vladi.mynest.feature.calendar.CalendarPanel
 import fi.vladi.mynest.feature.transport.TransportScreen
@@ -336,7 +337,7 @@ private sealed interface DatabaseUi {
     val navSections = sections.filter { it.id in setOf("income", "expenses", "settings") && it.id !in settings.dashboard.hidden }
     val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar","utilities","subscriptions","pets","medicine")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
-    val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
+    val saveEvent: (NestEvent,RecordCost?)->Unit = { value,cost -> scope.launch { try { ready.db.withTransaction{ready.db.calendar().save(value);cost?.let{ready.db.saveRecordCost("calendar",value.id,"calendar",value.id,value.title,it)}};calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     CompositionLocalProvider(fi.vladi.mynest.feature.finance.LocalExpenseDb provides ready.db,fi.vladi.mynest.feature.finance.LocalExpenseCurrency provides settings.currency.ifBlank{"EUR"}) {
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {

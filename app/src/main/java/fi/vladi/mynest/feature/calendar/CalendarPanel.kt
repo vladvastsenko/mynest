@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.finance.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -36,8 +37,8 @@ private val repeatLabels=mapOf("none" to R.string.repeat_none,"daily" to R.strin
 private val moduleColors=mapOf("personal" to Color(0xFF628B75),"assets" to Color(0xFF52866C),"transport" to Color(0xFF4375AD),"supplies" to Color(0xFFB07D32),"care" to Color(0xFF8961AB),"documents" to Color(0xFF388A86),"shopping" to Color(0xFFC26D52),"expenses" to Color(0xFF828637),"income" to Color(0xFF437F68))
 
 @Composable
-fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
-    onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
+internal fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:List<NestDocument>,
+    onSave:(NestEvent,RecordCost?)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit,
     compact:Boolean=false,modifier:Modifier=Modifier,onNotifications:()->Unit={},vehicles:List<Vehicle> = emptyList(),products:List<StockProduct> = emptyList(),carePlans:List<CarePlan> = emptyList(),expenses:List<ExpenseEntry> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList(),initialRecord:String="",incomes:List<Income> = emptyList(),homeLinks:Map<String,List<Pair<String,String>>> = emptyMap()) {
     val locale=LocalConfiguration.current.locales[0]
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
@@ -60,9 +61,9 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val selectedLabel=listDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,carePlans,expenses,shoppingItems,incomes,homeLinks,
         onDismiss={adding=false;editorId=null},
-        onSave={event->
+        onSave={event,cost->
             if(adding)runCatching{LocalDate.parse(event.date)}.getOrNull()?.let{savedDay->dayText=savedDay.toString();monthText=YearMonth.from(savedDay).toString();if(filter.isNotBlank()&&filter!=event.module)filter=""}
-            onSave(event);adding=false;editorId=null
+            onSave(event,cost);adding=false;editorId=null
         },
         onDelete={onDelete(it);editorId=null},
         onOpen={m,id->editorId=null;onOpen(m,id)})
@@ -133,10 +134,11 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable private fun EventEditor(entry:CalendarEntry?, day:LocalDate,assets:List<Asset>,documents:List<NestDocument>,vehicles:List<Vehicle>,products:List<StockProduct>,carePlans:List<CarePlan>,expenses:List<ExpenseEntry>,shoppingItems:List<ShoppingItem>,incomes:List<Income>,homeLinks:Map<String,List<Pair<String,String>>>,
-    onDismiss:()->Unit,onSave:(NestEvent)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit){
+    onDismiss:()->Unit,onSave:(NestEvent,RecordCost?)->Unit,onDelete:(String)->Unit,onOpen:(String,String)->Unit){
     val automatic=entry?.automatic==true
     val locale=LocalConfiguration.current.locales[0]
     val id=rememberSaveable(entry?.id){entry?.id?:UUID.randomUUID().toString()}
+    val recordCost=if(automatic)null else rememberCostDraft("calendar",id)
     var dateOpen by rememberSaveable{mutableStateOf(false)}
     var timeOpen by rememberSaveable{mutableStateOf(false)}
     var title by rememberSaveable(entry?.id){mutableStateOf(entry?.title.orEmpty())}
@@ -204,9 +206,10 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 }
             }
             if(!automatic)OutlinedTextField(notes,{notes=it},label={Text(stringResource(R.string.notes))})
+            recordCost?.let{RecordCostFields(it)}
             if(entry!=null&&record.isNotBlank()&&records.any{it.first==record})TextButton(onClick={onOpen(module,record)}){Text(stringResource(R.string.open_record))}
             if(entry!=null&&!automatic)TextButton(onClick={confirm=true}){Text(stringResource(R.string.delete))}
             if(automatic)Text(stringResource(R.string.source_event_hint),style=MaterialTheme.typography.bodySmall)
         }
-    },confirmButton={TextButton(enabled=candidate!=null,onClick={candidate?.let(onSave)}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
+    },confirmButton={TextButton(enabled=candidate!=null&&(automatic||recordCost?.value!=null),onClick={candidate?.let{onSave(it,recordCost?.value)}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
 }

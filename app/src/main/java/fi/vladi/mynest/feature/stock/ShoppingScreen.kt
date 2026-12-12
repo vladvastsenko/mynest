@@ -1,5 +1,8 @@
 package fi.vladi.mynest.feature.stock
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.room.withTransaction
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -13,6 +16,7 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.finance.*
 import kotlinx.coroutines.*
 import java.util.UUID
 
@@ -33,18 +37,23 @@ import java.util.UUID
  fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  if(editing!=null){
   val old=items.firstOrNull{it.id==editing}
+  val id=rememberSaveable(editing){old?.id?:UUID.randomUUID().toString()}
+  val recordCost=rememberCostDraft("shopping",id)
   var title by rememberSaveable(editing){mutableStateOf(old?.title.orEmpty())}
   var quantity by rememberSaveable(editing){mutableStateOf(old?.quantity.orEmpty())}
   var unit by rememberSaveable(editing){mutableStateOf(old?.unit.orEmpty())}
   var listName by rememberSaveable(editing){mutableStateOf(old?.listName?:listFilter.orEmpty())}
   val valid=title.isNotBlank()&&(quantity.isBlank()||runCatching{stockAmount(quantity).signum()>0}.getOrDefault(false))
-  AlertDialog(onDismissRequest={if(!busy)editing=null},title={Text(stringResource(R.string.shopping))},text={Column{
+  AlertDialog(onDismissRequest={if(!busy)editing=null},title={Text(stringResource(R.string.shopping))},text={Column(Modifier.verticalScroll(rememberScrollState())){
    OutlinedTextField(title,{title=it},label={Text(stringResource(R.string.item_title))},enabled=old?.productId==null&&!busy)
    OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
    OutlinedTextField(unit,{unit=it},label={Text(stringResource(R.string.units))},enabled=old?.productId==null&&!busy)
    OutlinedTextField(listName,{listName=it},label={Text(stringResource(R.string.s_list_name))},enabled=!busy)
-  }},confirmButton={TextButton(enabled=valid&&!busy,onClick={work{
-    db.shopping().save(ShoppingItem(old?.id?:UUID.randomUUID().toString(),title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false,listName.trim()));editing=null
+   RecordCostFields(recordCost,!busy)
+  }},confirmButton={TextButton(enabled=valid&&recordCost.value!=null&&!busy,onClick={recordCost.value?.let{cost->work{
+    val item=ShoppingItem(id,title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false,listName.trim())
+    db.withTransaction{db.shopping().save(item);db.saveRecordCost("shopping",item.id,"shopping",item.id,item.title,cost)};editing=null
+  } }
   }}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
  }
  val purchase=items.firstOrNull{it.id==receiving}

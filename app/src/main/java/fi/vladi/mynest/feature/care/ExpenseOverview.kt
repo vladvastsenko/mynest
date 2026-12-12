@@ -163,7 +163,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
    if(e.hidden)Text(stringResource(R.string.f_excluded))
    if(e.notes.isNotBlank())Text(e.notes)
    if(e.documentId!=null)TextButton(onClick={onOpen("documents",e.documentId)}){Text(stringResource(R.string.open_document))}
-   e.origins.filter{it.recordId.isNotBlank()&&it.module.isNotBlank()&&it.module!="documents"}.distinctBy{it.module to it.recordId}.forEach{origin->
+   e.origins.filter{it.recordId.isNotBlank()&&it.module.isNotBlank()&&it.module!="documents"&&links[it.module].orEmpty().any{link->link.first==it.recordId}}.distinctBy{it.module to it.recordId}.forEach{origin->
     TextButton(onClick={onOpen(origin.module,origin.recordId)}){Text((if(origin.module=="calendar")stringResource(R.string.calendar)else categoryName(origin.module))+" · "+origin.title)}
    }
    TextButton(onClick={editLabel=e.key},enabled=!busy){Text(stringResource(R.string.item_category)+" / "+stringResource(R.string.edit))}
