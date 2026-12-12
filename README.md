@@ -2,7 +2,7 @@
 
 Your home. Your life. Your data.
 
-Android household organizer, version 0.7.1 under development. Inventory, warranties, shared document archive, scanner, calendar, transport household stock, shopping, home care, finance, and security/backups implemented in source; device validation pending.
+Android household organizer, version 0.7.2 under development. Inventory, warranties, shared document archive, scanner, calendar, transport household stock, shopping, home care, finance, medicine cabinet, utilities, pets, and security/backups implemented in source; device validation pending.
 
 Cozy Home, home-heart icon, minSdk 26, targetSdk 36, 25 languages. Household records and OCR stay local in SQLCipher, with Android Keystore and automatic Android backup disabled. No MyNest account or developer server.
 
