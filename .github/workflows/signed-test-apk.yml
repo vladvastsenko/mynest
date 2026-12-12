@@ -1,0 +1,84 @@
+name: MyNest signed ARM64 test APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_resources.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and assemble ARM64 candidate
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_OPTIMIZED_DEBUG=true -PMYNEST_TEST_ABI=arm64-v8a --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intermediate-debug-not-for-install
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 1
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: mynest-test-signing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: intermediate-debug-not-for-install
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "build-tools;36.0.0"
+      - name: Apply permanent MyNest test signature and verify
+        shell: bash
+        env:
+          MYNEST_TEST_KEYSTORE_B64: ${{ secrets.MYNEST_TEST_KEYSTORE_B64 }}
+          MYNEST_TEST_KEYSTORE_PASSWORD: ${{ secrets.MYNEST_TEST_KEYSTORE_PASSWORD }}
+          MYNEST_TEST_CERT_SHA256: ${{ vars.MYNEST_TEST_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          expected="${MYNEST_TEST_CERT_SHA256,,}"
+          [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+          : "${MYNEST_TEST_KEYSTORE_B64:?Missing MyNest test keystore}"
+          : "${MYNEST_TEST_KEYSTORE_PASSWORD:?Missing MyNest test keystore password}"
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/mynest-sign.XXXXXXXX")"
+          trap 'rm -rf -- "$dir"' EXIT
+          printf '%s' "$MYNEST_TEST_KEYSTORE_B64" | base64 --decode > "$dir/key.p12"
+          unset MYNEST_TEST_KEYSTORE_B64
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p dist
+          apk=dist/MyNest-arm64-signed-test.apk
+          "$bt/apksigner" sign --ks "$dir/key.p12" --ks-type PKCS12 \
+            --ks-key-alias mynest-test --ks-pass env:MYNEST_TEST_KEYSTORE_PASSWORD \
+            --key-pass env:MYNEST_TEST_KEYSTORE_PASSWORD --v4-signing-enabled false \
+            --out "$apk" app-debug.apk
+          unset MYNEST_TEST_KEYSTORE_PASSWORD
+          "$bt/apksigner" verify --verbose --print-certs "$apk" > dist/signature.txt
+          actual="$(awk -F ': ' '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print tolower($2)}' dist/signature.txt)"
+          [[ "$actual" == "$expected" ]] || { echo 'MyNest signer mismatch'; exit 1; }
+          "$bt/zipalign" -c -P 16 4 "$apk"
+          "$bt/aapt" dump badging "$apk" > "$dir/badging.txt"
+          grep -q "^package: name='fi.vladi.mynest' " "$dir/badging.txt"
+          grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$" "$dir/badging.txt"
+          grep '^package:' "$dir/badging.txt" > dist/package.txt
+          (cd dist && sha256sum MyNest-arm64-signed-test.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyNest-ARM64-permanent-test-signature
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
