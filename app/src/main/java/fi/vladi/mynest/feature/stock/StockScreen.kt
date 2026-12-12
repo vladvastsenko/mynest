@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,8 +23,6 @@ import fi.vladi.mynest.feature.inventory.CapturePhoto
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.feature.inventory.readGalleryBytes
 import androidx.compose.ui.platform.LocalContext
-import com.google.zxing.*
-import com.google.zxing.common.HybridBinarizer
 import kotlinx.coroutines.*
 import java.time.LocalDate
 import java.util.UUID
@@ -37,9 +37,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
     try{
         val pixels=IntArray(bitmap.width*bitmap.height)
         bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
-        val source=RGBLuminanceSource(bitmap.width,bitmap.height,pixels)
-        val reader=MultiFormatReader()
-        return validStockBarcode(reader.decode(BinaryBitmap(HybridBinarizer(source)),mapOf(DecodeHintType.TRY_HARDER to true)).text)
+        return decodeBarcodePixels(pixels,bitmap.width,bitmap.height)
     }finally{bitmap.recycle()}
 }
 @Composable fun StockScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String=""){
@@ -131,10 +129,38 @@ private fun stockAmountSigned(s:String)=s.toBigDecimal().signum()
     var unit by rememberSaveable{mutableStateOf(p?.unit.orEmpty())}
     var minimum by rememberSaveable{mutableStateOf(p?.minimum?:"0")}
     var barcode by rememberSaveable{mutableStateOf(p?.barcode?:prefill)}
+    var camera by rememberSaveable{mutableStateOf(false)}
+    var scanning by remember{mutableStateOf(false)}
+    var scanFailed by rememberSaveable{mutableStateOf(false)}
+    val context=LocalContext.current.applicationContext
+    val scope=rememberCoroutineScope()
+    fun scan(source:suspend()->ByteArray){
+        if(scanning)return
+        camera=false;scanning=true;scanFailed=false
+        scope.launch{
+            try{
+                val bytes=source()
+                try{barcode=withContext(Dispatchers.Default){decodeStockCode(bytes)}}finally{bytes.fill(0)}
+            }catch(e:CancellationException){throw e}catch(_:Exception){scanFailed=true}
+            finally{scanning=false}
+        }
+    }
+    val gallery:(android.net.Uri)->Unit={uri->scan{readGalleryBytes(context,uri)}}
     val result=runCatching{require(name.isNotBlank()&&unit.isNotBlank());StockProduct(id,name.trim(),category.trim(),location.trim(),unit.trim(),stockText(stockAmount(minimum)),validStockBarcode(barcode).ifBlank{null})}.getOrNull()
-    AlertDialog(onDismissRequest=onClose,title={Text(stringResource(R.string.supplies))},text={Column(Modifier.verticalScroll(rememberScrollState())){
-        SField(name,{name=it},R.string.item_title);SField(category,{category=it},R.string.item_category);SField(location,{location=it},R.string.storage_place);SField(unit,{unit=it},R.string.units);SField(minimum,{minimum=it},R.string.s_minimum);SField(barcode,{barcode=it},R.string.s_barcode)
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+    if(camera){
+        Dialog(onDismissRequest={camera=false},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=false,dismissOnClickOutside=false)){
+            Surface(Modifier.fillMaxSize()){
+                CapturePhoto(onCancel={camera=false},onGallery=gallery,modifier=Modifier.safeDrawingPadding(),onCaptured={bytes->scan{bytes}})
+            }
+        }
+    }else AlertDialog(onDismissRequest={if(!scanning)onClose()},title={Text(stringResource(R.string.supplies))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+        SField(name,{name=it},R.string.item_title);SField(category,{category=it},R.string.item_category);SField(location,{location=it},R.string.storage_place);SField(unit,{unit=it},R.string.units);SField(minimum,{minimum=it},R.string.s_minimum)
+        OutlinedTextField(barcode,{barcode=it;scanFailed=false},label={Text(stringResource(R.string.s_barcode))},singleLine=true,enabled=!scanning,modifier=Modifier.fillMaxWidth())
+        OutlinedButton(onClick={scanFailed=false;camera=true},enabled=!scanning,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.s_barcode)+" · "+stringResource(R.string.take_photo))}
+        GalleryPhotoButton(enabled=!scanning,modifier=Modifier.fillMaxWidth(),onPhoto=gallery)
+        if(scanning)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(scanFailed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!scanning){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!scanning){Text(stringResource(R.string.back))}})
 }
 @Composable private fun MovementEditor(p:StockProduct,receive:Boolean,onClose:()->Unit,onReceive:(StockBatch)->Unit,onConsume:(String)->Unit){
     val id=rememberSaveable{UUID.randomUUID().toString()}
