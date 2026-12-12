@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import fi.vladi.mynest.R
 import fi.vladi.mynest.monetization.LocalPremiumUi
@@ -49,8 +48,8 @@ import kotlinx.coroutines.*
   AlertDialog(onDismissRequest={if(!busy){setup=false;folder=null}},title={Text(stringResource(R.string.auto_backup_title))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
    Text(stringResource(R.string.sec_password_hint));Text(stringResource(R.string.auto_backup_password))
    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(days==1,{days=1},{Text(stringResource(R.string.repeat_daily))},enabled=!busy);FilterChip(days==7,{days=7},{Text(stringResource(R.string.repeat_weekly))},enabled=!busy)}
-   OutlinedTextField(pass,{pass=it.take(256)},label={Text(stringResource(R.string.sec_password))},visualTransformation=PasswordVisualTransformation(),singleLine=true,enabled=!busy)
-   OutlinedTextField(repeat,{repeat=it.take(256)},label={Text(stringResource(R.string.sec_confirm))},visualTransformation=PasswordVisualTransformation(),singleLine=true,enabled=!busy)
+   SecretField(pass,{pass=it},R.string.sec_password,enabled=!busy)
+   SecretField(repeat,{repeat=it},R.string.sec_confirm,enabled=!busy)
    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
    if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
   }},confirmButton={TextButton(enabled=!busy&&pass.length in 4..256&&pass==repeat,onClick={

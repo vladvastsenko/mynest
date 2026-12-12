@@ -14,12 +14,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import fi.vladi.mynest.R
 import fi.vladi.mynest.monetization.LocalPremiumUi
@@ -46,10 +53,22 @@ internal suspend fun applyRestoreJournal(context:Context,db:NestDatabase,prefs:S
  db.restoreJournal().clear()
  WarrantyNotifications.schedule(context)
 }
-@Composable private fun SecretField(value:String,change:(String)->Unit,label:Int){
+@Composable internal fun SecretField(value:String,change:(String)->Unit,label:Int,enabled:Boolean=true){
+ var visible by remember{mutableStateOf(false)}
+ val lifecycle=LocalLifecycleOwner.current.lifecycle
+ DisposableEffect(lifecycle){
+  val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_STOP)visible=false}
+  lifecycle.addObserver(observer)
+  onDispose{lifecycle.removeObserver(observer)}
+ }
+ LaunchedEffect(enabled){if(!enabled)visible=false}
  OutlinedTextField(value,{change(it.take(256))},label={Text(stringResource(label))},
-  singleLine=true,visualTransformation=PasswordVisualTransformation(),
+  enabled=enabled,singleLine=true,visualTransformation=if(visible&&enabled)VisualTransformation.None else PasswordVisualTransformation(),
   keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password,autoCorrectEnabled=false),
+  trailingIcon={IconButton(onClick={visible=!visible},enabled=enabled){
+   Icon(if(visible&&enabled)Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+    contentDescription=stringResource(if(visible&&enabled)R.string.sec_hide_password else R.string.sec_show_password))
+  }},
   modifier=Modifier.fillMaxWidth())
 }
 @Composable internal fun DeleteDataDialog(activity:Activity,onClose:()->Unit){
