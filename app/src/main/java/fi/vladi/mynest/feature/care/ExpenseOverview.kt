@@ -60,6 +60,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  val shopping by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
  val events by remember(db){db.calendar().observe()}.collectAsStateWithLifecycle(emptyList())
  val homePayments by remember(db){db.home().payments()}.collectAsStateWithLifecycle(emptyList())
+ val meters by remember(db){db.home().meters()}.collectAsStateWithLifecycle(emptyList())
  val pets by remember(db){db.home().pets()}.collectAsStateWithLifecycle(emptyList())
  val medicines by remember(db){db.medicine().observe()}.collectAsStateWithLifecycle(emptyList())
  val context=LocalContext.current
@@ -85,7 +86,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  val months=((0L..11L).map{YearMonth.now().minusMonths(it).toString()}+all.mapNotNull{runCatching{YearMonth.parse(it.date.take(7)).toString()}.getOrNull()}+budgets.map{it.month}).distinct().sortedDescending()
  val graphCurrency=currency.ifBlank{defaultCurrency.takeIf{it in currencies}?:currencies.firstOrNull()?:"EUR"}
  val budgetRows=budgets.filter{(month.isBlank()||it.month==month)&&(currency.isBlank()||it.currency==currency)&&(category.isBlank()||it.category==category)}
- val links=mapOf("assets" to assets.map{it.id to it.title},"transport" to vehicles.map{it.id to it.title},"care" to care.map{it.id to it.title},"supplies" to products.map{it.id to it.title},"shopping" to shopping.map{it.id to it.title},"documents" to docs.map{it.id to it.title},"calendar" to events.filter{!it.id.startsWith("care-plan:")}.map{it.id to it.title})+homeRecordLinks(homePayments,pets)+("medicine" to medicines.map{it.id to it.title})
+ val links=mapOf("assets" to assets.map{it.id to it.title},"transport" to vehicles.map{it.id to it.title},"care" to care.map{it.id to it.title},"supplies" to products.map{it.id to it.title},"shopping" to shopping.map{it.id to it.title},"documents" to docs.map{it.id to it.title},"calendar" to events.filter{!it.id.startsWith("care-plan:")}.map{it.id to it.title})+homeRecordLinks(homePayments,pets)+("medicine" to medicines.map{it.id to it.title})+("utilities" to (homePayments.filter{it.module=="utilities"}.map{it.id to it.title}+meters.map{it.id to it.title}))
  fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  var report by remember{mutableStateOf<FinanceReport?>(null)}
  var tableRows by remember{mutableStateOf<List<ExpenseEntry>?>(null)}

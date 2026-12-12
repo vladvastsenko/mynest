@@ -15,6 +15,26 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class BackupDeviceTest {
+ @Test fun linkedCostUpsertAndExclusion()=runBlocking{
+  withContext(Dispatchers.IO){
+   val context=InstrumentationRegistry.getInstrumentation().targetContext
+   val db=Room.inMemoryDatabaseBuilder(context,NestDatabase::class.java).build()
+   try{
+    val m=Medicine(title="Medicine")
+    db.medicine().save(m)
+    val cost=RecordCost(1200,"EUR","2020-01-01",true)
+    db.saveRecordCost("medicine",m.id,"medicine",m.id,m.title,cost)
+    db.saveRecordCost("medicine",m.id,"medicine",m.id,m.title,cost.copy(minor=1600))
+    val id=recordCostId("medicine",m.id)
+    assertEquals(1600L,db.finance().expense(id)!!.minor)
+    assertNotEquals(true,db.finance().label("manual:$id")?.excluded)
+    db.saveRecordCost("medicine",m.id,"medicine",m.id,m.title,cost.copy(included=false))
+    assertEquals(true,db.finance().label("manual:$id")!!.excluded)
+    db.saveRecordCost("medicine",m.id,"medicine",m.id,m.title,cost.copy(minor=null,included=false))
+    assertNull(db.finance().expense(id))
+   }finally{db.close()}
+  }
+ }
  @Test fun restoresAcrossIndependentEncryptedDatabasesAndRollsBackTamper()=runBlocking{
   withContext(Dispatchers.IO){
    val context=InstrumentationRegistry.getInstrumentation().targetContext

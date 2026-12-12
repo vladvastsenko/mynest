@@ -67,6 +67,7 @@ import java.util.UUID
  val expenses by remember(db){db.finance().expenses()}.collectAsStateWithLifecycle(emptyList())
  var tab by rememberSaveable{mutableIntStateOf(0)}
  var selectedMeter by rememberSaveable{mutableStateOf("")}
+ LaunchedEffect(initialRecord,meters){if(module=="utilities"&&initialRecord.isNotBlank()&&meters.any{it.id==initialRecord}){tab=1;selectedMeter=initialRecord}}
  var editPayment by rememberSaveable{mutableStateOf<String?>(null)}
  var editMeter by rememberSaveable{mutableStateOf<String?>(null)}
  var editReading by rememberSaveable{mutableStateOf<String?>(null)}
@@ -141,7 +142,7 @@ import java.util.UUID
  HDialog(R.string.h_payments,busy,candidate!=null&&(!include||(active&&runCatching{LocalDate.parse(paidDate)<=LocalDate.now()}.getOrDefault(false))),close,{candidate?.let{save(it,paidDate.takeIf{include&&old==null})}}){
   HField(title,{title=it},R.string.item_title,busy);HDate(due,{due=it},R.string.h_next_date,busy=busy);HField(amount,{amount=it},R.string.price,busy);HField(cur,{cur=it},R.string.currency,busy);HField(months,{months=it},R.string.h_month_interval,busy);Text(stringResource(R.string.h_once_hint),style=MaterialTheme.typography.bodySmall);HField(days,{days=it},R.string.reminder_days,busy);HField(notes,{notes=it},R.string.notes,busy)
   Row{Checkbox(active,{active=it;if(!it)include=false},enabled=!busy);Text(stringResource(R.string.h_active))}
-  if(old==null&&active){Row{Checkbox(include,{include=it},enabled=!busy);Text(stringResource(R.string.add_to_expenses))};if(include)HDate(paidDate,{paidDate=it},R.string.purchase_date,busy=busy)}
+  if(old==null&&active){Row{Checkbox(include,{include=it},enabled=!busy);Text(stringResource(R.string.add_to_expenses))};if(include){Text(stringResource(R.string.h_pay),style=MaterialTheme.typography.bodySmall);HDate(paidDate,{paidDate=it},R.string.purchase_date,busy=busy)}}
  }
 }
 @Composable private fun PayEditor(p:HomePayment,busy:Boolean,close:()->Unit,save:(String,Long,Boolean)->Unit){
