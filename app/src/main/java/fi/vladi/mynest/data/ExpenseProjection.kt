@@ -10,6 +10,9 @@ fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<Ca
  val byLabel=labels.associateBy{it.sourceKey}
  val shoppingReceiptLinks=labels.filter{it.sourceKey.startsWith(SHOPPING_RECEIPT_PREFIX)&&it.receiptId!=null}.associate{it.sourceKey.removePrefix(SHOPPING_RECEIPT_PREFIX) to it.receiptId!!}
  val shoppingTitles=shoppingItems.associate{it.id to it.title}
+ // A document cost explicitly included in expenses is also a reviewed total.
+ val documentTotals=manual.filter{m->m.module=="documents"&&m.documentId!=null&&m.recordId==m.documentId&&m.minor>=0&&runCatching{validateExpenseCurrency(m.currency)}.isSuccess&&byLabel["manual:"+m.id]?.excluded!=true&&byLabel["receipt:"+m.documentId]?.excluded!=true&&byLabel["manual:"+m.id]?.receiptId.let{it==null||it==m.documentId}}.mapNotNull{it.documentId}.toSet()
+
  fun validDate(s:String)=runCatching{LocalDate.parse(s)}.isSuccess
  fun add(e:ExpenseEntry,sourceKey:String=e.key){
   if(e.minor<0||runCatching{validateExpenseCurrency(e.currency)}.isFailure)return
@@ -40,12 +43,12 @@ fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<Ca
   val match=possible.singleOrNull()?.documentId
   add(ExpenseEntry("asset:"+a.id,a.purchased,a.currency,price,a.title,match,"assets",a.id,"assets",a.notes))
  }}
- manual.sortedBy{it.id}.forEach{m->
+ manual.sortedWith(compareBy<ManualExpense>({if(it.module=="documents"&&it.documentId in documentTotals)0 else 1},{it.id})).forEach{m->
   val source="manual:"+m.id
   val attached=shoppingReceiptLinks[m.recordId].takeIf{m.module=="shopping"&&m.id==recordCostId("shopping",m.recordId)}
-  val confirmed=attached?.let{byDoc[it]}?.takeIf{r->r.totalMinor!=null&&r.totalMinor>=0&&runCatching{validateExpenseCurrency(r.currency)}.isSuccess&&byLabel["receipt:"+r.documentId]?.excluded!=true}
+  val confirmed=attached?.takeIf{doc->doc in documentTotals||byDoc[doc]?.let{r->r.totalMinor!=null&&r.totalMinor>=0&&runCatching{validateExpenseCurrency(r.currency)}.isSuccess&&byLabel["receipt:"+r.documentId]?.excluded!=true}==true}
   val explicit=byLabel[source]?.receiptId?:m.documentId
-  add(ExpenseEntry(source,m.date,m.currency,m.minor,m.title,explicit?:confirmed?.documentId,m.module,m.recordId,m.category,m.notes))
+  add(ExpenseEntry(source,m.date,m.currency,m.minor,m.title,explicit?:confirmed,m.module,m.recordId,m.category,m.notes))
   // An unreviewed photo is a document attachment, not a financial total.
   // Distinct line-item amounts remain separate until a reviewed receipt is included.
   if(explicit==null&&confirmed==null&&attached!=null)result[source]?.let{result[source]=it.copy(documentId=attached)}

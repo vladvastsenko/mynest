@@ -15,6 +15,26 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class BackupDeviceTest {
+ @Test fun shoppingReceiptLinkSurvivesCostEditAndSharesDocument()=runBlocking{
+  withContext(Dispatchers.IO){
+   val context=InstrumentationRegistry.getInstrumentation().targetContext
+   val db=Room.inMemoryDatabaseBuilder(context,NestDatabase::class.java).build()
+   try{
+    val a=ShoppingItem(title="Milk");val b=ShoppingItem(title="Bread")
+    db.shopping().save(a);db.shopping().save(b)
+    val d=NestDocument(title="Receipt",mime="image/jpeg",sha256="test-hash",byteCount=1,category="photo")
+    db.inventory().insertDocument(d)
+    db.attachShoppingReceipt(a.id,d.id);db.attachShoppingReceipt(b.id,d.id)
+    db.saveRecordCost("shopping",a.id,"shopping",a.id,a.title,RecordCost(100,"EUR","2020-01-01",true))
+    db.saveRecordCost("shopping",a.id,"shopping",a.id,a.title,RecordCost(null,"EUR","2020-01-01",false))
+    assertEquals(d.id,db.finance().label(shoppingReceiptKey(a.id))!!.receiptId)
+    assertEquals(d.id,db.finance().label(shoppingReceiptKey(b.id))!!.receiptId)
+    assertEquals("receipt",db.inventory().document(d.id)!!.category)
+    db.inventory().deleteDocument(d.id)
+    assertNull(db.finance().label(shoppingReceiptKey(a.id))!!.receiptId)
+   }finally{db.close()}
+  }
+ }
  @Test fun linkedCostUpsertAndExclusion()=runBlocking{
   withContext(Dispatchers.IO){
    val context=InstrumentationRegistry.getInstrumentation().targetContext

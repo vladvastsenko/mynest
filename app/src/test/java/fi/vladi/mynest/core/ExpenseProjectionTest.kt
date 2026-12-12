@@ -39,6 +39,26 @@ class ExpenseProjectionTest{
   assertEquals(listOf("receipt:d"),rows.map{it.key})
   assertEquals(999L,rows.single().minor)
  }
+ @Test fun shoppingReceiptPhotoRetainsSeparateLineCostsUntilReviewed(){
+  val items=listOf(ShoppingItem(id="a",title="Milk"),ShoppingItem(id="b",title="Bread"))
+  val links=items.map{ExpenseLabel(shoppingReceiptKey(it.id),receiptId="d")}
+  val costs=items.mapIndexed{i,p->ManualExpense(id=recordCostId("shopping",p.id),title=p.title,date="2026-12-10",currency="EUR",minor=100L*(i+1),category="shopping",module="shopping",recordId=p.id)}
+  val unreviewed=expenseEntries(emptyList(),emptyList(),emptyList(),manual=costs,labels=links,shoppingItems=items)
+  assertEquals(2,unreviewed.size)
+  assertTrue(unreviewed.all{it.documentId=="d"})
+  assertEquals(java.math.BigInteger.valueOf(300),expenseTotal(unreviewed))
+  val receipt=Receipt("d","Store","2026-12-10","EUR",350)
+  val reviewed=expenseEntries(listOf(receipt),emptyList(),emptyList(),manual=costs,labels=links,shoppingItems=items).single()
+  assertEquals(350L,reviewed.minor)
+  assertEquals("shopping",reviewed.category)
+  assertEquals(setOf("a","b"),reviewed.origins.filter{it.module=="shopping"}.map{it.recordId}.toSet())
+  val noCosts=expenseEntries(listOf(receipt),emptyList(),emptyList(),labels=links,shoppingItems=items).single()
+  assertEquals(setOf("a","b"),noCosts.origins.filter{it.module=="shopping"}.map{it.recordId}.toSet())
+  val excluded=expenseEntries(listOf(receipt),emptyList(),emptyList(),manual=costs,labels=links+ExpenseLabel("receipt:d",excluded=true),shoppingItems=items)
+  assertEquals(java.math.BigInteger.valueOf(300),expenseTotal(excluded))
+  val documentCost=ManualExpense(id=recordCostId("document","d"),title="Receipt",date="2026-12-10",currency="EUR",minor=350,category="documents",documentId="d",module="documents",recordId="d")
+  assertEquals(350L,expenseEntries(emptyList(),emptyList(),emptyList(),manual=costs+documentCost,labels=links,shoppingItems=items).single().minor)
+ }
  @Test fun noConfirmedTotalUsesOneLinkedCost(){
   val v=VehicleLog(id="v",vehicleId="car",kind="repair",date="2026-12-10",km=null,title="Repair",costMinor=100,documentId="d")
   val c=CareLog(id="c",planId=null,title="Care",assetId=null,date="2026-12-10",notes="",costMinor=200,currency="EUR",documentId="d")
