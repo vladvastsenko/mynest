@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Бытовая техника</string>
+    <string name="ac_furniture">Мебель</string>
+    <string name="ac_electronics">Электроника</string>
+    <string name="ac_tools">Инструменты</string>
+    <string name="ac_clothing">Одежда и аксессуары</string>
+    <string name="ac_sports">Спорт и хобби</string>
+    <string name="ac_manage">Управление категориями</string>
+    <string name="ac_uncategorized">Без категории</string>
+    <string name="ac_delete_hint">Имущество останется в списке без категории.</string>
+</resources>

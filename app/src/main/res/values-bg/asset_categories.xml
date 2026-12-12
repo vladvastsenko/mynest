@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Домакински уреди</string>
+    <string name="ac_furniture">Мебели</string>
+    <string name="ac_electronics">Електроника</string>
+    <string name="ac_tools">Инструменти</string>
+    <string name="ac_clothing">Дрехи и аксесоари</string>
+    <string name="ac_sports">Спорт и хобита</string>
+    <string name="ac_manage">Управление на категории</string>
+    <string name="ac_uncategorized">Без категория</string>
+    <string name="ac_delete_hint">Вещите остават в списъка без категория.</string>
+</resources>

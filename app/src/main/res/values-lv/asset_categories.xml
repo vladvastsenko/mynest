@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Sadzīves tehnika</string>
+    <string name="ac_furniture">Mēbeles</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Instrumenti</string>
+    <string name="ac_clothing">Apģērbs un aksesuāri</string>
+    <string name="ac_sports">Sports un vaļasprieki</string>
+    <string name="ac_manage">Pārvaldīt kategorijas</string>
+    <string name="ac_uncategorized">Bez kategorijas</string>
+    <string name="ac_delete_hint">Mantas paliks sarakstā bez kategorijas.</string>
+</resources>

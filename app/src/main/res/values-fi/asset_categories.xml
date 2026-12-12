@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Kodinkoneet</string>
+    <string name="ac_furniture">Huonekalut</string>
+    <string name="ac_electronics">Elektroniikka</string>
+    <string name="ac_tools">Työkalut</string>
+    <string name="ac_clothing">Vaatteet ja asusteet</string>
+    <string name="ac_sports">Urheilu ja harrastukset</string>
+    <string name="ac_manage">Hallitse luokkia</string>
+    <string name="ac_uncategorized">Ei luokkaa</string>
+    <string name="ac_delete_hint">Tavarat säilyvät luettelossa ilman luokkaa.</string>
+</resources>

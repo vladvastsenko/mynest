@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Kodumasinad</string>
+    <string name="ac_furniture">Mööbel</string>
+    <string name="ac_electronics">Elektroonika</string>
+    <string name="ac_tools">Tööriistad</string>
+    <string name="ac_clothing">Rõivad ja aksessuaarid</string>
+    <string name="ac_sports">Sport ja hobid</string>
+    <string name="ac_manage">Halda kategooriaid</string>
+    <string name="ac_uncategorized">Kategooriata</string>
+    <string name="ac_delete_hint">Esemed jäävad nimekirja ilma kategooriata.</string>
+</resources>

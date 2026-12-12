@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Sprzęt AGD</string>
+    <string name="ac_furniture">Meble</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Narzędzia</string>
+    <string name="ac_clothing">Odzież i akcesoria</string>
+    <string name="ac_sports">Sport i hobby</string>
+    <string name="ac_manage">Zarządzaj kategoriami</string>
+    <string name="ac_uncategorized">Bez kategorii</string>
+    <string name="ac_delete_hint">Przedmioty pozostaną na liście bez kategorii.</string>
+</resources>

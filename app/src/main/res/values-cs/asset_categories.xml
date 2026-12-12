@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Domácí spotřebiče</string>
+    <string name="ac_furniture">Nábytek</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Nářadí</string>
+    <string name="ac_clothing">Oblečení a doplňky</string>
+    <string name="ac_sports">Sport a koníčky</string>
+    <string name="ac_manage">Správa kategorií</string>
+    <string name="ac_uncategorized">Bez kategorie</string>
+    <string name="ac_delete_hint">Položky zůstanou v seznamu bez kategorie.</string>
+</resources>

@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Buitinė technika</string>
+    <string name="ac_furniture">Baldai</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Įrankiai</string>
+    <string name="ac_clothing">Drabužiai ir aksesuarai</string>
+    <string name="ac_sports">Sportas ir pomėgiai</string>
+    <string name="ac_manage">Tvarkyti kategorijas</string>
+    <string name="ac_uncategorized">Be kategorijos</string>
+    <string name="ac_delete_hint">Daiktai liks sąraše be kategorijos.</string>
+</resources>

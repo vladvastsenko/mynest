@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Háztartási gépek</string>
+    <string name="ac_furniture">Bútorok</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Szerszámok</string>
+    <string name="ac_clothing">Ruházat és kiegészítők</string>
+    <string name="ac_sports">Sport és hobbi</string>
+    <string name="ac_manage">Kategóriák kezelése</string>
+    <string name="ac_uncategorized">Kategória nélkül</string>
+    <string name="ac_delete_hint">A tárgyak kategória nélkül megmaradnak a listában.</string>
+</resources>

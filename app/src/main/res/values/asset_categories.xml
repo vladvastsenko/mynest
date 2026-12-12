@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Home appliances</string>
+    <string name="ac_furniture">Furniture</string>
+    <string name="ac_electronics">Electronics</string>
+    <string name="ac_tools">Tools</string>
+    <string name="ac_clothing">Clothing and accessories</string>
+    <string name="ac_sports">Sports and hobbies</string>
+    <string name="ac_manage">Manage categories</string>
+    <string name="ac_uncategorized">Uncategorized</string>
+    <string name="ac_delete_hint">Items will remain in your inventory without a category.</string>
+</resources>

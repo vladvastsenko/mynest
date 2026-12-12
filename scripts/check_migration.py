@@ -1,4 +1,4 @@
-"""Exercise Room migration SQL on SQLite against the generated v15 schema (not device SQLCipher)."""
+"""Exercise Room migration SQL on SQLite against the generated v16 schema (not device SQLCipher)."""
 import json
 import re
 import sqlite3
@@ -17,7 +17,7 @@ migrated.execute("INSERT INTO households VALUES ('default','Preserve me')")
 code=Path("app/src/main/java/fi/vladi/mynest/data/NestDatabase.kt").read_text()
 for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code):
     migrated.execute(sql)
-fresh=database(15)
+fresh=database(16)
 tables=[r[0] for r in fresh.execute("SELECT name FROM sqlite_master WHERE type='table'")]
 for table in tables:
     for pragma in ("table_info","foreign_key_list","index_list"):
@@ -208,10 +208,27 @@ assert v13.execute("SELECT title FROM confirmed_purchases").fetchone()==("Milk",
 assert not v13.execute("PRAGMA foreign_key_check").fetchall()
 print("Migration 13->14 preserves purchase history and meter cascade integrity")
 
-for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_14_15")[1]):
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_14_15")[1].split("val MIGRATION_15_16")[0]):
     v13.execute(sql)
 v13.execute("INSERT INTO medicines VALUES ('m','Medicine','2','2027-01-01',30,'','', '2026-12-11','','08:00','',1)")
 assert v13.execute("SELECT title FROM medicines").fetchone()==("Medicine",)
 assert v13.execute("SELECT title FROM confirmed_purchases").fetchone()==("Milk",)
 assert not v13.execute("PRAGMA foreign_key_check").fetchall()
 print("Migration 14->15 preserves existing records and adds medicine cabinet")
+
+# Direct upgrade from the previous release, preserving assets and all links.
+v15=database(15)
+v15.execute("INSERT INTO assets VALUES ('a','Sofa','Furniture','','','','','',NULL,'EUR','','')")
+v15.execute("INSERT INTO warranties VALUES ('w','a',12,'2027-01-01',30,'')")
+for sql in re.findall(r'db\.execSQL\("([^"]+)"\)',code.split("val MIGRATION_15_16")[1]):
+    v15.execute(sql)
+v15.execute("INSERT INTO asset_categories VALUES ('Furniture')")
+v15.execute("INSERT INTO asset_categories VALUES ('Tools')")
+v15.execute("UPDATE assets SET category='Living room' WHERE category='Furniture'")
+v15.execute("DELETE FROM asset_categories WHERE name='Furniture'")
+assert v15.execute("SELECT title,category FROM assets").fetchone()==("Sofa","Living room")
+v15.execute("UPDATE assets SET category='' WHERE category='Living room'")
+assert v15.execute("SELECT title,category FROM assets").fetchone()==("Sofa","")
+assert v15.execute("SELECT count(*) FROM warranties").fetchone()==(1,)
+assert not v15.execute("PRAGMA foreign_key_check").fetchall()
+print("Migration 15->16 preserves assets and warranties; category changes do not delete assets")

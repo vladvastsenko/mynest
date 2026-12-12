@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Gospodinjski aparati</string>
+    <string name="ac_furniture">Pohištvo</string>
+    <string name="ac_electronics">Elektronika</string>
+    <string name="ac_tools">Orodje</string>
+    <string name="ac_clothing">Oblačila in dodatki</string>
+    <string name="ac_sports">Šport in hobiji</string>
+    <string name="ac_manage">Upravljanje kategorij</string>
+    <string name="ac_uncategorized">Brez kategorije</string>
+    <string name="ac_delete_hint">Predmeti ostanejo na seznamu brez kategorije.</string>
+</resources>

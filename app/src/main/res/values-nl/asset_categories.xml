@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Huishoudelijke apparaten</string>
+    <string name="ac_furniture">Meubels</string>
+    <string name="ac_electronics">Elektronica</string>
+    <string name="ac_tools">Gereedschap</string>
+    <string name="ac_clothing">Kleding en accessoires</string>
+    <string name="ac_sports">Sport en hobby</string>
+    <string name="ac_manage">Categorieën beheren</string>
+    <string name="ac_uncategorized">Zonder categorie</string>
+    <string name="ac_delete_hint">De bezittingen blijven zonder categorie in de lijst.</string>
+</resources>

@@ -21,7 +21,7 @@ data class RestoreJournal(@PrimaryKey val id:String="pending",val payload:ByteAr
     @Query("SELECT * FROM restore_journal WHERE id='pending'") suspend fun pending():RestoreJournal?
     @Query("DELETE FROM restore_journal WHERE id='pending'") suspend fun clear()
 }
-@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class, CarePlan::class, CareMaterial::class, CareLog::class, ManualExpense::class, ExpenseLabel::class, ExpenseBudget::class, RestoreJournal::class, Income::class, ConfirmedPurchase::class, ShoppingPreference::class, HomeMeter::class, MeterReading::class, HomePayment::class, Pet::class, PetRecord::class, Medicine::class, MedicinePhoto::class], version = 15, exportSchema = true)
+@Database(entities = [Household::class, Asset::class, Warranty::class, NestDocument::class, DocumentChunk::class, AssetDocument::class, NestEvent::class, Receipt::class, ReceiptLine::class, Vehicle::class, VehicleLog::class, VehiclePlan::class, VehicleDocument::class, StockProduct::class, StockBatch::class, StockMovement::class, ShoppingItem::class, StockReceiptImport::class, CarePlan::class, CareMaterial::class, CareLog::class, ManualExpense::class, ExpenseLabel::class, ExpenseBudget::class, RestoreJournal::class, Income::class, ConfirmedPurchase::class, ShoppingPreference::class, HomeMeter::class, MeterReading::class, HomePayment::class, Pet::class, PetRecord::class, Medicine::class, MedicinePhoto::class, AssetCategory::class], version = 16, exportSchema = true)
 abstract class NestDatabase : RoomDatabase() {
     abstract fun households(): HouseholdDao
     abstract fun inventory(): InventoryDao
@@ -45,7 +45,7 @@ abstract class NestDatabase : RoomDatabase() {
                 val app = context.applicationContext
                 val database = Room.databaseBuilder(app, NestDatabase::class.java, homeDatabaseName(homeId))
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.loadOrCreate(app)))
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
                     .build()
                 try {
                     // Open before publishing the singleton; callers must use an IO dispatcher.
@@ -185,5 +185,11 @@ val MIGRATION_14_15 = object : Migration(14,15) {
   db.execSQL("CREATE TABLE IF NOT EXISTS medicines (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, quantity TEXT NOT NULL, expires TEXT NOT NULL, reminderDays INTEGER NOT NULL, person TEXT NOT NULL, dose TEXT NOT NULL, startDate TEXT NOT NULL, endDate TEXT NOT NULL, times TEXT NOT NULL, notes TEXT NOT NULL, active INTEGER NOT NULL)")
   db.execSQL("CREATE TABLE IF NOT EXISTS medicine_photos (medicineId TEXT NOT NULL, documentId TEXT NOT NULL, PRIMARY KEY(medicineId,documentId), FOREIGN KEY(medicineId) REFERENCES medicines(id) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(documentId) REFERENCES documents(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
   db.execSQL("CREATE INDEX IF NOT EXISTS index_medicine_photos_documentId ON medicine_photos(documentId)")
+ }
+}
+
+val MIGRATION_15_16 = object : Migration(15,16) {
+ override fun migrate(db: SupportSQLiteDatabase) {
+  db.execSQL("CREATE TABLE IF NOT EXISTS asset_categories (name TEXT NOT NULL PRIMARY KEY)")
  }
 }

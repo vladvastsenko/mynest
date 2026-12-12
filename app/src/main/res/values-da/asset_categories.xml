@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Husholdningsapparater</string>
+    <string name="ac_furniture">Møbler</string>
+    <string name="ac_electronics">Elektronik</string>
+    <string name="ac_tools">Værktøj</string>
+    <string name="ac_clothing">Tøj og tilbehør</string>
+    <string name="ac_sports">Sport og hobby</string>
+    <string name="ac_manage">Administrer kategorier</string>
+    <string name="ac_uncategorized">Uden kategori</string>
+    <string name="ac_delete_hint">Genstandene beholdes uden kategori.</string>
+</resources>

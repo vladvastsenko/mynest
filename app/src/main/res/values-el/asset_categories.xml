@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Οικιακές συσκευές</string>
+    <string name="ac_furniture">Έπιπλα</string>
+    <string name="ac_electronics">Ηλεκτρονικά</string>
+    <string name="ac_tools">Εργαλεία</string>
+    <string name="ac_clothing">Ρούχα και αξεσουάρ</string>
+    <string name="ac_sports">Αθλητισμός και χόμπι</string>
+    <string name="ac_manage">Διαχείριση κατηγοριών</string>
+    <string name="ac_uncategorized">Χωρίς κατηγορία</string>
+    <string name="ac_delete_hint">Τα αντικείμενα παραμένουν στη λίστα χωρίς κατηγορία.</string>
+</resources>

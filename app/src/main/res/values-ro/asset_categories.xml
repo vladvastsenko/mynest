@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Electrocasnice</string>
+    <string name="ac_furniture">Mobilier</string>
+    <string name="ac_electronics">Electronice</string>
+    <string name="ac_tools">Unelte</string>
+    <string name="ac_clothing">Îmbrăcăminte și accesorii</string>
+    <string name="ac_sports">Sport și hobby-uri</string>
+    <string name="ac_manage">Gestionare categorii</string>
+    <string name="ac_uncategorized">Fără categorie</string>
+    <string name="ac_delete_hint">Bunurile rămân în listă fără categorie.</string>
+</resources>

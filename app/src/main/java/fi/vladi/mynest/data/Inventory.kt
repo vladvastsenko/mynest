@@ -27,8 +27,37 @@ data class DocumentChunk(val documentId: String, val position: Int, val bytes: B
 ], indices = [Index("documentId")])
 data class AssetDocument(val assetId: String, val documentId: String)
 
+@Entity(tableName="asset_categories")
+data class AssetCategory(@PrimaryKey val name:String)
+
 @Dao
 interface InventoryDao {
+    @Query("SELECT name FROM asset_categories WHERE name != '' UNION SELECT category FROM assets WHERE category != '' ORDER BY 1 COLLATE NOCASE") fun assetCategories():Flow<List<String>>
+    @Query("SELECT name FROM asset_categories WHERE name != '' UNION SELECT category FROM assets WHERE category != ''") suspend fun categoryNames():List<String>
+    @Query("SELECT EXISTS(SELECT 1 FROM asset_categories WHERE name = '')") suspend fun categoryCatalogInitialized():Boolean
+    @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun insertCategory(value:AssetCategory)
+    @Query("UPDATE assets SET category=:newName WHERE category=:oldName") suspend fun moveCategory(oldName:String,newName:String)
+    @Query("DELETE FROM asset_categories WHERE name=:name") suspend fun removeCategory(name:String)
+    @Transaction suspend fun initializeCategories(defaults:List<String>){
+        if(categoryCatalogInitialized())return
+        val names=categoryNames().toMutableList()
+        for(name in defaults){if(names.none{it.equals(name,true)}){insertCategory(AssetCategory(name));names.add(name)}}
+        for(name in names)insertCategory(AssetCategory(name))
+        insertCategory(AssetCategory(""))
+    }
+    @Transaction suspend fun saveCategory(oldName:String?,raw:String){
+        val name=raw.trim()
+        require(name.isNotEmpty()&&name.length<=100)
+        require(categoryNames().none{it!=oldName&&it.equals(name,true)})
+        insertCategory(AssetCategory(name))
+        if(oldName!=null&&oldName!=name){moveCategory(oldName,name);removeCategory(oldName)}
+    }
+    @Transaction suspend fun deleteCategory(name:String){
+        require(name.isNotBlank())
+        moveCategory(name,"")
+        removeCategory(name)
+    }
+
     @Query("SELECT * FROM assets ORDER BY title COLLATE NOCASE") fun assets(): Flow<List<Asset>>
     @Query("SELECT * FROM assets WHERE id = :id") suspend fun asset(id: String): Asset?
     @Upsert suspend fun saveAsset(asset: Asset)

@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Hushållsapparater</string>
+    <string name="ac_furniture">Möbler</string>
+    <string name="ac_electronics">Elektronik</string>
+    <string name="ac_tools">Verktyg</string>
+    <string name="ac_clothing">Kläder och accessoarer</string>
+    <string name="ac_sports">Sport och hobby</string>
+    <string name="ac_manage">Hantera kategorier</string>
+    <string name="ac_uncategorized">Utan kategori</string>
+    <string name="ac_delete_hint">Föremålen finns kvar utan kategori.</string>
+</resources>

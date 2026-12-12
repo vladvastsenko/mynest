@@ -1,0 +1,11 @@
+<resources>
+    <string name="ac_appliances">Побутова техніка</string>
+    <string name="ac_furniture">Меблі</string>
+    <string name="ac_electronics">Електроніка</string>
+    <string name="ac_tools">Інструменти</string>
+    <string name="ac_clothing">Одяг та аксесуари</string>
+    <string name="ac_sports">Спорт і хобі</string>
+    <string name="ac_manage">Керування категоріями</string>
+    <string name="ac_uncategorized">Без категорії</string>
+    <string name="ac_delete_hint">Майно залишиться у списку без категорії.</string>
+</resources>

@@ -42,6 +42,12 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val loadedAssets by remember(dao){dao.assets()}.collectAsStateWithLifecycle(initialValue = null)
     val loadedDocuments by remember(dao){dao.documents()}.collectAsStateWithLifecycle(initialValue = null)
     val assets = loadedAssets.orEmpty()
+    val categories by remember(dao){dao.assetCategories()}.collectAsStateWithLifecycle(emptyList())
+    val defaults=listOf(stringResource(R.string.ac_appliances),stringResource(R.string.ac_furniture),stringResource(R.string.ac_electronics),stringResource(R.string.ac_tools),stringResource(R.string.ac_clothing),stringResource(R.string.ac_sports),stringResource(R.string.other_category))
+    var categoryFilter by rememberSaveable{mutableStateOf<String?>(null)}
+    var manageCategories by rememberSaveable{mutableStateOf(false)}
+    var draftCategory by rememberSaveable{mutableStateOf("")}
+    LaunchedEffect(dao,route){if(route=="assets")try{dao.initializeCategories(defaults)}catch(e:CancellationException){throw e}catch(_:Exception){/* Existing assets remain accessible. */}}
     val documents = loadedDocuments.orEmpty()
     var selectedAsset by rememberSaveable { mutableStateOf(initialRecord.takeIf{route=="assets"&&it.isNotBlank()}) }
     var selectedDoc by rememberSaveable { mutableStateOf(initialRecord.takeIf{route=="documents"&&it.isNotBlank()}) }
@@ -116,10 +122,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onExport = { if (document.mime == "application/pdf") exportPdf.launch(document.title) else exportImage.launch(document.title) },
                 onCreateAsset = { updated, hints -> perform {
                     dao.updateDocument(updated)
-                    sourceDoc=updated.id; draftModel=hints.model; draftSerial=hints.serial
+                    sourceDoc=updated.id; draftModel=hints.model; draftSerial=hints.serial; draftCategory=""
                     selectedDoc=null; unnamedPhotoId=null; selectedAsset=null; editing=true
                 } })
-            editing -> AssetEditor(asset, currency, busy, draftModel, draftSerial, onCancel = { editing = false; sourceDoc=null;draftModel="";draftSerial="" }, onSave = { updated ->
+            editing -> AssetEditor(asset, currency, busy, draftModel, draftSerial, categories, draftCategory, onCancel = { editing = false; sourceDoc=null;draftModel="";draftSerial="" }, onSave = { updated ->
                 perform {
                     db.withTransaction { dao.saveAsset(updated); sourceDoc?.let { dao.link(AssetDocument(updated.id,it)) } }
                     selectedAsset = updated.id; editing = false; sourceDoc=null;draftModel="";draftSerial=""
@@ -138,18 +144,27 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
                 onWarranty = { value -> perform { dao.saveWarranty(value) } },
                 onDeleteWarranty = { id -> perform { dao.deleteWarranty(id) } })
             route == "assets" -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Button(onClick = { selectedAsset = null; sourceDoc=null; draftModel="";draftSerial="";editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
+                item { Button(onClick = { selectedAsset = null; sourceDoc=null; draftModel="";draftSerial="";draftCategory=categoryFilter.orEmpty();editing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_asset)) } }
+                item {
+                    CategorySelector(categoryFilter, categories, true, !busy){categoryFilter=it}
+                    OutlinedButton(onClick={manageCategories=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.ac_manage))}
+                }
+                if(manageCategories)item{
+                    CategoryManager(categories,busy,error,onClose={manageCategories=false},
+                        onSave={old,name,done->perform{dao.saveCategory(old,name);if(categoryFilter==old&&old!=null)categoryFilter=name.trim();done()}},
+                        onDelete={name,done->perform{dao.deleteCategory(name);if(categoryFilter==name)categoryFilter=null;done()}})
+                }
                 item { OutlinedButton(onClick = { premium.run{exportReport.launch("MyNest-inventory.pdf")} }, enabled = assets.isNotEmpty() && !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.export_inventory)+premium.suffix) } }
                 item { Field(search, { search = it }, R.string.search) }
                 if (assets.isEmpty()) item { Text(stringResource(R.string.empty_assets)) }
-                items(assets.filter { a -> listOf(a.title,a.category,a.manufacturer,a.model,a.serial,a.location).any { it.contains(search, true) } }, key = { it.id }) { a ->
+                items(assets.filter { a -> (categoryFilter==null||a.category==categoryFilter) && listOf(a.title,a.category,a.manufacturer,a.model,a.serial,a.location).any { it.contains(search, true) } }, key = { it.id }) { a ->
                     Card(onClick = { selectedAsset = a.id }, modifier = Modifier.fillMaxWidth()) {
                         val linked by remember(a.id,dao){dao.documentsFor(a.id)}.collectAsStateWithLifecycle(emptyList())
                         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             linked.firstOrNull { it.mime.startsWith("image/") }?.let { Thumbnail(it, store, Modifier.size(72.dp)) }
                             Column(Modifier.weight(1f)) {
                                 Text(a.title, style = MaterialTheme.typography.titleMedium)
-                                Text(listOf(a.manufacturer,a.model,a.location).filter { it.isNotBlank() }.joinToString(" · "))
+                                Text(listOf(a.category,a.manufacturer,a.model,a.location).filter { it.isNotBlank() }.joinToString(" · "))
                             }
                         }
                     }
@@ -178,10 +193,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     OutlinedTextField(value, change, label = { Text(stringResource(label)) }, singleLine = !multiline, modifier = Modifier.fillMaxWidth())
 }
 
-@Composable private fun AssetEditor(asset: Asset?, defaultCurrency: String, busy: Boolean, suggestedModel:String, suggestedSerial:String, onCancel: () -> Unit, onSave: (Asset) -> Unit) {
+@Composable private fun AssetEditor(asset: Asset?, defaultCurrency: String, busy: Boolean, suggestedModel:String, suggestedSerial:String, categories:List<String>, suggestedCategory:String, onCancel: () -> Unit, onSave: (Asset) -> Unit) {
     val id = rememberSaveable(asset?.id) { asset?.id ?: UUID.randomUUID().toString() }
     var title by rememberSaveable { mutableStateOf(asset?.title.orEmpty()) }
-    var category by rememberSaveable { mutableStateOf(asset?.category.orEmpty()) }
+    var category by rememberSaveable { mutableStateOf(asset?.category ?: suggestedCategory) }
     var manufacturer by rememberSaveable { mutableStateOf(asset?.manufacturer.orEmpty()) }
     var model by rememberSaveable { mutableStateOf(asset?.model ?: suggestedModel) }
     var serial by rememberSaveable { mutableStateOf(asset?.serial ?: suggestedSerial) }
@@ -199,7 +214,10 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     }.getOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Field(title,{title=it},R.string.item_title) }
-        item { Field(category,{category=it},R.string.item_category) }
+        item {
+            CategorySelector(category,(categories+listOf(category)).filter{it.isNotBlank()}.distinct(),false,!busy){category=it.orEmpty()}
+            Field(category,{category=it},R.string.item_category)
+        }
         item { Field(manufacturer,{manufacturer=it},R.string.manufacturer) }
         item { Field(model,{model=it},R.string.model) }
         item { Field(serial,{serial=it},R.string.serial) }
