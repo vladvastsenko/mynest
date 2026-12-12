@@ -13,9 +13,11 @@ import androidx.compose.ui.window.DialogProperties
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.finance.*
 import java.util.Locale
 
-@Composable internal fun ReceiptEditor(docId:String,existing:ReceiptBundle?,hints:ReceiptHints,saving:Boolean,failed:Boolean,onClose:()->Unit,onSave:(Receipt,List<ReceiptLine>)->Unit) {
+@Composable internal fun ReceiptEditor(docId:String,existing:ReceiptBundle?,hints:ReceiptHints,saving:Boolean,failed:Boolean,onClose:()->Unit,onSave:(Receipt,List<ReceiptLine>,Boolean)->Unit) {
+    val expenseChoice=rememberExpenseChoice("receipt:"+docId,existing!=null)
     var merchant by rememberSaveable{mutableStateOf(existing?.receipt?.merchant?:hints.merchant)}
     var date by rememberSaveable{mutableStateOf(existing?.receipt?.date?:hints.date)}
     var currency by rememberSaveable{mutableStateOf(existing?.receipt?.currency?:hints.currency)}
@@ -41,7 +43,7 @@ import java.util.Locale
         Surface(Modifier.fillMaxSize().safeDrawingPadding()){
             LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 item { Text(stringResource(R.string.receipt_category),style=MaterialTheme.typography.headlineSmall);Text(stringResource(R.string.receipt_review)) }
-                item { ReceiptField(merchant,{merchant=it},R.string.shop);ReceiptField(date,{date=it},R.string.purchase_date);Text("YYYY-MM-DD");ReceiptField(currency,{currency=it},R.string.currency);ReceiptField(total,{total=it},R.string.receipt_total) }
+                item { ReceiptField(merchant,{merchant=it},R.string.shop);ReceiptField(date,{date=it},R.string.purchase_date);Text("YYYY-MM-DD");ReceiptField(currency,{currency=it},R.string.currency);ReceiptField(total,{total=it},R.string.receipt_total);IncludeExpenseField(expenseChoice,!saving) }
                 itemsIndexed(rows){i,row->
                     Card{Column(Modifier.padding(12.dp)){
                         ReceiptField(row.name,{rows[i]=row.copy(name=it)},R.string.item_title)
@@ -56,7 +58,7 @@ import java.util.Locale
                 if(candidate==null)item{Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
                 if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
                 if(saving)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
-                item { Button(enabled=candidate!=null&&!saving,onClick={candidate?.let{onSave(it.first,it.second)}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))} }
+                item { Button(enabled=candidate!=null&&expenseChoice.ready&&!saving,onClick={candidate?.let{onSave(it.first,it.second,expenseChoice.included)}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))} }
                 item { TextButton(onClick=onClose,enabled=!saving){Text(stringResource(R.string.back))} }
             }
         }

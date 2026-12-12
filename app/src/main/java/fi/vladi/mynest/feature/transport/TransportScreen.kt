@@ -26,6 +26,8 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import androidx.room.withTransaction
+import fi.vladi.mynest.feature.finance.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import kotlinx.coroutines.Dispatchers
@@ -86,17 +88,17 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
             val id=deleteId;val type=deleteType;deleteId=""
             work{when(type){"vehicle"->{dao.deleteVehicle(id);selected=""};"log"->dao.deleteLog(id);"plan"->dao.deletePlan(id);"link"->dao.unlink(selected,id)}}
         }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={deleteId=""}){Text(stringResource(R.string.back))}})
-    if(mode=="vehicle")VehicleEditor(vehicle.takeIf{editId.isNotBlank()},onClose={mode=""},onSave={v->work{dao.saveVehicle(v);selected=v.id;mode=""}})
+    if(mode=="vehicle")VehicleEditor(vehicle.takeIf{editId.isNotBlank()},onClose={mode=""},onSave={v,cost->work{db.withTransaction{dao.saveVehicle(v);db.saveRecordCost("vehicle",v.id,"transport",v.id,v.title,cost)};selected=v.id;mode=""}})
     if(vehicle!=null){
         val v=vehicle
         val history=logs.filter{it.vehicleId==v.id}
         val schedule=plans.filter{it.vehicleId==v.id}
         val linked=docs.filter{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}||history.any{it.documentId==d.id}}
         val plan=schedule.firstOrNull{it.id==completeId}
-        if(mode=="log")LogEditor(v,history.firstOrNull{it.id==editId},plan,currency,docs,store,history,onClose={mode="";completeId=""},onSave={log->
-            work{if(plan!=null)dao.complete(plan,log)else dao.saveLog(log);mode="";completeId=""}
+        if(mode=="log")LogEditor(v,history.firstOrNull{it.id==editId},plan,currency,docs,store,history,onClose={mode="";completeId=""},onSave={log,include->
+            work{db.withTransaction{if(plan!=null)dao.complete(plan,log)else dao.saveLog(log);db.finance().setSourceIncluded("vehicle-log:"+log.id,include)};mode="";completeId=""}
         })
-        if(mode=="plan")PlanEditor(v,schedule.firstOrNull{it.id==editId},onClose={mode=""},onSave={p->work{dao.savePlan(p);mode=""}})
+        if(mode=="plan")PlanEditor(v,schedule.firstOrNull{it.id==editId},onClose={mode=""},onSave={p,cost->work{db.withTransaction{dao.savePlan(p);db.saveRecordCost("vehicle-plan",p.id,"transport",v.id,p.title,cost)};mode=""}})
         if(mode=="link")ChoiceDialog(R.string.link_document,docs.filterNot{d->links.any{it.vehicleId==v.id&&it.documentId==d.id}}.map{it.id to it.title},onClose={mode=""},onChoose={id->work{dao.link(VehicleDocument(v.id,id));mode=""}})
         if(mode=="camera"){
             CapturePhoto(onCancel={mode=""},onGallery=importGallery,modifier=modifier,onCaptured={bytes->work{
@@ -177,8 +179,9 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
 @Composable private fun ChoiceDialog(title:Int,choices:List<Pair<String,String>>,onClose:()->Unit,onChoose:(String)->Unit){
     AlertDialog(onDismissRequest=onClose,title={Text(stringResource(title))},text={LazyColumn(Modifier.heightIn(max=320.dp)){items(choices){(id,name)->TextButton(onClick={onChoose(id)}){Text(name)}}}},confirmButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun VehicleEditor(v:Vehicle?,onClose:()->Unit,onSave:(Vehicle)->Unit){
+@Composable private fun VehicleEditor(v:Vehicle?,onClose:()->Unit,onSave:(Vehicle,RecordCost)->Unit){
     val id=rememberSaveable{v?.id?:UUID.randomUUID().toString()}
+    val recordCost=rememberCostDraft("vehicle",id)
     var name by rememberSaveable{mutableStateOf(v?.title.orEmpty())};var type by rememberSaveable{mutableStateOf(v?.type?:"car")}
     var make by rememberSaveable{mutableStateOf(v?.make.orEmpty())};var model by rememberSaveable{mutableStateOf(v?.model.orEmpty())}
     var year by rememberSaveable{mutableStateOf(v?.year?.toString().orEmpty())};var vin by rememberSaveable{mutableStateOf(v?.vin.orEmpty())}
@@ -191,11 +194,12 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         OutlinedTextField(year,{year=it},label={Text(stringResource(R.string.v_year))},singleLine=true,
             modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),
             isError=!yearValid,supportingText={Text(if(yearValid)"1800–$maxYear" else stringResource(R.string.invalid_fields)+" (1800–$maxYear)")})
-        TField(vin,{vin=it},R.string.v_vin);TField(reg,{reg=it},R.string.v_registration);TField(notes,{notes=it},R.string.notes)
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+        TField(vin,{vin=it},R.string.v_vin);TField(reg,{reg=it},R.string.v_registration);TField(notes,{notes=it},R.string.notes);RecordCostFields(recordCost)
+    }},confirmButton={TextButton(onClick={result?.let{v->recordCost.value?.let{onSave(v,it)}}},enabled=result!=null&&recordCost.value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun PlanEditor(v:Vehicle,p:VehiclePlan?,onClose:()->Unit,onSave:(VehiclePlan)->Unit){
+@Composable private fun PlanEditor(v:Vehicle,p:VehiclePlan?,onClose:()->Unit,onSave:(VehiclePlan,RecordCost)->Unit){
     val id=rememberSaveable{p?.id?:UUID.randomUUID().toString()}
+    val recordCost=rememberCostDraft("vehicle-plan",id)
     var kind by rememberSaveable{mutableStateOf(p?.kind?:"service")};var title by rememberSaveable{mutableStateOf(p?.title.orEmpty())}
     var date by rememberSaveable{mutableStateOf(p?.dueDate.orEmpty())};var km by rememberSaveable{mutableStateOf(p?.dueKm?.toString().orEmpty())}
     var months by rememberSaveable{mutableStateOf(p?.repeatMonths?.toString().orEmpty())};var interval by rememberSaveable{mutableStateOf(p?.repeatKm?.toString().orEmpty())}
@@ -208,11 +212,12 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     AlertDialog(onDismissRequest=onClose,title={Text(stringResource(R.string.v_plans))},text={Column(Modifier.verticalScroll(rememberScrollState())){
         SelectLabel(kind,kindLabels.filterKeys{it in serviceKinds},{kind=it});TField(title,{title=it},R.string.item_title)
         TField(date,{date=it},R.string.event_date);Text("YYYY-MM-DD");TField(km,{km=it},R.string.v_due_km)
-        TField(months,{months=it},R.string.v_repeat_months);TField(interval,{interval=it},R.string.v_repeat_km);TField(days,{days=it},R.string.reminder_days);TField(notes,{notes=it},R.string.notes)
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+        TField(months,{months=it},R.string.v_repeat_months);TField(interval,{interval=it},R.string.v_repeat_km);TField(days,{days=it},R.string.reminder_days);TField(notes,{notes=it},R.string.notes);RecordCostFields(recordCost)
+    }},confirmButton={TextButton(onClick={result?.let{p->recordCost.value?.let{onSave(p,it)}}},enabled=result!=null&&recordCost.value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun LogEditor(v:Vehicle,l:VehicleLog?,p:VehiclePlan?,currency:String,docs:List<NestDocument>,store:DocumentStore,history:List<VehicleLog>,onClose:()->Unit,onSave:(VehicleLog)->Unit){
+@Composable private fun LogEditor(v:Vehicle,l:VehicleLog?,p:VehiclePlan?,currency:String,docs:List<NestDocument>,store:DocumentStore,history:List<VehicleLog>,onClose:()->Unit,onSave:(VehicleLog,Boolean)->Unit){
     val id=rememberSaveable{l?.id?:UUID.randomUUID().toString()}
+    val expenseChoice=rememberExpenseChoice("vehicle-log:"+id,l!=null)
     var kind by rememberSaveable{mutableStateOf(l?.kind?:p?.kind?:"mileage")}
     var date by rememberSaveable{mutableStateOf(l?.date?:LocalDate.now().toString())};var km by rememberSaveable{mutableStateOf(l?.km?.toString().orEmpty())}
     var title by rememberSaveable{mutableStateOf(l?.title?:p?.title.orEmpty())};var notes by rememberSaveable{mutableStateOf(l?.notes.orEmpty())}
@@ -288,7 +293,7 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
         SelectLabel(kind,kindLabels,{kind=it},enabled=p==null);TField(title,{title=it},R.string.item_title)
         TField(date,{date=it},R.string.event_date);Text("YYYY-MM-DD");TField(km,{km=it},R.string.v_mileage)
         if(kind in listOf("fuel","charge")){TField(quantity,{quantity=it},if(kind=="fuel")R.string.v_litres else R.string.v_kwh);if(kind=="fuel")Row{Checkbox(full,{full=it});Text(stringResource(R.string.v_full))}}
-        TField(cost,{cost=it},R.string.price);TField(cur,{cur=it},R.string.currency);TField(notes,{notes=it},R.string.notes)
+        TField(cost,{cost=it},R.string.record_cost);TField(cur,{cur=it},R.string.currency);IncludeExpenseField(expenseChoice,!busy);TField(notes,{notes=it},R.string.notes)
         OutlinedButton(onClick={docOpen=true}){Text(docs.firstOrNull{it.id==document}?.title?:stringResource(R.string.link_document))}
         if(result==null)Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)
         val doc=docs.firstOrNull{it.id==document}
@@ -310,5 +315,5 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
                 applyCandidate(doc.recognizedText.ifBlank{val image=store.preview(doc,maxSide=2400);try{LocalOcr(context).recognize(image,language)}finally{image.recycle()}})
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}catch(_:LinkageError){failed=true}finally{busy=false}}
         },enabled=!busy&&!modelDownloading&&modelReady){Text(stringResource(R.string.recognize_text))}
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!busy&&!modelDownloading){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy&&!modelDownloading){Text(stringResource(R.string.back))}})
+    }},confirmButton={TextButton(onClick={result?.let{onSave(it,expenseChoice.included)}},enabled=result!=null&&expenseChoice.ready&&!busy&&!modelDownloading){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!busy&&!modelDownloading){Text(stringResource(R.string.back))}})
 }

@@ -19,6 +19,8 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import androidx.room.withTransaction
+import fi.vladi.mynest.feature.finance.*
 import kotlinx.coroutines.*
 import java.time.LocalDate
 import java.util.UUID
@@ -45,12 +47,12 @@ import java.util.Locale
   try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
  }}}
  BackHandler(selected.isNotBlank()||mode.isNotBlank()){if(!busy){if(mode.isNotBlank())mode="" else selected=""}}
- if(mode=="edit")PlanEditor(plan,assets,busy,{mode=""},{p->work{dao.save(p);selected=p.id;mode=""}})
+ if(mode=="edit")PlanEditor(plan,assets,busy,{mode=""},{p,cost->work{db.withTransaction{dao.save(p);db.saveRecordCost("care-plan",p.id,"care",p.id,p.title,cost)};selected=p.id;mode=""}})
  if(plan!=null){
   val p=plan
   val required=materials.filter{it.planId==p.id}
   if(mode=="material")MaterialEditor(p.id,products,busy,{mode=""},{m->work{dao.saveMaterial(m);mode=""}})
-  if(mode=="complete")CompleteEditor(db,p,currency,docs,required,busy,failed,{mode=""},{log,consume->work{db.completeCare(p,log,consume,required);mode=""}})
+  if(mode=="complete")CompleteEditor(db,p,currency,docs,required,busy,failed,{mode=""},{log,consume,include->work{db.withTransaction{db.completeCare(p,log,consume,required);db.finance().setSourceIncluded("care-log:"+log.id,include)};mode=""}})
   if(mode=="delete")AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},
    confirmButton={TextButton(enabled=!busy,onClick={work{dao.deletePlan(p.id);selected="";mode=""}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={mode=""}){Text(stringResource(R.string.back))}})
  }
@@ -122,8 +124,9 @@ import java.util.Locale
  Box{OutlinedButton(onClick={open=true},enabled=enabled){Text(choices.firstOrNull{it.first==id}?.second?:stringResource(label))}
  DropdownMenu(expanded=open,onDismissRequest={open=false}){choices.forEach{(key,value)->DropdownMenuItem(text={Text(value)},onClick={change(key);open=false})}}}
 }
-@Composable private fun PlanEditor(p:CarePlan?,assets:List<Asset>,busy:Boolean,onClose:()->Unit,onSave:(CarePlan)->Unit){
+@Composable private fun PlanEditor(p:CarePlan?,assets:List<Asset>,busy:Boolean,onClose:()->Unit,onSave:(CarePlan,RecordCost)->Unit){
  val id=rememberSaveable{p?.id?:UUID.randomUUID().toString()}
+ val recordCost=rememberCostDraft("care-plan",id)
  var title by rememberSaveable{mutableStateOf(p?.title.orEmpty())}
  var category by rememberSaveable{mutableStateOf(p?.category.orEmpty())}
  var place by rememberSaveable{mutableStateOf(p?.location.orEmpty())}
@@ -145,7 +148,8 @@ import java.util.Locale
   CField(days,{days=it;if(it.isNotBlank())months=""},R.string.c_repeat_days,!busy);CField(months,{months=it;if(it.isNotBlank())days=""},R.string.v_repeat_months,!busy)
   CField(reminder,{reminder=it},R.string.reminder_days,!busy);CField(notes,{notes=it},R.string.notes,!busy)
   Row{Checkbox(active,{active=it},enabled=!busy);Text(stringResource(R.string.c_active))}
- }},confirmButton={TextButton(enabled=result!=null&&!busy,onClick={result?.let(onSave)}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text(stringResource(R.string.back))}})
+  RecordCostFields(recordCost,!busy)
+ }},confirmButton={TextButton(enabled=result!=null&&recordCost.value!=null&&!busy,onClick={result?.let{p->recordCost.value?.let{onSave(p,it)}}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text(stringResource(R.string.back))}})
 }
 @Composable private fun MaterialEditor(plan:String,products:List<StockProduct>,busy:Boolean,onClose:()->Unit,onSave:(CareMaterial)->Unit){
  var product by rememberSaveable{mutableStateOf("")};var quantity by rememberSaveable{mutableStateOf("")}
@@ -156,8 +160,9 @@ import java.util.Locale
   Text(p?.unit.orEmpty());CField(quantity,{quantity=it},R.string.receipt_quantity,!busy)
  }},confirmButton={TextButton(enabled=valid&&!busy,onClick={onSave(CareMaterial(plan,product,stockText(stockAmount(quantity))))}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text(stringResource(R.string.back))}})
 }
-@Composable private fun CompleteEditor(db:NestDatabase,plan:CarePlan,currency:String,docs:List<NestDocument>,materials:List<CareMaterial>,busy:Boolean,failed:Boolean,onClose:()->Unit,onSave:(CareLog,Boolean)->Unit){
+@Composable private fun CompleteEditor(db:NestDatabase,plan:CarePlan,currency:String,docs:List<NestDocument>,materials:List<CareMaterial>,busy:Boolean,failed:Boolean,onClose:()->Unit,onSave:(CareLog,Boolean,Boolean)->Unit){
  val id=rememberSaveable{UUID.randomUUID().toString()}
+ val expenseChoice=rememberExpenseChoice("care-log:"+id,false)
  var date by rememberSaveable{mutableStateOf(LocalDate.now().toString())};var cost by rememberSaveable{mutableStateOf("")};var cur by rememberSaveable{mutableStateOf(currency)}
  var notes by rememberSaveable{mutableStateOf("")};var doc by rememberSaveable{mutableStateOf("")};var consume by rememberSaveable{mutableStateOf(false)}
  val context=LocalContext.current.applicationContext
@@ -170,7 +175,7 @@ import java.util.Locale
  val locked=busy||importing
  val result=runCatching{val d=LocalDate.parse(date);require(d<=LocalDate.now());val c=cur.trim().uppercase(Locale.ROOT);require(java.util.Currency.getInstance(c).defaultFractionDigits in 0..4);CareLog(id,plan.id,plan.title,plan.assetId,d.toString(),notes,parseMoneyMinor(cost,c),c,doc.ifBlank{null})}.getOrNull()
  AlertDialog(onDismissRequest={if(!locked)onClose()},title={Text(stringResource(R.string.v_complete))},text={Column(Modifier.verticalScroll(rememberScrollState())){
-  Text(plan.title);CField(date,{date=it},R.string.event_date,!busy);CField(cost,{cost=it},R.string.price,!busy);CField(cur,{cur=it},R.string.currency,!busy);CField(notes,{notes=it},R.string.notes,!busy)
+  Text(plan.title);CField(date,{date=it},R.string.event_date,!busy);CField(cost,{cost=it},R.string.record_cost,!busy);CField(cur,{cur=it},R.string.currency,!busy);IncludeExpenseField(expenseChoice,!busy);CField(notes,{notes=it},R.string.notes,!busy)
   CSelect(doc,listOf("" to stringResource(R.string.no_link))+docs.map{it.id to it.title},R.string.link_document,{doc=it},!locked)
   OutlinedButton(onClick={picker.launch(arrayOf("image/*","application/pdf"))},enabled=!locked){Text(stringResource(R.string.import_document))}
   GalleryPhotoButton(enabled=!locked,onPhoto=importAttachment)
@@ -178,5 +183,5 @@ import java.util.Locale
   if(importFailed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
   if(materials.isNotEmpty())Row{Checkbox(consume,{consume=it},enabled=!busy);Text(stringResource(R.string.c_consume))}
   if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
- }},confirmButton={TextButton(enabled=result!=null&&!locked,onClick={result?.let{onSave(it,consume)}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!locked,onClick=onClose){Text(stringResource(R.string.back))}})
+ }},confirmButton={TextButton(enabled=result!=null&&expenseChoice.ready&&!locked,onClick={result?.let{onSave(it,consume,expenseChoice.included)}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!locked,onClick=onClose){Text(stringResource(R.string.back))}})
 }
