@@ -60,7 +60,13 @@ interface InventoryDao {
 
     @Query("SELECT * FROM assets ORDER BY title COLLATE NOCASE") fun assets(): Flow<List<Asset>>
     @Query("SELECT * FROM assets WHERE id = :id") suspend fun asset(id: String): Asset?
-    @Upsert suspend fun saveAsset(asset: Asset)
+    @Upsert suspend fun upsertAsset(asset: Asset)
+    @Transaction suspend fun saveAsset(asset: Asset){
+        val name=asset.category.trim()
+        val canonical=categoryNames().firstOrNull{it.equals(name,true)}?:name
+        if(canonical.isNotBlank())insertCategory(AssetCategory(canonical))
+        upsertAsset(asset.copy(category=canonical))
+    }
     @Query("DELETE FROM assets WHERE id = :id") suspend fun deleteAsset(id: String)
     @Query("SELECT * FROM warranties WHERE assetId = :id ORDER BY endsOn") fun warranties(id: String): Flow<List<Warranty>>
     @Query("SELECT * FROM warranties WHERE endsOn != '' ORDER BY endsOn") fun allWarranties(): Flow<List<Warranty>>

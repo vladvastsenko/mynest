@@ -19,7 +19,7 @@ print("Merged app manifest: network for billing and ads; AD_ID removed; backup d
 schema = app / "schemas/fi.vladi.mynest.data.NestDatabase/16.json"
 db = json.loads(schema.read_text(encoding="utf-8"))["database"]
 assert db["version"] == 16 and db["identityHash"]
-assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements", "shopping_items", "stock_receipt_imports", "care_plans", "care_materials", "care_logs", "manual_expenses", "expense_labels", "expense_budgets", "restore_journal", "incomes", "confirmed_purchases", "shopping_preferences", "home_meters", "meter_readings", "home_payments", "pets", "pet_records", "medicines", "medicine_photos"}
+assert {e["tableName"] for e in db["entities"]} == {"households", "assets", "warranties", "documents", "document_chunks", "asset_documents", "calendar_events", "receipts", "receipt_lines", "vehicles", "vehicle_logs", "vehicle_plans", "vehicle_documents", "stock_products", "stock_batches", "stock_movements", "shopping_items", "stock_receipt_imports", "care_plans", "care_materials", "care_logs", "manual_expenses", "expense_labels", "expense_budgets", "restore_journal", "incomes", "confirmed_purchases", "shopping_preferences", "home_meters", "meter_readings", "home_payments", "pets", "pet_records", "medicines", "medicine_photos", "asset_categories"}
 import re
 backup_code = (app/"src/main/java/fi/vladi/mynest/security/BackupStore.kt").read_text()
 snapshot_tables = re.findall(r'"([a-z_]+)"',backup_code.split("val backupTables=listOf(")[1].split(")")[0])

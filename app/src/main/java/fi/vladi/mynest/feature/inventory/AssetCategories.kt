@@ -13,7 +13,7 @@ import fi.vladi.mynest.R
 
 @Composable internal fun CategorySelector(value:String?,categories:List<String>,allowAll:Boolean,enabled:Boolean,onSelect:(String?)->Unit){
     var open by remember{mutableStateOf(false)}
-    val label=when(value){null->stringResource(R.string.all_modules);""->stringResource(R.string.ac_uncategorized);else->value}
+    val label=when(value){null->stringResource(R.string.f_all);""->stringResource(R.string.ac_uncategorized);else->value}
     Box(Modifier.fillMaxWidth()){
         OutlinedButton(onClick={open=true},enabled=enabled,modifier=Modifier.fillMaxWidth()){
             Text(stringResource(R.string.item_category)+": "+label)
@@ -34,7 +34,7 @@ import fi.vladi.mynest.R
     if(deleting!=null){
         val target=deleting!!
         AlertDialog(onDismissRequest={if(!busy)deleting=null},title={Text(stringResource(R.string.delete)+": "+target)},
-            text={Text(stringResource(R.string.ac_delete_hint))},
+            text={Column{Text(stringResource(R.string.ac_delete_hint));if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}},
             confirmButton={TextButton(enabled=!busy,onClick={onDelete(target){deleting=null}}){Text(stringResource(R.string.delete))}},
             dismissButton={TextButton(enabled=!busy,onClick={deleting=null}){Text(stringResource(R.string.back))}})
     }else if(editing!=null){
