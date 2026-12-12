@@ -50,7 +50,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           apk=app/build/outputs/apk/debug/app-debug.apk
           mkdir -p dist
-          output=dist/MyNest-0.7.2-arm64-debug.apk
+          output=dist/MyNest-0.7.3-arm64-debug.apk
           "$tools/zipalign" -c -P 16 4 "$apk"
           "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEY_PASSWORD --out "$output" "$apk"
           "$tools/apksigner" verify --verbose --print-certs "$output" | tee "$signing_dir/verification.txt"
@@ -58,12 +58,12 @@ jobs:
           test "$actual" = "$expected"
           "$tools/zipalign" -c -P 16 4 "$output"
           printf "%s\n" "$actual" > dist/SIGNER-SHA256.txt
-          (cd dist && sha256sum MyNest-0.7.2-arm64-debug.apk > SHA256SUMS.txt)
+          (cd dist && sha256sum MyNest-0.7.3-arm64-debug.apk > SHA256SUMS.txt)
       - name: Measure APK contents
-        run: python3 scripts/apk_size.py dist/MyNest-0.7.2-arm64-debug.apk | tee dist/size-report.txt
+        run: python3 scripts/apk_size.py dist/MyNest-0.7.3-arm64-debug.apk | tee dist/size-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.2-arm64-debug
+          name: MyNest-0.7.3-arm64-debug
           path: dist/
           if-no-files-found: error
           retention-days: 30
