@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -181,9 +183,15 @@ internal val kindLabels=mapOf("mileage" to R.string.v_mileage,"service" to R.str
     var make by rememberSaveable{mutableStateOf(v?.make.orEmpty())};var model by rememberSaveable{mutableStateOf(v?.model.orEmpty())}
     var year by rememberSaveable{mutableStateOf(v?.year?.toString().orEmpty())};var vin by rememberSaveable{mutableStateOf(v?.vin.orEmpty())}
     var reg by rememberSaveable{mutableStateOf(v?.registration.orEmpty())};var notes by rememberSaveable{mutableStateOf(v?.notes.orEmpty())}
-    val result=runCatching{require(name.isNotBlank());val y=year.takeIf{it.isNotBlank()}?.toInt();require(y==null||y in 1800..LocalDate.now().year+1);Vehicle(id,name.trim(),type,make,model,y,vin.trim().uppercase(Locale.ROOT),reg,notes)}.getOrNull()
+    val maxYear=LocalDate.now().year+1
+    val yearValid=year.isBlank()||year.trim().toIntOrNull()?.let{it in 1800..maxYear}==true
+    val result=runCatching{require(name.isNotBlank()&&yearValid);val y=year.trim().takeIf{it.isNotBlank()}?.toInt();Vehicle(id,name.trim(),type,make,model,y,vin.trim().uppercase(Locale.ROOT),reg,notes)}.getOrNull()
     AlertDialog(onDismissRequest=onClose,title={Text(stringResource(R.string.v_add))},text={Column(Modifier.verticalScroll(rememberScrollState())){
-        TField(name,{name=it},R.string.item_title);SelectLabel(type,typeLabels,{type=it});TField(make,{make=it},R.string.manufacturer);TField(model,{model=it},R.string.model);TField(year,{year=it},R.string.v_year);TField(vin,{vin=it},R.string.v_vin);TField(reg,{reg=it},R.string.v_registration);TField(notes,{notes=it},R.string.notes)
+        TField(name,{name=it},R.string.item_title);SelectLabel(type,typeLabels,{type=it});TField(make,{make=it},R.string.manufacturer);TField(model,{model=it},R.string.model)
+        OutlinedTextField(year,{year=it},label={Text(stringResource(R.string.v_year))},singleLine=true,
+            modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),
+            isError=!yearValid,supportingText={Text(if(yearValid)"1800–$maxYear" else stringResource(R.string.invalid_fields)+" (1800–$maxYear)")})
+        TField(vin,{vin=it},R.string.v_vin);TField(reg,{reg=it},R.string.v_registration);TField(notes,{notes=it},R.string.notes)
     }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
 @Composable private fun PlanEditor(v:Vehicle,p:VehiclePlan?,onClose:()->Unit,onSave:(VehiclePlan)->Unit){
