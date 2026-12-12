@@ -338,6 +338,7 @@ private sealed interface DatabaseUi {
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
     val saveEvent: (NestEvent)->Unit = { value -> scope.launch { try { ready.db.calendar().save(value);calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
+    CompositionLocalProvider(fi.vladi.mynest.feature.finance.LocalExpenseDb provides ready.db,fi.vladi.mynest.feature.finance.LocalExpenseCurrency provides settings.currency.ifBlank{"EUR"}) {
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (wide) NavigationRail {
             NavigationRailItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
@@ -484,6 +485,7 @@ private sealed interface DatabaseUi {
         } else Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.later)) }
     }
 }
+    }
 }
 
 @Composable private fun DashboardSettings(saved: DashboardLayout, modifier: Modifier, onSave: (DashboardLayout) -> Unit) {
