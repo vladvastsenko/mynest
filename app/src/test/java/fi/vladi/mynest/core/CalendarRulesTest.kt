@@ -18,5 +18,15 @@ class CalendarRulesTest {
         val alerts=alertsBetween(event,Instant.parse("2026-03-30T00:00:00Z"),Instant.parse("2026-03-31T12:00:00Z"),zone)
         assertEquals(setOf(Instant.parse("2026-03-31T05:00:00Z"),Instant.parse("2026-03-31T06:00:00Z")),alerts.map{it.at}.toSet())
     }
+    @Test fun selectedDayShowsAllExistingEventsInTimeOrder(){
+        val selected=LocalDate.parse("2026-03-31")
+        val medicine=CalendarEntry("med","Medicine",selected.minusDays(2),LocalTime.of(8,0),module="medicine",repeat="daily",automatic=true,endsOn=selected)
+        val personal=CalendarEntry("personal","Appointment",selected,LocalTime.of(10,0))
+        val other=personal.copy(id="other",date=selected.plusDays(2))
+        val entries=listOf(other,personal,event,medicine)
+        assertEquals(listOf("med","a","personal"),calendarEventsOn(entries,selected).map{it.id})
+        assertTrue(calendarEventsOn(entries,selected.plusDays(1)).isEmpty())
+        assertEquals(listOf("other"),calendarEventsOn(entries,selected.plusDays(2)).map{it.id})
+    }
     @Test(expected=IllegalArgumentException::class) fun invalidOffset(){reminderOffsets("-1")}
 }

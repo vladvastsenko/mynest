@@ -41,7 +41,6 @@ import kotlinx.coroutines.*
    Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=if(p.id==snapshot.activeId)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)){
     Column(Modifier.padding(12.dp)){
      Text(p.title.ifBlank{stringResource(R.string.my_home)},style=MaterialTheme.typography.titleLarge)
-     Text(p.id.take(8),style=MaterialTheme.typography.labelSmall)
      if(p.id==snapshot.activeId)Text(stringResource(R.string.h_active))
      else Button(onClick={work({HomeProfiles.select(context,p.id)},true)},enabled=!busy){Text(stringResource(R.string.open_record))}
      TextButton(onClick={editing=p.id},enabled=!busy){Text(stringResource(R.string.edit))}

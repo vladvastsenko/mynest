@@ -49,6 +49,10 @@ fun occurrences(entry:CalendarEntry, from:LocalDate, through:LocalDate):List<Loc
     while(day<=to){if(day>=start)result.add(day);day=at(++index)}
     return result
 }
+/** Agenda for the selected day, including recurring and automatically projected entries. */
+fun calendarEventsOn(entries:List<CalendarEntry>,day:LocalDate):List<CalendarEntry> =
+    entries.filter{occurrences(it,day,day).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title},{it.id}))
+
 data class CalendarAlert(val key:String,val at:Instant,val legacyKey:String?)
 fun alertsBetween(entry:CalendarEntry,from:Instant,to:Instant,zone:ZoneId):List<CalendarAlert> =
     entry.reminders.flatMap { minutes ->

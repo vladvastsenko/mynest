@@ -46,7 +46,7 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val day=LocalDate.parse(dayText)
     var today by remember{mutableStateOf(LocalDate.now())}
     LaunchedEffect(Unit){while(true){today=LocalDate.now();delay(30_000)}}
-    val listDay=if(compact)today else day
+    val listDay=day
     var filter by rememberSaveable { mutableStateOf("") }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -56,11 +56,14 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
     val editing=entries.firstOrNull{it.id==editorId}
     val shown=entries.filter{filter.isBlank()||it.module==filter}
     val dates=remember(shown,month){shown.flatMap{e->occurrences(e,month.atDay(1),month.atEndOfMonth()).map{it to e}}.groupBy({it.first},{it.second})}
-    val events=shown.filter{occurrences(it,listDay,listDay).isNotEmpty()}.sortedWith(compareBy({it.time},{it.title}))
+    val events=calendarEventsOn(shown,listDay)
     val selectedLabel=listDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     if(adding||editing!=null) EventEditor(editing,day,assets,documents,vehicles,products,carePlans,expenses,shoppingItems,incomes,homeLinks,
         onDismiss={adding=false;editorId=null},
-        onSave={onSave(it);adding=false;editorId=null},
+        onSave={event->
+            if(adding)runCatching{LocalDate.parse(event.date)}.getOrNull()?.let{savedDay->dayText=savedDay.toString();monthText=YearMonth.from(savedDay).toString();if(filter.isNotBlank()&&filter!=event.module)filter=""}
+            onSave(event);adding=false;editorId=null
+        },
         onDelete={onDelete(it);editorId=null},
         onOpen={m,id->editorId=null;onOpen(m,id)})
     Card(modifier.fillMaxWidth()) {
@@ -98,7 +101,14 @@ fun CalendarPanel(entries:List<CalendarEntry>, assets:List<Asset>, documents:Lis
                 Row {
                     week.forEach{ date ->
                         if(date==null)Spacer(Modifier.weight(1f).height(44.dp))
-                        else Surface(onClick={dayText=date.toString();editorId=null;adding=true},modifier=Modifier.weight(1f).height(44.dp).padding(1.dp),
+                        else Surface(onClick={
+                            dayText=date.toString()
+                            editorId=null
+                            val existing=calendarEventsOn(entries,date)
+                            // Never open a blank editor over existing events, even if a filter hides them.
+                            if(existing.isNotEmpty()&&calendarEventsOn(shown,date).isEmpty())filter=""
+                            adding=existing.isEmpty()
+                        },modifier=Modifier.weight(1f).height(44.dp).padding(1.dp),
                             color=if(date==day)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,shape=MaterialTheme.shapes.small) {
                             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
                                 Text(date.dayOfMonth.toString(),color=if(date==today)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.bodyMedium)
