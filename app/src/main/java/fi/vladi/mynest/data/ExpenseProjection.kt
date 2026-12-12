@@ -3,11 +3,13 @@ import java.time.LocalDate
 
 data class ExpenseOrigin(val key:String,val title:String,val module:String,val recordId:String)
 data class ExpenseEntry(val key:String,val date:String,val currency:String,val minor:Long,val title:String,val documentId:String?=null,val module:String="",val recordId:String="",val category:String="other",val notes:String="",val sourceKeys:List<String> = listOf(key),val hidden:Boolean=false,val origins:List<ExpenseOrigin> = listOf(ExpenseOrigin(key,title,module,recordId)))
-fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>,assets:List<Asset> = emptyList(),assetLinks:List<AssetDocument> = emptyList(),manual:List<ManualExpense> = emptyList(),labels:List<ExpenseLabel> = emptyList(),includeHidden:Boolean=false,stockImports:List<StockReceiptImport> = emptyList(),stockBatches:List<StockBatch> = emptyList()):List<ExpenseEntry>{
+fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<CareLog>,assets:List<Asset> = emptyList(),assetLinks:List<AssetDocument> = emptyList(),manual:List<ManualExpense> = emptyList(),labels:List<ExpenseLabel> = emptyList(),includeHidden:Boolean=false,stockImports:List<StockReceiptImport> = emptyList(),stockBatches:List<StockBatch> = emptyList(),shoppingItems:List<ShoppingItem> = emptyList()):List<ExpenseEntry>{
  val result=linkedMapOf<String,ExpenseEntry>()
  val byDoc=receipts.associateBy{it.documentId}
  val stockDocuments=stockImports.map{it.documentId}.toSet()
  val byLabel=labels.associateBy{it.sourceKey}
+ val shoppingReceiptLinks=labels.filter{it.sourceKey.startsWith(SHOPPING_RECEIPT_PREFIX)&&it.receiptId!=null}.associate{it.sourceKey.removePrefix(SHOPPING_RECEIPT_PREFIX) to it.receiptId!!}
+ val shoppingTitles=shoppingItems.associate{it.id to it.title}
  fun validDate(s:String)=runCatching{LocalDate.parse(s)}.isSuccess
  fun add(e:ExpenseEntry,sourceKey:String=e.key){
   if(e.minor<0||runCatching{validateExpenseCurrency(e.currency)}.isFailure)return
@@ -38,7 +40,24 @@ fun expenseEntries(receipts:List<Receipt>,vehicles:List<VehicleLog>,care:List<Ca
   val match=possible.singleOrNull()?.documentId
   add(ExpenseEntry("asset:"+a.id,a.purchased,a.currency,price,a.title,match,"assets",a.id,"assets",a.notes))
  }}
- manual.sortedBy{it.id}.forEach{m->add(ExpenseEntry("manual:"+m.id,m.date,m.currency,m.minor,m.title,m.documentId,m.module,m.recordId,m.category,m.notes))}
+ manual.sortedBy{it.id}.forEach{m->
+  val source="manual:"+m.id
+  val attached=shoppingReceiptLinks[m.recordId].takeIf{m.module=="shopping"&&m.id==recordCostId("shopping",m.recordId)}
+  val confirmed=attached?.let{byDoc[it]}?.takeIf{r->r.totalMinor!=null&&r.totalMinor>=0&&runCatching{validateExpenseCurrency(r.currency)}.isSuccess&&byLabel["receipt:"+r.documentId]?.excluded!=true}
+  val explicit=byLabel[source]?.receiptId?:m.documentId
+  add(ExpenseEntry(source,m.date,m.currency,m.minor,m.title,explicit?:confirmed?.documentId,m.module,m.recordId,m.category,m.notes))
+  // An unreviewed photo is a document attachment, not a financial total.
+  // Distinct line-item amounts remain separate until a reviewed receipt is included.
+  if(explicit==null&&confirmed==null&&attached!=null)result[source]?.let{result[source]=it.copy(documentId=attached)}
+ }
+ shoppingReceiptLinks.forEach{(itemId,doc)->
+  val key="receipt:"+doc
+  val e=result[key]?:return@forEach
+  val title=shoppingTitles[itemId]?:manual.firstOrNull{it.module=="shopping"&&it.recordId==itemId}?.title?:return@forEach
+  val origin=ExpenseOrigin(shoppingReceiptKey(itemId),title,"shopping",itemId)
+  val category=byLabel[key]?.category?.takeIf{it.isNotBlank()}?:if(e.category=="documents"||e.category=="other")"shopping" else e.category
+  result[key]=e.copy(category=category,origins=(e.origins+origin).distinctBy{it.key})
+ }
  val productByBatch=stockBatches.associateBy{it.id}
  stockImports.forEach{imp->
   val key="receipt:"+imp.documentId;val e=result[key];val product=productByBatch[imp.batchId]?.productId

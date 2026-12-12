@@ -62,5 +62,5 @@ fun moneyText(minor:BigInteger,code:String):String=java.math.BigDecimal(minor,Cu
 fun NestDatabase.expenseEntriesFlow(includeHidden:Boolean=false):Flow<List<ExpenseEntry>> = combine(
  combine(receipts().all(),transport().logs(),care().logs()){a,b,c->Triple(a,b,c)},
  combine(inventory().assets(),inventory().assetLinks()){a,b->a to b},
- combine(finance().expenses(),finance().labels()){a,b->a to b},combine(shopping().imports(),stock().batches()){a,b->a to b}
- ){s,a,m,stock->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second,includeHidden,stock.first,stock.second)}
+ combine(finance().expenses(),finance().labels()){a,b->a to b},combine(shopping().imports(),stock().batches(),shopping().items()){a,b,c->Triple(a,b,c)}
+ ){s,a,m,stock->expenseEntries(s.first,s.second,s.third,a.first,a.second,m.first,m.second,includeHidden,stock.first,stock.second,stock.third)}

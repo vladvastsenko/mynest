@@ -9,6 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import fi.vladi.mynest.feature.inventory.CapturePhoto
+import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
+import fi.vladi.mynest.feature.inventory.readGalleryBytes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,8 +24,16 @@ import fi.vladi.mynest.feature.finance.*
 import kotlinx.coroutines.*
 import java.util.UUID
 
-@Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onStock:(String)->Unit){
+@Composable internal fun ShoppingScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onStock:(String)->Unit,onDocument:(String)->Unit){
  val premium=LocalPremiumUi.current
+ val context=LocalContext.current.applicationContext
+ val store=remember(db,context){DocumentStore(context,db)}
+ val labels by remember(db){db.finance().labels()}.collectAsStateWithLifecycle(emptyList())
+ val documents by remember(db){db.inventory().documents()}.collectAsStateWithLifecycle(emptyList())
+ val receiptLinks=labels.filter{it.sourceKey.startsWith(SHOPPING_RECEIPT_PREFIX)&&it.receiptId!=null}.associate{it.sourceKey.removePrefix(SHOPPING_RECEIPT_PREFIX) to it.receiptId!!}
+ var receiptTarget by rememberSaveable{mutableStateOf<String?>(null)}
+ var cameraTarget by rememberSaveable{mutableStateOf<String?>(null)}
+ val receiptTitle=stringResource(R.string.receipt_category)
  val items by remember(db){db.shopping().items()}.collectAsStateWithLifecycle(emptyList())
  val preferences by remember(db){db.home().preferences()}.collectAsStateWithLifecycle(emptyList())
  var tab by rememberSaveable{mutableIntStateOf(0)}
@@ -35,6 +47,34 @@ import java.util.UUID
  var failed by remember{mutableStateOf(false)}
  val scope=rememberCoroutineScope()
  fun work(action:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{action()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
+ suspend fun attachReceipt(id:String,bytes:ByteArray){
+  try{
+   db.withTransaction{
+    val purchase=db.shopping().get(id)?:error("Missing purchase")
+    val doc=store.importBytes(bytes,(receiptTitle+" · "+purchase.title).take(240))
+    db.attachShoppingReceipt(id,doc)
+   }
+   receiptTarget=null;cameraTarget=null
+  }finally{bytes.fill(0)}
+ }
+ val galleryReceipt:(String,android.net.Uri)->Unit={id,uri->cameraTarget=null;work{attachReceipt(id,readGalleryBytes(context,uri))}}
+ cameraTarget?.let{id->
+  CapturePhoto(onCancel={cameraTarget=null},onGallery={uri->galleryReceipt(id,uri)},modifier=modifier,onCaptured={bytes->
+   cameraTarget=null
+   if(busy)bytes.fill(0) else work{attachReceipt(id,bytes)}
+  })
+  return
+ }
+ receiptTarget?.let{id->
+  AlertDialog(onDismissRequest={if(!busy)receiptTarget=null},title={Text(stringResource(R.string.shopping_receipt_photo))},
+   text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Text(items.firstOrNull{it.id==id}?.title.orEmpty())
+    Button(onClick={cameraTarget=id},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.take_photo))}
+    GalleryPhotoButton(enabled=!busy,modifier=Modifier.fillMaxWidth()){uri->galleryReceipt(id,uri)}
+    if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+   }},confirmButton={TextButton(onClick={receiptTarget=null},enabled=!busy){Text(stringResource(R.string.back))}})
+ }
  if(editing!=null){
   val old=items.firstOrNull{it.id==editing}
   val id=rememberSaveable(editing){old?.id?:UUID.randomUUID().toString()}
@@ -96,6 +136,12 @@ import java.util.UUID
   items(items.filter{(listFilter==null||it.listName==listFilter)&&(recordFilter.isBlank()||it.id==recordFilter)},key={it.id}){entry->Card{Column(Modifier.fillMaxWidth().padding(12.dp)){
    Row{Checkbox(entry.done,{done->work{db.shopping().save(entry.copy(done=done))}},enabled=!busy);Column{Text(entry.title,style=MaterialTheme.typography.titleMedium);Text(entry.listName);Text(listOf(entry.quantity,entry.unit).filter{it.isNotBlank()}.joinToString(" "))}}
    Row{TextButton(onClick={editing=entry.id},enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick={deleting=entry.id},enabled=!busy){Text(stringResource(R.string.delete))}}
+   val receipt=documents.firstOrNull{it.id==receiptLinks[entry.id]}
+   if(receipt!=null)OutlinedButton(onClick={onDocument(receipt.id)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+    Text(stringResource(R.string.receipt_category)+" · "+stringResource(R.string.open_document))
+   }else OutlinedButton(onClick={failed=false;receiptTarget=entry.id},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+    Text(stringResource(R.string.shopping_receipt_photo))
+   }
    val pref=preferences.firstOrNull{it.id==purchaseKey(entry.title)}
    TextButton(onClick={work{db.home().savePreference((pref?:ShoppingPreference(purchaseKey(entry.title),entry.title,quantity=entry.quantity,unit=entry.unit)).copy(favorite=pref?.favorite!=true))}},enabled=!busy){Text((if(pref?.favorite==true)"★ " else "☆ ")+stringResource(R.string.h_favorite))}
    if(entry.productId==null&&!entry.done)OutlinedButton(onClick={work{db.confirmUnlinkedPurchase(entry)}},enabled=!busy){Text(stringResource(R.string.smart_confirm_purchase))}

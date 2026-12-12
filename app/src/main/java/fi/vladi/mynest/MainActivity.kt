@@ -407,7 +407,7 @@ private sealed interface DatabaseUi {
         } else if (route == "care") {
             key(route,linkedRecord){CareScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "shopping") {
-            key(route,linkedRecord){ShoppingScreen(ready.db,Modifier.padding(padding),linkedRecord){id->openRecord("supplies",id)}}
+            key(route,linkedRecord){ShoppingScreen(ready.db,Modifier.padding(padding),linkedRecord,onStock={id->openRecord("supplies",id)},onDocument={id->openRecord("documents",id)})}
         } else if (route == "supplies") {
             key(route,linkedRecord){StockScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "transport") {
