@@ -47,6 +47,8 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     var selectedDoc by rememberSaveable { mutableStateOf(initialRecord.takeIf{route=="documents"&&it.isNotBlank()}) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var camera by rememberSaveable { mutableStateOf(false) }
+    var unnamedPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
+    val defaultPhotoTitle=stringResource(R.string.photo_category)
     var sourceDoc by rememberSaveable { mutableStateOf<String?>(null) }
     var draftModel by rememberSaveable { mutableStateOf("") }
     var draftSerial by rememberSaveable { mutableStateOf("") }
@@ -82,14 +84,20 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         if (uri != null && document != null) perform { store.export(document, uri) }
     }
     BackHandler(selectedDoc != null || selectedAsset != null || editing) {
-        when { selectedDoc != null -> selectedDoc = null; editing -> { editing = false; sourceDoc=null; draftModel=""; draftSerial="" }; else -> selectedAsset = null }
+        when { selectedDoc != null -> { selectedDoc = null; unnamedPhotoId=null }; editing -> { editing = false; sourceDoc=null; draftModel=""; draftSerial="" }; else -> selectedAsset = null }
     }
     Column(modifier.fillMaxSize()) {
         if(camera) {
             CapturePhoto(onCancel={camera=false},onGallery={uri->camera=false;importGallery(uri)},onCaptured={ bytes ->
                 camera=false
                 perform {
-                    try { selectedDoc=store.importBytes(bytes,"MyNest-"+UUID.randomUUID()+".jpg",selectedAsset) }
+                    try {
+                        val id=store.importBytes(bytes,defaultPhotoTitle,selectedAsset)
+                        // A new photo has a harmless archive label, not a generated filename.
+                        // Preserve the actual title of an already named duplicate.
+                        unnamedPhotoId=id.takeIf{store.metadata(it).title==defaultPhotoTitle}
+                        selectedDoc=id
+                    }
                     finally { bytes.fill(0) }
                 }
             })
@@ -101,15 +109,15 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             loadedAssets == null || loadedDocuments == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
             selectedDoc != null && document == null -> TextButton(onClick={selectedDoc=null}){Text(stringResource(R.string.back))}
             selectedAsset != null && asset == null -> TextButton(onClick={selectedAsset=null;editing=false}){Text(stringResource(R.string.back))}
-            document != null -> DocumentEditor(document, store, db, assets, busy, onBack = { selectedDoc = null },
-                onSave = { updated -> perform { dao.updateDocument(updated); selectedDoc = null } },
-                onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null } },
+            document != null -> DocumentEditor(document, store, db, assets, busy, initialTitle=if(document.id==unnamedPhotoId)"" else document.title, onBack = { selectedDoc = null; unnamedPhotoId=null },
+                onSave = { updated -> perform { dao.updateDocument(updated); selectedDoc = null; unnamedPhotoId=null } },
+                onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null; unnamedPhotoId=null } },
                 onLink = { id -> perform { dao.link(AssetDocument(id, document.id)) } },
                 onExport = { if (document.mime == "application/pdf") exportPdf.launch(document.title) else exportImage.launch(document.title) },
                 onCreateAsset = { updated, hints -> perform {
                     dao.updateDocument(updated)
                     sourceDoc=updated.id; draftModel=hints.model; draftSerial=hints.serial
-                    selectedDoc=null; selectedAsset=null; editing=true
+                    selectedDoc=null; unnamedPhotoId=null; selectedAsset=null; editing=true
                 } })
             editing -> AssetEditor(asset, currency, busy, draftModel, draftSerial, onCancel = { editing = false; sourceDoc=null;draftModel="";draftSerial="" }, onSave = { updated ->
                 perform {
@@ -276,8 +284,8 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     },confirmButton={TextButton(onClick={value?.let(onSave)},enabled=value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
 }
 
-@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,db:NestDatabase,assets:List<Asset>,busy:Boolean,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints)->Unit) {
-    var title by rememberSaveable(document.id){mutableStateOf(document.title)}
+@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,db:NestDatabase,assets:List<Asset>,busy:Boolean,initialTitle:String,onBack:()->Unit,onSave:(NestDocument)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints)->Unit) {
+    var title by rememberSaveable(document.id){mutableStateOf(initialTitle)}
     var tags by rememberSaveable(document.id){mutableStateOf(document.tags)}
     var expires by rememberSaveable(document.id){mutableStateOf(document.expiresOn)}
     var text by rememberSaveable(document.id){mutableStateOf(document.recognizedText)}
