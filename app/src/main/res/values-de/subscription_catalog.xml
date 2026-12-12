@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Beliebte Abonnements</string>
+    <string name="subscription_custom">Eigenes Abo eingeben</string>
+</resources>

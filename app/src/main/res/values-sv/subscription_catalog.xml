@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Populära prenumerationer</string>
+    <string name="subscription_custom">Ange egen prenumeration</string>
+</resources>

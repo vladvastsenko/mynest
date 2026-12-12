@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Suscripciones populares</string>
+    <string name="subscription_custom">Introducir otra suscripción</string>
+</resources>

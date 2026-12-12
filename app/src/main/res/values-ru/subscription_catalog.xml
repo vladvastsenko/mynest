@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Популярные подписки</string>
+    <string name="subscription_custom">Ввести свою подписку</string>
+</resources>

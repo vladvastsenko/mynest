@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Populaire abonnementen</string>
+    <string name="subscription_custom">Eigen abonnement invoeren</string>
+</resources>

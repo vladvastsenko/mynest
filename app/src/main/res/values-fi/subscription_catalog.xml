@@ -1,0 +1,4 @@
+<resources>
+    <string name="subscription_catalog">Suositut tilaukset</string>
+    <string name="subscription_custom">Lisää oma tilaus</string>
+</resources>
