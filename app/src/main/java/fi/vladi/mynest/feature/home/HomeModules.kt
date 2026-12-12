@@ -15,6 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.monetization.AccessState
+import fi.vladi.mynest.monetization.CrownMark
+import fi.vladi.mynest.monetization.planStatusLabel
 import kotlinx.coroutines.*
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -54,7 +57,7 @@ import java.util.UUID
  Row{TextButton(onClick=onEdit,enabled=!busy){Text(stringResource(R.string.edit))};TextButton(onClick=onDelete,enabled=!busy){Text(stringResource(R.string.delete))}}
 }
 
-@Composable internal fun HomePaymentsScreen(db:NestDatabase,module:String,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String=""){
+@Composable internal fun HomePaymentsScreen(db:NestDatabase,module:String,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String="",access:AccessState?=null,onPlan:()->Unit={}){
  val dao=db.home()
  val payments by remember(db){dao.payments()}.collectAsStateWithLifecycle(emptyList())
  val meters by remember(db){dao.meters()}.collectAsStateWithLifecycle(emptyList())
@@ -84,6 +87,25 @@ import java.util.UUID
   if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
   if(module=="utilities")item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(tab==0,{tab=0},{Text(stringResource(R.string.h_payments))});FilterChip(tab==1,{tab=1},{Text(stringResource(R.string.h_meters))})}}
   if(tab==0){
+   // Project the account-wide entitlement instead of inserting a recurring household expense.
+   if(module=="subscriptions"&&filter.isBlank()&&access!=null&&showOwnSubscription(access.mode,access.pending)){
+    item(key="mynest-managed-subscription"){
+     Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)){
+      Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+       Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+        CrownMark(access.mode==AccessMode.PREMIUM,Modifier.size(32.dp))
+        Column(Modifier.weight(1f)){
+         Text("MyNest Premium",style=MaterialTheme.typography.titleLarge)
+         Text(stringResource(planStatusLabel(access)))
+        }
+       }
+       if(access.testPlan!=TestPlan.REAL)Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.bodySmall)
+       else Text("Google Play",style=MaterialTheme.typography.bodySmall)
+       OutlinedButton(onClick=onPlan){Text(stringResource(R.string.manage_subscription))}
+      }
+     }
+    }
+   }
    item{Button(onClick={editPayment=""},enabled=!busy){Text("+ "+stringResource(R.string.h_payments))}}
    if(filter.isNotBlank())item{TextButton(onClick={filter=""}){Text(stringResource(R.string.f_all))}}
    items(visible,key={it.id}){p->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){

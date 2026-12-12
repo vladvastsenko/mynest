@@ -395,7 +395,7 @@ private sealed interface DatabaseUi {
         } else if (route == "medicine") {
             key(route,linkedRecord){fi.vladi.mynest.feature.medicine.MedicineScreen(ready.db,Modifier.padding(padding),linkedRecord,openNotifications)}
         } else if (route == "utilities" || route=="subscriptions") {
-            key(route,linkedRecord){HomePaymentsScreen(ready.db,route,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
+            key(route,linkedRecord){HomePaymentsScreen(ready.db,route,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,access,onPlan)}
         } else if(route=="pets") {
             key(route,linkedRecord){PetsScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "income") {

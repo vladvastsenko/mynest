@@ -33,3 +33,6 @@ fun effectiveAccess(online:Boolean,paid:Boolean,debug:Boolean,test:TestPlan):Acc
 }
 val premiumThemes=setOf("ocean","sand","lavender")
 fun effectiveTheme(theme:String,premium:Boolean)=if(theme in premiumThemes&&!premium)"system" else theme
+
+/** Account-wide card; no synthetic payment or duplicate household database record. */
+fun showOwnSubscription(mode:AccessMode,pending:Boolean):Boolean = mode==AccessMode.PREMIUM||pending
