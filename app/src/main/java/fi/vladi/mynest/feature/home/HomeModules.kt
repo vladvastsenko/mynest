@@ -15,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import androidx.room.withTransaction
+import fi.vladi.mynest.feature.finance.*
 import fi.vladi.mynest.monetization.AccessState
 import fi.vladi.mynest.monetization.CrownMark
 import fi.vladi.mynest.monetization.planStatusLabel
@@ -77,10 +79,10 @@ import java.util.UUID
  fun work(block:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{block()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  val visible=payments.filter{it.module==module&&(filter.isBlank()||it.id==filter)}
  val meter=meters.firstOrNull{it.id==selectedMeter}
- if(editPayment!=null)PaymentEditor(payments.firstOrNull{it.id==editPayment},module,defaultCurrency,busy,{editPayment=null}){p->work{dao.savePayment(p);editPayment=null;filter=""}}
- if(editMeter!=null)MeterEditor(meters.firstOrNull{it.id==editMeter},busy,{editMeter=null}){m->work{dao.saveMeter(m);editMeter=null;selectedMeter=m.id}}
- if(editReading!=null&&meter!=null)ReadingEditor(readings.firstOrNull{it.id==editReading},meter,readings.filter{it.meterId==meter.id},busy,{editReading=null}){r->work{dao.saveReading(r);editReading=null}}
- payments.firstOrNull{it.id==pay}?.let{p->PayEditor(p,busy,{pay=null}){date,amount->work{db.confirmHomePayment(p,date,amount);pay=null}}}
+ if(editPayment!=null)PaymentEditor(payments.firstOrNull{it.id==editPayment},module,defaultCurrency,busy,{editPayment=null}){p,paidDate->work{db.withTransaction{dao.savePayment(p);if(paidDate!=null)db.confirmHomePayment(p,paidDate,p.minor)};editPayment=null;filter=""}}
+ if(editMeter!=null)MeterEditor(meters.firstOrNull{it.id==editMeter},busy,{editMeter=null}){m,cost->work{db.withTransaction{dao.saveMeter(m);db.saveRecordCost("meter",m.id,"utilities",m.id,m.title,cost)};editMeter=null;selectedMeter=m.id}}
+ if(editReading!=null&&meter!=null)ReadingEditor(readings.firstOrNull{it.id==editReading},meter,readings.filter{it.meterId==meter.id},busy,{editReading=null}){r,cost->work{db.withTransaction{dao.saveReading(r);db.saveRecordCost("meter-reading",r.id,"utilities",meter.id,meter.title,cost)};editReading=null}}
+ payments.firstOrNull{it.id==pay}?.let{p->PayEditor(p,busy,{pay=null}){date,amount,include->work{db.confirmHomePayment(p,date,amount,include);pay=null}}}
  if(deleting.isNotBlank())HDelete(busy,{deleting=""}){work{val id=deleting.substringAfter(":");when(deleting.substringBefore(":")){"payment"->dao.deletePayment(id);"meter"->{dao.deleteMeter(id);selectedMeter=""};"reading"->dao.deleteReading(id)};deleting=""}}
  LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
   if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -128,33 +130,37 @@ import java.util.UUID
   }
  }
 }
-@Composable private fun PaymentEditor(old:HomePayment?,module:String,currency:String,busy:Boolean,close:()->Unit,save:(HomePayment)->Unit){
+@Composable private fun PaymentEditor(old:HomePayment?,module:String,currency:String,busy:Boolean,close:()->Unit,save:(HomePayment,String?)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
  var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var due by rememberSaveable{mutableStateOf(old?.due?:LocalDate.now().toString())}
  var cur by rememberSaveable{mutableStateOf(old?.currency?:currency)};var amount by rememberSaveable{mutableStateOf(formatMoneyMinor(old?.minor,old?.currency?:currency))}
  var months by rememberSaveable{mutableStateOf((old?.months?:1).toString())};var days by rememberSaveable{mutableStateOf((old?.reminderDays?:3).toString())}
  var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())};var active by rememberSaveable{mutableStateOf(old?.active?:true)}
+ var include by rememberSaveable{mutableStateOf(false)};var paidDate by rememberSaveable{mutableStateOf(LocalDate.now().toString())}
  val candidate=runCatching{val c=cur.trim().uppercase(Locale.ROOT);HomePayment(id,module,title.trim(),due,c,parseMoneyMinor(amount,c)?:error("Amount required"),months.toInt(),if(old?.due==due)old.anchor else LocalDate.parse(due).dayOfMonth,days.toInt(),active,notes).also(::validateHomePayment)}.getOrNull()
- HDialog(R.string.h_payments,busy,candidate!=null,close,{candidate?.let(save)}){
+ HDialog(R.string.h_payments,busy,candidate!=null&&(!include||(active&&runCatching{LocalDate.parse(paidDate)<=LocalDate.now()}.getOrDefault(false))),close,{candidate?.let{save(it,paidDate.takeIf{include&&old==null})}}){
   HField(title,{title=it},R.string.item_title,busy);HDate(due,{due=it},R.string.h_next_date,busy=busy);HField(amount,{amount=it},R.string.price,busy);HField(cur,{cur=it},R.string.currency,busy);HField(months,{months=it},R.string.h_month_interval,busy);Text(stringResource(R.string.h_once_hint),style=MaterialTheme.typography.bodySmall);HField(days,{days=it},R.string.reminder_days,busy);HField(notes,{notes=it},R.string.notes,busy)
-  Row{Checkbox(active,{active=it},enabled=!busy);Text(stringResource(R.string.h_active))}
+  Row{Checkbox(active,{active=it;if(!it)include=false},enabled=!busy);Text(stringResource(R.string.h_active))}
+  if(old==null&&active){Row{Checkbox(include,{include=it},enabled=!busy);Text(stringResource(R.string.add_to_expenses))};if(include)HDate(paidDate,{paidDate=it},R.string.purchase_date,busy=busy)}
  }
 }
-@Composable private fun PayEditor(p:HomePayment,busy:Boolean,close:()->Unit,save:(String,Long)->Unit){
- var date by rememberSaveable{mutableStateOf(LocalDate.now().toString())};var amount by rememberSaveable{mutableStateOf(formatMoneyMinor(p.minor,p.currency))}
+@Composable private fun PayEditor(p:HomePayment,busy:Boolean,close:()->Unit,save:(String,Long,Boolean)->Unit){
+ var date by rememberSaveable{mutableStateOf(LocalDate.now().toString())};var amount by rememberSaveable{mutableStateOf(formatMoneyMinor(p.minor,p.currency))};var include by rememberSaveable{mutableStateOf(true)}
  val value=runCatching{require(LocalDate.parse(date)<=LocalDate.now());parseMoneyMinor(amount,p.currency)?.also{require(it>=0)}}.getOrNull()
- HDialog(R.string.h_pay,busy,value!=null,close,{value?.let{save(date,it)}}){Text(p.title+" · "+p.currency);HDate(date,{date=it},R.string.event_date,busy=busy);HField(amount,{amount=it},R.string.price,busy)}
+ HDialog(R.string.h_pay,busy,value!=null,close,{value?.let{save(date,it,include)}}){Text(p.title+" · "+p.currency);HDate(date,{date=it},R.string.event_date,busy=busy);HField(amount,{amount=it},R.string.record_cost,busy);Row{Checkbox(include,{include=it},enabled=!busy);Text(stringResource(R.string.add_to_expenses))}}
 }
-@Composable private fun MeterEditor(old:HomeMeter?,busy:Boolean,close:()->Unit,save:(HomeMeter)->Unit){
+@Composable private fun MeterEditor(old:HomeMeter?,busy:Boolean,close:()->Unit,save:(HomeMeter,RecordCost)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
+ val recordCost=rememberCostDraft("meter",id)
  var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var unit by rememberSaveable{mutableStateOf(old?.unit.orEmpty())};var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())}
- HDialog(R.string.h_meters,busy,title.isNotBlank()&&unit.isNotBlank(),close,{save(HomeMeter(id,title.trim(),unit.trim(),notes))}){HField(title,{title=it},R.string.item_title,busy);HField(unit,{unit=it},R.string.units,busy);HField(notes,{notes=it},R.string.notes,busy)}
+ HDialog(R.string.h_meters,busy,title.isNotBlank()&&unit.isNotBlank()&&recordCost.value!=null,close,{recordCost.value?.let{save(HomeMeter(id,title.trim(),unit.trim(),notes),it)}}){HField(title,{title=it},R.string.item_title,busy);HField(unit,{unit=it},R.string.units,busy);HField(notes,{notes=it},R.string.notes,busy);RecordCostFields(recordCost,!busy)}
 }
-@Composable private fun ReadingEditor(old:MeterReading?,meter:HomeMeter,rows:List<MeterReading>,busy:Boolean,close:()->Unit,save:(MeterReading)->Unit){
+@Composable private fun ReadingEditor(old:MeterReading?,meter:HomeMeter,rows:List<MeterReading>,busy:Boolean,close:()->Unit,save:(MeterReading,RecordCost)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
+ val recordCost=rememberCostDraft("meter-reading",id)
  var date by rememberSaveable{mutableStateOf(old?.date?:LocalDate.now().toString())};var value by rememberSaveable{mutableStateOf(old?.value.orEmpty())}
  val candidate=runCatching{MeterReading(id,meter.id,date,stockText(stockAmount(value))).also{validateMeterReadings(rows.filterNot{it.id==id}+it)}}.getOrNull()
- HDialog(R.string.h_reading,busy,candidate!=null,close,{candidate?.let(save)}){Text(meter.title+" · "+meter.unit);HDate(date,{date=it},R.string.event_date,busy=busy);HField(value,{value=it},R.string.h_reading,busy);if(candidate==null&&value.isNotBlank())Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error)}
+ HDialog(R.string.h_reading,busy,candidate!=null&&recordCost.value!=null,close,{candidate?.let{r->recordCost.value?.let{save(r,it)}}}){Text(meter.title+" · "+meter.unit);HDate(date,{date=it},R.string.event_date,busy=busy);HField(value,{value=it},R.string.h_reading,busy);if(candidate==null&&value.isNotBlank())Text(stringResource(R.string.invalid_fields),color=MaterialTheme.colorScheme.error);RecordCostFields(recordCost,!busy)}
 }
 @Composable internal fun PetsScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String=""){
  val dao=db.home()
@@ -168,8 +174,8 @@ import java.util.UUID
  val scope=rememberCoroutineScope()
  fun work(block:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{block()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  val pet=pets.firstOrNull{it.id==selected}
- if(editPet!=null)PetEditor(pets.firstOrNull{it.id==editPet},busy,{editPet=null}){p->work{dao.savePet(p);editPet=null;selected=p.id}}
- if(editRecord!=null&&pet!=null)PetRecordEditor(records.firstOrNull{it.id==editRecord},pet,busy,{editRecord=null}){r->work{dao.savePetRecord(r);editRecord=null}}
+ if(editPet!=null)PetEditor(pets.firstOrNull{it.id==editPet},busy,{editPet=null}){p,cost->work{db.withTransaction{dao.savePet(p);db.saveRecordCost("pet",p.id,"pets",p.id,p.title,cost)};editPet=null;selected=p.id}}
+ if(editRecord!=null&&pet!=null)PetRecordEditor(records.firstOrNull{it.id==editRecord},pet,busy,{editRecord=null}){r,cost->work{db.withTransaction{dao.savePetRecord(r);db.saveRecordCost("pet-record",r.id,"pets",r.petId,r.title,cost)};editRecord=null}}
  if(deleting.isNotBlank())HDelete(busy,{deleting=""}){work{val id=deleting.substringAfter(":");if(deleting.startsWith("pet:")){dao.deletePet(id);selected=""}else dao.deletePetRecord(id);deleting=""}}
  LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
   if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())};if(failed)item{Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)}
@@ -181,18 +187,20 @@ import java.util.UUID
  }
 }
 private fun petKindLabel(kind:String)=when(kind){"vaccine"->R.string.h_vaccine;"feeding"->R.string.h_feeding;else->R.string.h_vet}
-@Composable private fun PetEditor(old:Pet?,busy:Boolean,close:()->Unit,save:(Pet)->Unit){
+@Composable private fun PetEditor(old:Pet?,busy:Boolean,close:()->Unit,save:(Pet,RecordCost)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
+ val recordCost=rememberCostDraft("pet",id)
  var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var species by rememberSaveable{mutableStateOf(old?.species.orEmpty())};var birth by rememberSaveable{mutableStateOf(old?.birthday.orEmpty())};var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())}
- HDialog(R.string.h_pets,busy,title.isNotBlank()&&species.isNotBlank()&&runCatching{parseIsoDate(birth)?.let{it<=LocalDate.now()}!=false}.getOrDefault(false),close,{save(Pet(id,title.trim(),species.trim(),birth,notes))}){HField(title,{title=it},R.string.item_title,busy);HField(species,{species=it},R.string.h_species,busy);HDate(birth,{birth=it},R.string.h_birthday,true,busy);HField(notes,{notes=it},R.string.notes,busy)}
+ HDialog(R.string.h_pets,busy,title.isNotBlank()&&species.isNotBlank()&&runCatching{parseIsoDate(birth)?.let{it<=LocalDate.now()}!=false}.getOrDefault(false)&&recordCost.value!=null,close,{recordCost.value?.let{save(Pet(id,title.trim(),species.trim(),birth,notes),it)}}){HField(title,{title=it},R.string.item_title,busy);HField(species,{species=it},R.string.h_species,busy);HDate(birth,{birth=it},R.string.h_birthday,true,busy);HField(notes,{notes=it},R.string.notes,busy);RecordCostFields(recordCost,!busy)}
 }
-@Composable private fun PetRecordEditor(old:PetRecord?,pet:Pet,busy:Boolean,close:()->Unit,save:(PetRecord)->Unit){
+@Composable private fun PetRecordEditor(old:PetRecord?,pet:Pet,busy:Boolean,close:()->Unit,save:(PetRecord,RecordCost)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
+ val recordCost=rememberCostDraft("pet-record",id)
  var kind by rememberSaveable{mutableStateOf(old?.kind?:"vaccine")};var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var date by rememberSaveable{mutableStateOf(old?.date?:LocalDate.now().toString())};var next by rememberSaveable{mutableStateOf(old?.nextDate.orEmpty())};var repeat by rememberSaveable{mutableStateOf(old?.repeat?:"none")};var days by rememberSaveable{mutableStateOf((old?.reminderDays?:1).toString())};var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())}
  val candidate=runCatching{PetRecord(id,pet.id,kind,title.trim(),date,next,repeat,days.toInt(),notes).also(::validatePetRecord)}.getOrNull()
- HDialog(R.string.h_pet_record,busy,candidate!=null,close,{candidate?.let(save)}){
+ HDialog(R.string.h_pet_record,busy,candidate!=null&&recordCost.value!=null,close,{candidate?.let{r->recordCost.value?.let{save(r,it)}}}){
   HChoice(kind,petKinds.map{it to stringResource(petKindLabel(it))},{kind=it},busy);HField(title,{title=it},R.string.item_title,busy);HDate(date,{date=it},R.string.event_date,busy=busy);HDate(next,{next=it;if(it.isBlank())repeat="none"},R.string.h_next_date,true,busy)
   if(next.isNotBlank())HChoice(repeat,calendarRepeats.zip(listOf(R.string.repeat_none,R.string.repeat_daily,R.string.repeat_weekly,R.string.repeat_monthly,R.string.repeat_yearly)).map{it.first to stringResource(it.second)},{repeat=it},busy)
-  HField(days,{days=it},R.string.reminder_days,busy);HField(notes,{notes=it},R.string.notes,busy)
+  HField(days,{days=it},R.string.reminder_days,busy);HField(notes,{notes=it},R.string.notes,busy);RecordCostFields(recordCost,!busy)
  }
 }

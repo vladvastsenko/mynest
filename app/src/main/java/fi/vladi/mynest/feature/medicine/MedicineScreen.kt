@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.withTransaction
 import fi.vladi.mynest.R
 import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.finance.*
 import fi.vladi.mynest.feature.home.*
 import fi.vladi.mynest.feature.inventory.*
 import kotlinx.coroutines.*
@@ -41,7 +42,7 @@ import java.time.LocalDate
  val photoDoc=documents.firstOrNull{it.id==viewing}
  if(photoDoc!=null){FullDocumentViewer(photoDoc,store,0,1,{}, {viewing=""});return}
  if(camera&&current!=null){CapturePhoto({camera=false},modifier=modifier){bytes->photo(current.id,bytes)};return}
- if(edit!=null)MedicineEditor(medicines.firstOrNull{it.id==edit},busy,{edit=null}){m->work{dao.save(m);selected=m.id;edit=null}}
+ if(edit!=null)MedicineEditor(medicines.firstOrNull{it.id==edit},busy,{edit=null}){m,cost->work{db.withTransaction{dao.save(m);db.saveRecordCost("medicine",m.id,"medicine",m.id,m.title,cost)};selected=m.id;edit=null}}
  if(deleting!=null)HDelete(busy,{deleting=null}){work{dao.delete(deleting!!);deleting=null;selected=""}}
  LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
   if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -56,8 +57,10 @@ import java.time.LocalDate
   }
  }
 }
-@Composable private fun MedicineEditor(old:Medicine?,busy:Boolean,close:()->Unit,save:(Medicine)->Unit){
- val initial=remember(old?.id){old?:Medicine(startDate=LocalDate.now().toString())}
+@Composable private fun MedicineEditor(old:Medicine?,busy:Boolean,close:()->Unit,save:(Medicine,RecordCost)->Unit){
+ val id=rememberSaveable(old?.id){old?.id?:java.util.UUID.randomUUID().toString()}
+ val initial=remember(id){old?:Medicine(id=id,startDate=LocalDate.now().toString())}
+ val recordCost=rememberCostDraft("medicine",id)
  var title by rememberSaveable{mutableStateOf(initial.title)}
  var quantity by rememberSaveable{mutableStateOf(initial.quantity)}
  var expires by rememberSaveable{mutableStateOf(initial.expires)}
@@ -70,7 +73,7 @@ import java.time.LocalDate
  var notes by rememberSaveable{mutableStateOf(initial.notes)}
  var active by rememberSaveable{mutableStateOf(initial.active)}
  val candidate=runCatching{initial.copy(title=title.trim(),quantity=quantity,expires=expires,reminderDays=days.toInt(),person=person,dose=dose,startDate=start,endDate=end,times=medicineTimes(times).joinToString(","),notes=notes,active=active).also(::validateMedicine)}.getOrNull()
- HDialog(R.string.med_cabinet,busy,candidate!=null,close,{candidate?.let(save)}){
+ HDialog(R.string.med_cabinet,busy,candidate!=null&&recordCost.value!=null,close,{candidate?.let{m->recordCost.value?.let{save(m,it)}}}){
   HField(title,{title=it},R.string.item_title,busy);HField(quantity,{quantity=it},R.string.med_quantity,busy)
   HDate(expires,{expires=it},R.string.expiry_date,optional=true,busy=busy);HField(days,{days=it},R.string.reminder_days,busy)
   HField(person,{person=it},R.string.med_person,busy);HField(dose,{dose=it},R.string.med_dose,busy)
@@ -78,5 +81,6 @@ import java.time.LocalDate
   HField(times,{times=it},R.string.med_times,busy);Text("08:00, 13:00, 20:00",style=MaterialTheme.typography.bodySmall)
   Row{Checkbox(active,{active=it},enabled=!busy);Text(stringResource(R.string.h_active))}
   HField(notes,{notes=it},R.string.notes,busy)
+  RecordCostFields(recordCost,!busy)
  }
 }

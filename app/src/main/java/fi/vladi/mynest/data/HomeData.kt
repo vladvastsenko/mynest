@@ -72,12 +72,13 @@ fun nextHomePayment(p:HomePayment):HomePayment{
  return p.copy(due=month.atDay(minOf(p.anchor,month.lengthOfMonth())).toString())
 }
 fun paymentExpenseId(p:HomePayment)="home-payment:"+p.id+":"+p.due
-suspend fun NestDatabase.confirmHomePayment(expected:HomePayment,paidDate:String,actualMinor:Long)=withTransaction{
+suspend fun NestDatabase.confirmHomePayment(expected:HomePayment,paidDate:String,actualMinor:Long,includeExpense:Boolean=true)=withTransaction{
  val p=home().payment(expected.id)?:error("Missing payment")
  require(p==expected&&p.active&&actualMinor>=0&&LocalDate.parse(paidDate)<=LocalDate.now())
  val key=paymentExpenseId(p)
  require(finance().expense(key)==null)
  finance().save(ManualExpense(id=key,title=p.title,date=paidDate,currency=p.currency,minor=actualMinor,category=p.module,notes=p.notes,module=p.module,recordId=p.id))
+ finance().setSourceIncluded("manual:$key",includeExpense)
  home().savePayment(nextHomePayment(p))
 }
 fun validatePetRecord(p:PetRecord){

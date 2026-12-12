@@ -19,6 +19,8 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.monetization.LocalPremiumUi
 import fi.vladi.mynest.core.*
 import fi.vladi.mynest.data.*
+import androidx.room.withTransaction
+import fi.vladi.mynest.feature.finance.*
 import fi.vladi.mynest.feature.inventory.CapturePhoto
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
 import fi.vladi.mynest.feature.inventory.readGalleryBytes
@@ -72,8 +74,8 @@ internal fun decodeStockCode(bytes:ByteArray):String {
         CapturePhoto(onCancel={mode=""},onGallery=gallery,modifier=modifier,onCaptured={bytes->work{applyCode(bytes)}})
         return
     }
-    if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p->work{dao.saveProduct(p);selected=p.id;prefill="";mode=""}})
-    if(product!=null&&(mode=="receive"||mode=="consume"))MovementEditor(product,mode=="receive",onClose={mode=""},onReceive={b->work{dao.receive(b);mode=""}},onConsume={q->work{dao.consume(product.id,q,LocalDate.now().toString());mode=""}})
+    if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p,cost->work{db.withTransaction{dao.saveProduct(p);db.saveRecordCost("stock-product",p.id,"supplies",p.id,p.title,cost)};selected=p.id;prefill="";mode=""}})
+    if(product!=null&&(mode=="receive"||mode=="consume"))MovementEditor(product,mode=="receive",onClose={mode=""},onReceive={b,cost->work{db.withTransaction{dao.receive(b);db.saveRecordCost("stock-batch",b.id,"supplies",product.id,product.title,cost)};mode=""}},onConsume={q->work{dao.consume(product.id,q,LocalDate.now().toString());mode=""}})
     if(mode=="delete"&&product!=null)AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={work{dao.deleteProduct(product.id);selected="";mode=""}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={mode=""}){Text(stringResource(R.string.back))}})
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
@@ -121,8 +123,9 @@ internal fun decodeStockCode(bytes:ByteArray):String {
 }
 private fun stockAmountSigned(s:String)=s.toBigDecimal().signum()
 @Composable private fun SField(value:String,change:(String)->Unit,label:Int){OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,modifier=Modifier.fillMaxWidth())}
-@Composable private fun ProductEditor(p:StockProduct?,prefill:String,onClose:()->Unit,onSave:(StockProduct)->Unit){
+@Composable private fun ProductEditor(p:StockProduct?,prefill:String,onClose:()->Unit,onSave:(StockProduct,RecordCost)->Unit){
     val id=rememberSaveable{p?.id?:UUID.randomUUID().toString()}
+    val recordCost=rememberCostDraft("stock-product",id)
     var name by rememberSaveable{mutableStateOf(p?.title.orEmpty())}
     var category by rememberSaveable{mutableStateOf(p?.category.orEmpty())}
     var location by rememberSaveable{mutableStateOf(p?.location.orEmpty())}
@@ -160,10 +163,12 @@ private fun stockAmountSigned(s:String)=s.toBigDecimal().signum()
         GalleryPhotoButton(enabled=!scanning,modifier=Modifier.fillMaxWidth(),onPhoto=gallery)
         if(scanning)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(scanFailed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-    }},confirmButton={TextButton(onClick={result?.let(onSave)},enabled=result!=null&&!scanning){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!scanning){Text(stringResource(R.string.back))}})
+        RecordCostFields(recordCost,!scanning)
+    }},confirmButton={TextButton(onClick={result?.let{p->recordCost.value?.let{onSave(p,it)}}},enabled=result!=null&&recordCost.value!=null&&!scanning){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose,enabled=!scanning){Text(stringResource(R.string.back))}})
 }
-@Composable private fun MovementEditor(p:StockProduct,receive:Boolean,onClose:()->Unit,onReceive:(StockBatch)->Unit,onConsume:(String)->Unit){
+@Composable private fun MovementEditor(p:StockProduct,receive:Boolean,onClose:()->Unit,onReceive:(StockBatch,RecordCost)->Unit,onConsume:(String)->Unit){
     val id=rememberSaveable{UUID.randomUUID().toString()}
+    val recordCost=rememberCostDraft("stock-batch",id)
     var quantity by rememberSaveable{mutableStateOf("")}
     var date by rememberSaveable{mutableStateOf(LocalDate.now().toString())}
     var expiry by rememberSaveable{mutableStateOf("")}
@@ -171,6 +176,6 @@ private fun stockAmountSigned(s:String)=s.toBigDecimal().signum()
     val result=runCatching{val q=stockAmount(quantity);require(q.signum()>0);val d=LocalDate.parse(date);val e=parseIsoDate(expiry);val n=days.toInt();require(n in 0..3650);StockBatch(id,p.id,d.toString(),e?.toString().orEmpty(),stockText(q),n)}.getOrNull()
     AlertDialog(onDismissRequest=onClose,title={Text(stringResource(if(receive)R.string.s_receive else R.string.s_consume))},text={Column(Modifier.verticalScroll(rememberScrollState())){
         Text(p.title+" · "+p.unit);SField(quantity,{quantity=it},R.string.receipt_quantity)
-        if(receive){SField(date,{date=it},R.string.purchase_date);SField(expiry,{expiry=it},R.string.expiry_date);Text("YYYY-MM-DD");SField(days,{days=it},R.string.reminder_days)}
-    }},confirmButton={TextButton(onClick={result?.let{if(receive)onReceive(it)else onConsume(it.quantity)}},enabled=result!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
+        if(receive){SField(date,{date=it},R.string.purchase_date);SField(expiry,{expiry=it},R.string.expiry_date);Text("YYYY-MM-DD");SField(days,{days=it},R.string.reminder_days);RecordCostFields(recordCost)}
+    }},confirmButton={TextButton(onClick={result?.let{batch->if(receive)recordCost.value?.let{onReceive(batch,it)}else onConsume(batch.quantity)}},enabled=result!=null&&(!receive||recordCost.value!=null)){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onClose){Text(stringResource(R.string.back))}})
 }
