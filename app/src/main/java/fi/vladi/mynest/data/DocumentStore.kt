@@ -106,7 +106,7 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
     internal fun chunkReader(document:NestDocument)=DocumentChunkReader(document.byteCount){position->
         runBlocking(Dispatchers.IO){
             val current=dao.document(document.id)
-            require(current?.sha256==document.sha256&&current.byteCount==document.byteCount)
+            require(current!=null&&current.sha256==document.sha256&&current.byteCount==document.byteCount)
             dao.chunk(document.id,position)
         }
     }
@@ -114,7 +114,7 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
         db.withTransaction{
             require(document.byteCount in 1..MAX_DOCUMENT_BYTES.toLong())
             val latest=dao.document(document.id)
-            require(latest?.sha256==document.sha256&&latest.byteCount==document.byteCount)
+            require(latest!=null&&latest.sha256==document.sha256&&latest.byteCount==document.byteCount)
             val digest=MessageDigest.getInstance("SHA-256")
             var offset=0L
             while(offset<document.byteCount){
@@ -130,10 +130,26 @@ class DocumentStore(private val context: Context, private val db: NestDatabase) 
     }
     // Compatibility for callers explicitly requesting bytes. Large document flows below are streamed.
     suspend fun read(document:NestDocument):ByteArray=withContext(Dispatchers.IO){
-        verify(document)
-        val result=ByteArray(document.byteCount.toInt())
-        try{chunkReader(document).use{check(it.readAt(0,result,0,result.size)==result.size)};result}
-        catch(e:Exception){result.fill(0);throw e}
+        db.withTransaction{
+            require(document.byteCount in 1..MAX_DOCUMENT_BYTES.toLong())
+            val latest=dao.document(document.id)
+            require(latest!=null&&latest.sha256==document.sha256&&latest.byteCount==document.byteCount)
+            val result=ByteArray(document.byteCount.toInt())
+            val digest=MessageDigest.getInstance("SHA-256")
+            try{
+                var offset=0
+                while(offset<result.size){
+                    coroutineContext.ensureActive()
+                    val part=dao.chunk(document.id,offset/CHUNK_BYTES)?:error("Missing document chunk")
+                    try{
+                        require(part.size==minOf(CHUNK_BYTES,result.size-offset))
+                        digest.update(part);part.copyInto(result,offset);offset+=part.size
+                    }finally{part.fill(0)}
+                }
+                check(digest.hexDigest()==document.sha256)
+                result
+            }catch(e:Exception){result.fill(0);throw e}
+        }
     }
     suspend fun preview(document:NestDocument,page:Int=0,maxSide:Int=1600):Bitmap=withContext(Dispatchers.IO){
         if(document.mime=="application/pdf"){
