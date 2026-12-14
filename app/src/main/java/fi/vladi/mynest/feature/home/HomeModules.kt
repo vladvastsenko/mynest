@@ -69,6 +69,8 @@ import java.util.UUID
  var selectedMeter by rememberSaveable{mutableStateOf("")}
  LaunchedEffect(initialRecord,meters){if(module=="utilities"&&initialRecord.isNotBlank()&&meters.any{it.id==initialRecord}){tab=1;selectedMeter=initialRecord}}
  var editPayment by rememberSaveable{mutableStateOf<String?>(null)}
+ var showCatalog by rememberSaveable{mutableStateOf(false)}
+ var presetSubscription by rememberSaveable{mutableStateOf("")}
  var editMeter by rememberSaveable{mutableStateOf<String?>(null)}
  var editReading by rememberSaveable{mutableStateOf<String?>(null)}
  var pay by rememberSaveable{mutableStateOf<String?>(null)}
@@ -80,7 +82,8 @@ import java.util.UUID
  fun work(block:suspend()->Unit){if(!busy){busy=true;failed=false;scope.launch{try{block()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}}}
  val visible=payments.filter{it.module==module&&(filter.isBlank()||it.id==filter)}
  val meter=meters.firstOrNull{it.id==selectedMeter}
- if(editPayment!=null)PaymentEditor(payments.firstOrNull{it.id==editPayment},module,defaultCurrency,busy,{editPayment=null}){p,paidDate->work{db.withTransaction{dao.savePayment(p);if(paidDate!=null)db.confirmHomePayment(p,paidDate,p.minor)};editPayment=null;filter=""}}
+ if(showCatalog)SubscriptionCatalogDialog(busy,{showCatalog=false}){name->presetSubscription=name;showCatalog=false;editPayment=""}
+ if(editPayment!=null)PaymentEditor(payments.firstOrNull{it.id==editPayment},module,defaultCurrency,busy,{editPayment=null},presetSubscription){p,paidDate->work{db.withTransaction{dao.savePayment(p);if(paidDate!=null)db.confirmHomePayment(p,paidDate,p.minor)};editPayment=null;filter=""}}
  if(editMeter!=null)MeterEditor(meters.firstOrNull{it.id==editMeter},busy,{editMeter=null}){m,cost->work{db.withTransaction{dao.saveMeter(m);db.saveRecordCost("meter",m.id,"utilities",m.id,m.title,cost)};editMeter=null;selectedMeter=m.id}}
  if(editReading!=null&&meter!=null)ReadingEditor(readings.firstOrNull{it.id==editReading},meter,readings.filter{it.meterId==meter.id},busy,{editReading=null}){r,cost->work{db.withTransaction{dao.saveReading(r);db.saveRecordCost("meter-reading",r.id,"utilities",meter.id,meter.title,cost)};editReading=null}}
  payments.firstOrNull{it.id==pay}?.let{p->PayEditor(p,busy,{pay=null}){date,amount,include->work{db.confirmHomePayment(p,date,amount,include);pay=null}}}
@@ -112,16 +115,17 @@ import java.util.UUID
      }
     }
    }
-   item{Button(onClick={editPayment=""},enabled=!busy){Text("+ "+stringResource(R.string.h_payments))}}
+   item{Button(onClick={presetSubscription="";if(module=="subscriptions")showCatalog=true else editPayment=""},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("+ "+stringResource(if(module=="subscriptions")R.string.h_subscriptions else R.string.h_payments))}}
    if(filter.isNotBlank())item{TextButton(onClick={filter=""}){Text(stringResource(R.string.f_all))}}
    items(visible,key={it.id}){p->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-    Text(p.title,style=MaterialTheme.typography.titleLarge)
+    if(module=="subscriptions")Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){SubscriptionArtwork(p.title);Text(p.title,style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))}
+    else Text(p.title,style=MaterialTheme.typography.titleLarge)
     Text(moneyText(BigInteger.valueOf(p.minor),p.currency))
     Text(if(p.active)stringResource(R.string.h_next_date)+": "+p.due else stringResource(R.string.h_paid))
     if(p.months>0)Text(stringResource(R.string.h_month_interval)+": "+p.months)
     if(p.notes.isNotBlank())Text(p.notes)
     if(p.active)Button(onClick={pay=p.id},enabled=!busy){Text(stringResource(R.string.h_pay))}
-    HActions(busy,{editPayment=p.id},{deleting="payment:"+p.id})
+    HActions(busy,{presetSubscription="";editPayment=p.id},{deleting="payment:"+p.id})
    }}}
    item{Text(stringResource(R.string.h_paid),style=MaterialTheme.typography.titleLarge)}
    items(expenses.filter{it.module==module&&(filter.isBlank()||it.recordId==filter)},key={it.id}){e->ListItem(headlineContent={Text(e.title)},supportingContent={Text(e.date)},trailingContent={Text(moneyText(BigInteger.valueOf(e.minor),e.currency))})}
@@ -134,9 +138,9 @@ import java.util.UUID
   }
  }
 }
-@Composable private fun PaymentEditor(old:HomePayment?,module:String,currency:String,busy:Boolean,close:()->Unit,save:(HomePayment,String?)->Unit){
+@Composable private fun PaymentEditor(old:HomePayment?,module:String,currency:String,busy:Boolean,close:()->Unit,preset:String,save:(HomePayment,String?)->Unit){
  val id=rememberSaveable(old?.id){old?.id?:UUID.randomUUID().toString()}
- var title by rememberSaveable{mutableStateOf(old?.title.orEmpty())};var due by rememberSaveable{mutableStateOf(old?.due?:LocalDate.now().toString())}
+ var title by rememberSaveable{mutableStateOf(old?.title?:preset)};var due by rememberSaveable{mutableStateOf(old?.due?:LocalDate.now().toString())}
  var cur by rememberSaveable{mutableStateOf(old?.currency?:currency)};var amount by rememberSaveable{mutableStateOf(formatMoneyMinor(old?.minor,old?.currency?:currency))}
  var months by rememberSaveable{mutableStateOf((old?.months?:1).toString())};var days by rememberSaveable{mutableStateOf((old?.reminderDays?:3).toString())}
  var notes by rememberSaveable{mutableStateOf(old?.notes.orEmpty())};var active by rememberSaveable{mutableStateOf(old?.active?:true)}
