@@ -9,6 +9,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import android.graphics.BitmapFactory
 import androidx.compose.ui.platform.LocalContext
 import fi.vladi.mynest.feature.inventory.CapturePhoto
 import fi.vladi.mynest.feature.inventory.GalleryPhotoButton
@@ -83,18 +89,75 @@ import java.util.UUID
   var quantity by rememberSaveable(editing){mutableStateOf(old?.quantity.orEmpty())}
   var unit by rememberSaveable(editing){mutableStateOf(old?.unit.orEmpty())}
   var listName by rememberSaveable(editing){mutableStateOf(old?.listName?:listFilter.orEmpty())}
+  // Draft photo stays in memory until the purchase is saved atomically with its receipt.
+  var draftPhoto by remember(id){mutableStateOf<ByteArray?>(null)}
+  val photoHolder=remember(id){arrayOfNulls<ByteArray>(1)}
+  var draftCamera by rememberSaveable(id){mutableStateOf(false)}
+  var loadingPhoto by remember(id){mutableStateOf(false)}
+  var photoError by remember(id){mutableStateOf(false)}
+  val existingReceipt=documents.firstOrNull{it.id==receiptLinks[id]}
+  fun setDraftPhoto(bytes:ByteArray?){
+   photoHolder[0]?.fill(0);photoHolder[0]=bytes;draftPhoto=bytes
+  }
+  DisposableEffect(id){onDispose{photoHolder[0]?.fill(0);photoHolder[0]=null}}
+  val galleryDraft:(android.net.Uri)->Unit={uri->
+   draftCamera=false
+   if(!loadingPhoto&&!busy){
+    loadingPhoto=true;photoError=false
+    scope.launch{
+     var bytes:ByteArray?=null
+     try{bytes=readGalleryBytes(context,uri);val options=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeByteArray(bytes,0,bytes.size,options);require(options.outWidth>0&&options.outHeight>0);setDraftPhoto(bytes);bytes=null}
+     catch(e:CancellationException){throw e}catch(_:Exception){photoError=true}
+     finally{bytes?.fill(0);loadingPhoto=false}
+    }
+   }
+  }
   val valid=title.isNotBlank()&&(quantity.isBlank()||runCatching{stockAmount(quantity).signum()>0}.getOrDefault(false))
-  AlertDialog(onDismissRequest={if(!busy)editing=null},title={Text(stringResource(R.string.shopping))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+  val locked=busy||loadingPhoto
+  if(draftCamera){
+   Dialog(onDismissRequest={draftCamera=false},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=false,dismissOnClickOutside=false)){
+    Surface(Modifier.fillMaxSize()){
+     CapturePhoto(onCancel={draftCamera=false},onGallery=galleryDraft,modifier=Modifier.safeDrawingPadding(),onCaptured={bytes->setDraftPhoto(bytes);photoError=false;draftCamera=false})
+    }
+   }
+  }else AlertDialog(onDismissRequest={if(!locked)editing=null},title={Text(stringResource(R.string.shopping))},text={Column(Modifier.verticalScroll(rememberScrollState())){
    OutlinedTextField(title,{title=it},label={Text(stringResource(R.string.item_title))},enabled=old?.productId==null&&!busy)
    OutlinedTextField(quantity,{quantity=it},label={Text(stringResource(R.string.receipt_quantity))},enabled=!busy)
    OutlinedTextField(unit,{unit=it},label={Text(stringResource(R.string.units))},enabled=old?.productId==null&&!busy)
    OutlinedTextField(listName,{listName=it},label={Text(stringResource(R.string.s_list_name))},enabled=!busy)
-   RecordCostFields(recordCost,!busy)
-  }},confirmButton={TextButton(enabled=valid&&recordCost.value!=null&&!busy,onClick={recordCost.value?.let{cost->work{
+   RecordCostFields(recordCost,!locked)
+   HorizontalDivider()
+   Text(stringResource(R.string.receipt_category),style=MaterialTheme.typography.titleMedium)
+   if(existingReceipt!=null)Text(existingReceipt.title)
+   else{
+    Button(onClick={draftCamera=true;photoError=false},enabled=!locked,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.take_photo)+" · "+stringResource(R.string.receipt_category))}
+    GalleryPhotoButton(enabled=!locked,modifier=Modifier.fillMaxWidth(),onPhoto=galleryDraft)
+    draftPhoto?.let{bytes->
+     val bitmap=remember(bytes){runCatching{
+      val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+      BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+      var sample=1
+      while(maxOf(bounds.outWidth,bounds.outHeight)/sample>640)sample*=2
+      BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})
+     }.getOrNull()}
+     if(bitmap!=null){
+      DisposableEffect(bitmap){onDispose{bitmap.recycle()}}
+      Image(bitmap.asImageBitmap(),contentDescription=stringResource(R.string.receipt_category),modifier=Modifier.fillMaxWidth().height(132.dp),contentScale=ContentScale.Fit)
+     }
+     TextButton(onClick={setDraftPhoto(null)},enabled=!locked){Text(stringResource(R.string.delete))}
+    }
+   }
+   if(loadingPhoto)LinearProgressIndicator(Modifier.fillMaxWidth())
+   if(photoError||failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+  }},confirmButton={TextButton(enabled=valid&&recordCost.value!=null&&!locked,onClick={recordCost.value?.let{cost->work{
     val item=ShoppingItem(id,title.trim(),quantity.trim(),unit.trim(),old?.productId,old?.done?:false,listName.trim())
-    db.withTransaction{db.shopping().save(item);db.saveRecordCost("shopping",item.id,"shopping",item.id,item.title,cost)};editing=null
+    db.withTransaction{
+     db.shopping().save(item)
+     db.saveRecordCost("shopping",item.id,"shopping",item.id,item.title,cost)
+     draftPhoto?.let{bytes->val doc=store.importBytes(bytes,(receiptTitle+" · "+item.title).take(240));db.attachShoppingReceipt(item.id,doc)}
+    };setDraftPhoto(null);editing=null
   } }
-  }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick={editing=null}){Text(stringResource(R.string.back))}})
+  }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!locked,onClick={editing=null}){Text(stringResource(R.string.back))}})
  }
  val purchase=items.firstOrNull{it.id==receiving}
  if(purchase!=null){
