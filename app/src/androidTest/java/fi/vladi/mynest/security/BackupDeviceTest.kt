@@ -35,6 +35,38 @@ class BackupDeviceTest {
    }finally{db.close()}
   }
  }
+ @Test fun archiveAcceptsAndStreamsDocumentsAboveOldLimit()=runBlocking{
+  withContext(Dispatchers.IO){
+   val context=InstrumentationRegistry.getInstrumentation().targetContext
+   val db=Room.inMemoryDatabaseBuilder(context,NestDatabase::class.java).build()
+   try{
+    val length=21L*1024*1024+7
+    val store=DocumentStore(context,db)
+    fun source()=object:InputStream(){
+     var position=0L
+     override fun read():Int=if(position>=length)-1 else ((position++ % 251).toInt())
+     override fun read(b:ByteArray,off:Int,len:Int):Int{
+      if(len==0)return 0
+      if(position>=length)return -1
+      val n=minOf(len.toLong(),length-position).toInt()
+      for(i in 0 until n)b[off+i]=(position++%251).toByte()
+      return n
+     }
+    }
+    val id=source().use{store.importStream(it,"large.pdf","application/pdf")}
+    val doc=store.metadata(id)
+    assertEquals(length,doc.byteCount)
+    store.verify(doc)
+    val duplicate=source().use{store.importStream(it,"duplicate.pdf","application/pdf")}
+    assertEquals(id,duplicate)
+    store.chunkReader(doc).use{reader->
+     val bytes=ByteArray(17)
+     assertEquals(17,reader.readAt(length-17,bytes,0,17))
+     assertEquals(((length-17)%251).toInt(),bytes[0].toInt() and 255)
+    }
+   }finally{db.close()}
+  }
+ }
  @Test fun linkedCostUpsertAndExclusion()=runBlocking{
   withContext(Dispatchers.IO){
    val context=InstrumentationRegistry.getInstrumentation().targetContext
