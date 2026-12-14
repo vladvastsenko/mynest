@@ -24,34 +24,33 @@ import java.util.UUID
  */
 internal object DocumentShares {
     private const val TTL_MS=10L*60*1000
-    private const val MAX_BYTES=2L*MAX_DOCUMENT_BYTES
-    internal class Payload(val name:String,val mime:String,val bytes:ByteArray,val expires:Long){
+    private const val MAX_SHARES=8
+    internal class Payload(val name:String,val mime:String,private val reader:DocumentChunkReader,val expires:Long,private val cleanup:()->Unit){
         var closed=false
         @Synchronized fun size():Long{
             if(closed||SystemClock.elapsedRealtime()>=expires)throw ErrnoException("share",OsConstants.EIO)
-            return bytes.size.toLong()
+            return reader.size
         }
         @Synchronized fun read(offset:Long,size:Int,data:ByteArray):Int{
-            val length=size()
-            if(offset<0)throw ErrnoException("share",OsConstants.EINVAL)
-            if(offset>=length)return 0
-            val n=minOf(size.toLong(),data.size.toLong(),length-offset).toInt()
-            bytes.copyInto(data,0,offset.toInt(),offset.toInt()+n)
-            return n
+            size()
+            return try{reader.readAt(offset,data,0,minOf(size,data.size))}catch(_:Exception){throw ErrnoException("share",OsConstants.EIO)}
         }
-        @Synchronized fun clear(){closed=true;bytes.fill(0)}
+        @Synchronized fun clear(){if(!closed){closed=true;reader.close();cleanup()}}
     }
     private val entries=linkedMapOf<String,Payload>()
     private val handler=Handler(Looper.getMainLooper())
-    @Synchronized fun publish(context:Context,name:String,mime:String,bytes:ByteArray):Uri{
-        require(bytes.size in 1..MAX_DOCUMENT_BYTES)
+    @Synchronized fun publish(context:Context,name:String,mime:String,reader:DocumentChunkReader,cleanup:()->Unit={}):Uri{
         entries.keys.toList().forEach{key->if(entries.getValue(key).expires<=SystemClock.elapsedRealtime())remove(key)}
-        while(entries.isNotEmpty()&&entries.values.sumOf{it.bytes.size.toLong()}+bytes.size>MAX_BYTES)remove(entries.keys.first())
+        while(entries.size>=MAX_SHARES)remove(entries.keys.first())
         val key=UUID.randomUUID().toString()
         val uri=Uri.Builder().scheme("content").authority(context.packageName+".document-share").appendPath(key).appendPath(name).build()
-        entries[key]=Payload(name,mime,bytes,SystemClock.elapsedRealtime()+TTL_MS)
+        entries[key]=Payload(name,mime,reader,SystemClock.elapsedRealtime()+TTL_MS,cleanup)
         handler.postDelayed({remove(key);runCatching{context.applicationContext.revokeUriPermission(uri,android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)}},TTL_MS)
         return uri
+    }
+    internal fun publish(context:Context,name:String,mime:String,bytes:ByteArray):Uri{
+        val reader=DocumentChunkReader(bytes.size.toLong()){index->val offset=index*CHUNK_BYTES;bytes.copyOfRange(offset,minOf(bytes.size,offset+CHUNK_BYTES))}
+        return publish(context,name,mime,reader){bytes.fill(0)}
     }
     @Synchronized fun remove(key:String){entries.remove(key)?.clear()}
     @Synchronized fun get(uri:Uri):Payload?{

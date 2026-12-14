@@ -29,10 +29,11 @@ internal suspend fun shareDocument(context:Context,store:DocumentStore,document:
     val latest=store.metadata(document.id)
     val extension=when(latest.mime){"application/pdf"->"pdf";"image/jpeg"->"jpg";else->MimeTypeMap.getSingleton().getExtensionFromMimeType(latest.mime)?:"bin"}
     val name=shareFileName(latest.title,extension)
-    val bytes=store.read(latest)
+    store.verify(latest)
+    val reader=store.chunkReader(latest)
     var token:android.net.Uri?=null
     try{
-        val uri=DocumentShares.publish(context.applicationContext,name,latest.mime,bytes)
+        val uri=DocumentShares.publish(context.applicationContext,name,latest.mime,reader)
         token=uri
         val send=Intent(Intent.ACTION_SEND).apply{
             type=latest.mime
@@ -47,7 +48,7 @@ internal suspend fun shareDocument(context:Context,store:DocumentStore,document:
         context.startActivity(chooser)
     }catch(e:Exception){
         token?.let{DocumentShares.remove(it.pathSegments.first());runCatching{context.revokeUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION)}}
-        bytes.fill(0)
+        reader.close()
         throw e
     }
 }
