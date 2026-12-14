@@ -91,20 +91,23 @@ import java.util.UUID
   if(module=="utilities")item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(tab==0,{tab=0},{Text(stringResource(R.string.h_payments))});FilterChip(tab==1,{tab=1},{Text(stringResource(R.string.h_meters))})}}
   if(tab==0){
    // Project the account-wide entitlement instead of inserting a recurring household expense.
-   if(module=="subscriptions"&&filter.isBlank()&&access!=null&&showOwnSubscription(access.mode,access.pending)){
+   if(module=="subscriptions"&&access!=null){
     item(key="mynest-managed-subscription"){
-     Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primaryContainer)){
+     val premium=access.mode==AccessMode.PREMIUM
+     val manage=ownSubscriptionCanManage(access.mode,access.pending)
+     Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=if(premium)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)){
       Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
        Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-        CrownMark(access.mode==AccessMode.PREMIUM,Modifier.size(32.dp))
+        CrownMark(premium,Modifier.size(32.dp))
         Column(Modifier.weight(1f)){
-         Text("MyNest Premium",style=MaterialTheme.typography.titleLarge)
+         Text("MyNest",style=MaterialTheme.typography.titleLarge)
          Text(stringResource(planStatusLabel(access)))
         }
        }
        if(access.testPlan!=TestPlan.REAL)Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.bodySmall)
        else Text("Google Play",style=MaterialTheme.typography.bodySmall)
-       OutlinedButton(onClick=onPlan){Text(stringResource(R.string.manage_subscription))}
+       if(manage)OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.manage_subscription))}
+       else Button(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.subscribe_premium))}
       }
      }
     }
