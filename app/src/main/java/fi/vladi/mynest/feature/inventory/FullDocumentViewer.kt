@@ -28,6 +28,7 @@ import kotlinx.coroutines.CancellationException
                 Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically){
                     TextButton(onClick=onClose){Text(stringResource(R.string.back))}
                     Text(doc.title,modifier=Modifier.weight(1f),maxLines=1)
+                    ShareDocumentButton(doc,store,compact=true)
                 }
                 var bitmap by remember(page,doc.id){mutableStateOf<Bitmap?>(null)}
                 var failed by remember(page,doc.id){mutableStateOf(false)}

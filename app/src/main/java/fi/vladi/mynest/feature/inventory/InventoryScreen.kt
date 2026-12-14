@@ -439,6 +439,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             }){Text(stringResource(R.string.asset_from_text))}
         }
         item { OutlinedButton(onClick={link=true},enabled=!busy){Text(stringResource(R.string.link_document))} }
+        item { ShareDocumentButton(document,store,enabled=!busy) }
         item { OutlinedButton(onClick=onExport,enabled=!busy){Text(stringResource(R.string.export_document))} }
         item { OutlinedButton(onClick={confirm=true},enabled=!busy){Text(stringResource(R.string.delete))} }
         item { TextButton(onClick=onBack){Text(stringResource(R.string.back))} }
