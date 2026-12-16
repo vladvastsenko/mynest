@@ -2,7 +2,7 @@ name: MyNest ARM64 APK (four signing secrets)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [qa/mynest-0.7.5-arm64]
     paths:
       - '.github/workflows/debug-apk.yml'
 permissions:
@@ -50,20 +50,25 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           apk=app/build/outputs/apk/debug/app-debug.apk
           mkdir -p dist
-          output=dist/MyNest-0.7.4-arm64-debug.apk
+          output=dist/MyNest-0.7.5-arm64-debug.apk
           "$tools/zipalign" -c -P 16 4 "$apk"
           "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEY_PASSWORD --out "$output" "$apk"
           "$tools/apksigner" verify --verbose --print-certs "$output" | tee "$signing_dir/verification.txt"
           actual="$(sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' "$signing_dir/verification.txt")"
           test "$actual" = "$expected"
+          test "$actual" = "bd018afad71022d43e63169f3a6261de5d94541d9e098ad9f8ec29c9489aaefb"
+          "$tools/aapt" dump badging "$output" > dist/APK-BADGING.txt
+          grep -F "package: name='fi.vladi.mynest' versionCode='36' versionName='0.7.5'" dist/APK-BADGING.txt
+          test "$(sed -n '/^native-code:/p' dist/APK-BADGING.txt | xargs)" = "native-code: arm64-v8a"
+          stat -c 'APK bytes: %s' "$output"
           "$tools/zipalign" -c -P 16 4 "$output"
           printf "%s\n" "$actual" > dist/SIGNER-SHA256.txt
-          (cd dist && sha256sum MyNest-0.7.4-arm64-debug.apk > SHA256SUMS.txt)
+          (cd dist && sha256sum MyNest-0.7.5-arm64-debug.apk > SHA256SUMS.txt)
       - name: Measure APK contents
-        run: python3 scripts/apk_size.py dist/MyNest-0.7.4-arm64-debug.apk | tee dist/size-report.txt
+        run: python3 scripts/apk_size.py dist/MyNest-0.7.5-arm64-debug.apk | tee dist/size-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.4-arm64-debug
+          name: MyNest-0.7.5-arm64-debug
           path: dist/
           if-no-files-found: error
           retention-days: 30
