@@ -37,7 +37,7 @@ android {
     }
     buildTypes {
         getByName("debug") {
-            debugAbi.orNull?.let { abi -> require(abi in setOf("arm64-v8a","armeabi-v7a","x86_64","x86")); ndk.abiFilters.add(abi) }
+            debugAbi.orNull?.split(",")?.let { abis -> require(abis.all { it in setOf("arm64-v8a","armeabi-v7a","x86_64","x86") }); ndk.abiFilters.addAll(abis) }
             isMinifyEnabled = optimizedDebug.get()
             isShrinkResources = optimizedDebug.get()
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -52,7 +52,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.secondaryContainer)){
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                             Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.titleMedium)
-                            TestPlan.entries.forEach{plan->
+                            TestPlan.entries.filterNot{it==TestPlan.REAL}.forEach{plan->
                                 val label=when(plan){TestPlan.REAL->"Google Play";TestPlan.FREE->"Free";TestPlan.PREMIUM->"Premium"}
                                 FilterChip(selected=state.testPlan==plan,onClick={
                                     authenticating=true;denied=false

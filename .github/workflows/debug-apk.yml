@@ -1,8 +1,8 @@
-name: MyNest ARM64 APK (four signing secrets)
+name: MyNest Huawei test APK (32-bit + 64-bit ARM)
 on:
   workflow_dispatch:
   push:
-    branches: [qa/mynest-0.7.5-arm64]
+    branches: [qa/mynest-0.7.6-huawei]
     paths:
       - '.github/workflows/debug-apk.yml'
 permissions:
@@ -26,7 +26,7 @@ jobs:
         run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
       - uses: gradle/actions/setup-gradle@v4
       - name: Test and assemble debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_OPTIMIZED_DEBUG=true -PMYNEST_TEST_ABI=arm64-v8a --no-daemon --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_OPTIMIZED_DEBUG=true -PMYNEST_TEST_ABI=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
       - name: Sign APK with permanent MyNest test key
         env:
           MYNEST_KEYSTORE_BASE64: ${{ secrets.MYNEST_KEYSTORE_BASE64 }}
@@ -50,7 +50,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           apk=app/build/outputs/apk/debug/app-debug.apk
           mkdir -p dist
-          output=dist/MyNest-0.7.5-arm64-debug.apk
+          output=dist/MyNest-0.7.6-arm-debug.apk
           "$tools/zipalign" -c -P 16 4 "$apk"
           "$tools/apksigner" sign --ks "$signing_dir/mynest.p12" --ks-type PKCS12 --ks-key-alias "$MYNEST_KEY_ALIAS" --ks-pass env:MYNEST_KEYSTORE_PASSWORD --key-pass env:MYNEST_KEY_PASSWORD --out "$output" "$apk"
           "$tools/apksigner" verify --verbose --print-certs "$output" | tee "$signing_dir/verification.txt"
@@ -58,17 +58,19 @@ jobs:
           test "$actual" = "$expected"
           test "$actual" = "bd018afad71022d43e63169f3a6261de5d94541d9e098ad9f8ec29c9489aaefb"
           "$tools/aapt" dump badging "$output" > dist/APK-BADGING.txt
-          grep -F "package: name='fi.vladi.mynest' versionCode='36' versionName='0.7.5'" dist/APK-BADGING.txt
-          test "$(sed -n '/^native-code:/p' dist/APK-BADGING.txt | xargs)" = "native-code: arm64-v8a"
+          grep -F "package: name='fi.vladi.mynest' versionCode='37' versionName='0.7.6'" dist/APK-BADGING.txt
+          test "$(sed -n '/^native-code:/p' dist/APK-BADGING.txt | xargs)" = "native-code: arm64-v8a armeabi-v7a"
+          grep -Fx "sdkVersion:'26'" dist/APK-BADGING.txt
+          grep -Fx "targetSdkVersion:'36'" dist/APK-BADGING.txt
           stat -c 'APK bytes: %s' "$output"
           "$tools/zipalign" -c -P 16 4 "$output"
           printf "%s\n" "$actual" > dist/SIGNER-SHA256.txt
-          (cd dist && sha256sum MyNest-0.7.5-arm64-debug.apk > SHA256SUMS.txt)
+          (cd dist && sha256sum MyNest-0.7.6-arm-debug.apk > SHA256SUMS.txt)
       - name: Measure APK contents
-        run: python3 scripts/apk_size.py dist/MyNest-0.7.5-arm64-debug.apk | tee dist/size-report.txt
+        run: python3 scripts/apk_size.py dist/MyNest-0.7.6-arm-debug.apk | tee dist/size-report.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.5-arm64-debug
+          name: MyNest-0.7.6-arm-debug
           path: dist/
           if-no-files-found: error
           retention-days: 30

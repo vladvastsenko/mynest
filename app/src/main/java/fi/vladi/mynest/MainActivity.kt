@@ -165,7 +165,7 @@ class MainActivity : AppCompatActivity() {
                     welcomeDone=true
                 }
             }
-            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
+            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(!BuildConfig.DEBUG&&welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
             LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
             val chosenTheme=effectiveTheme(s?.theme?:"system",access.mode==AccessMode.PREMIUM)
             val dark = when(chosenTheme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }

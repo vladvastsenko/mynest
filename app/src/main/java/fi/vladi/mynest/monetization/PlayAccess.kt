@@ -28,7 +28,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     companion object {
         private fun testPreference(context:Context)=context.getSharedPreferences("debug-qa-plan-v1",Context.MODE_PRIVATE)
         private fun test(context:Context):TestPlan=if(!BuildConfig.DEBUG)TestPlan.REAL else
-            runCatching{TestPlan.valueOf(testPreference(context).getString("mode",TestPlan.REAL.name)?:TestPlan.REAL.name)}.getOrDefault(TestPlan.REAL)
+            runCatching{TestPlan.valueOf(testPreference(context).getString("mode",TestPlan.FREE.name)?:TestPlan.FREE.name)}.getOrDefault(TestPlan.FREE).let{if(it==TestPlan.REAL)TestPlan.FREE else it}
         fun permitsScheduledBackup(context:Context):Boolean=effectiveAccess(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,test(context))==AccessMode.PREMIUM
     }
     private fun test()=test(context)
