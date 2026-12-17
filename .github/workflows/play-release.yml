@@ -1,0 +1,157 @@
+name: MyNest Google Play release candidate
+on:
+  push:
+    branches: [release/mynest-play-0.7.6]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mynest-play-release
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_resources.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - run: ./gradlew :app:testDebugUnitTest :app:checkDebugDuplicateClasses :app:auditPlayNativeDependencies --no-daemon --stacktrace
+      - run: python3 scripts/check_build.py && python3 scripts/check_migration.py && python3 scripts/check_play.py
+      - name: Verify release rejects test AdMob settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/mynest-release-negative.log"
+          if ./gradlew :app:verifyReleaseMonetization -PMYNEST_ADMOB_APP_ID='ca-app-pub-3940256099942544~3347511713' --no-daemon >"$log" 2>&1; then
+            echo "::error::Release accepted the Google demo app ID"
+            exit 1
+          fi
+          grep -F 'Configure the real MyNest AdMob app ID for release' "$log"
+
+  production-config:
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - name: Check production configuration without printing values
+        id: config
+        shell: bash
+        env:
+          MYNEST_ADMOB_APP_ID: ${{ secrets.MYNEST_ADMOB_APP_ID }}
+          MYNEST_ADMOB_BANNER_ID: ${{ secrets.MYNEST_ADMOB_BANNER_ID }}
+          MYNEST_ADMOB_INTERSTITIAL_ID: ${{ secrets.MYNEST_ADMOB_INTERSTITIAL_ID }}
+          MYNEST_PLAY_LICENSE_KEY: ${{ secrets.MYNEST_PLAY_LICENSE_KEY }}
+          MYNEST_KEYSTORE_BASE64: ${{ secrets.MYNEST_KEYSTORE_BASE64 }}
+          MYNEST_KEYSTORE_PASSWORD: ${{ secrets.MYNEST_KEYSTORE_PASSWORD }}
+          MYNEST_KEY_ALIAS: ${{ secrets.MYNEST_KEY_ALIAS }}
+          MYNEST_KEY_PASSWORD: ${{ secrets.MYNEST_KEY_PASSWORD }}
+          MYNEST_PLAY_UPLOAD_SIGNER_SHA256: ${{ vars.MYNEST_PLAY_UPLOAD_SIGNER_SHA256 }}
+        run: |
+          set -euo pipefail
+          ready=true
+          for name in MYNEST_ADMOB_APP_ID MYNEST_ADMOB_BANNER_ID MYNEST_ADMOB_INTERSTITIAL_ID MYNEST_PLAY_LICENSE_KEY MYNEST_KEYSTORE_BASE64 MYNEST_KEYSTORE_PASSWORD MYNEST_KEY_ALIAS MYNEST_KEY_PASSWORD MYNEST_PLAY_UPLOAD_SIGNER_SHA256; do
+            if [[ -z "${!name}" ]]; then
+              echo "::notice::Missing $name; signed AAB is blocked"
+              printf 'Missing %s\n' "$name" >> "$GITHUB_STEP_SUMMARY"
+              ready=false
+            fi
+          done
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+          if [[ "$ready" == false ]]; then
+            printf '\n**No production AAB will be built or signed.**\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  bundle:
+    if: needs.production-config.outputs.ready == 'true'
+    needs: [production-config, preflight]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build minified production AAB
+        env:
+          ORG_GRADLE_PROJECT_MYNEST_ADMOB_APP_ID: ${{ secrets.MYNEST_ADMOB_APP_ID }}
+          ORG_GRADLE_PROJECT_MYNEST_ADMOB_BANNER_ID: ${{ secrets.MYNEST_ADMOB_BANNER_ID }}
+          ORG_GRADLE_PROJECT_MYNEST_ADMOB_INTERSTITIAL_ID: ${{ secrets.MYNEST_ADMOB_INTERSTITIAL_ID }}
+          ORG_GRADLE_PROJECT_MYNEST_PLAY_LICENSE_KEY: ${{ secrets.MYNEST_PLAY_LICENSE_KEY }}
+        run: ./gradlew :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest :app:checkReleaseDuplicateClasses --no-daemon --stacktrace
+      - name: Validate bundle tools, app manifest and native packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=1.18.2
+          asset="bundletool-all-$version.jar"
+          tool="$RUNNER_TEMP/$asset"
+          curl -fsSL --retry 3 "https://api.github.com/repos/google/bundletool/releases/tags/$version" > "$RUNNER_TEMP/bundletool-release.json"
+          digest="$(jq -er --arg asset "$asset" '.assets[] | select(.name==$asset) | .digest | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")' "$RUNNER_TEMP/bundletool-release.json")"
+          curl -fsSL --retry 3 "https://github.com/google/bundletool/releases/download/$version/$asset" > "$tool"
+          printf '%s  %s\n' "$digest" "$tool" | sha256sum --check
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          mkdir -p dist
+          java -jar "$tool" validate --bundle="$bundle"
+          java -jar "$tool" dump config --bundle="$bundle" | tee dist/BUNDLE-CONFIG.txt
+          grep -F PAGE_ALIGNMENT_16K dist/BUNDLE-CONFIG.txt
+          java -jar "$tool" dump manifest --bundle="$bundle" > "$RUNNER_TEMP/mynest-manifest.xml"
+          python3 scripts/check_release_bundle.py "$bundle" "$RUNNER_TEMP/mynest-manifest.xml" | tee dist/BUNDLE-VALIDATION.txt
+      - name: Sign only with the approved MyNest upload certificate
+        env:
+          MYNEST_KEYSTORE_BASE64: ${{ secrets.MYNEST_KEYSTORE_BASE64 }}
+          MYNEST_KEYSTORE_PASSWORD: ${{ secrets.MYNEST_KEYSTORE_PASSWORD }}
+          MYNEST_KEY_ALIAS: ${{ secrets.MYNEST_KEY_ALIAS }}
+          MYNEST_KEY_PASSWORD: ${{ secrets.MYNEST_KEY_PASSWORD }}
+          MYNEST_PLAY_UPLOAD_SIGNER_SHA256: ${{ vars.MYNEST_PLAY_UPLOAD_SIGNER_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          expected="$(tr -d ':[:space:]' <<< "$MYNEST_PLAY_UPLOAD_SIGNER_SHA256" | tr '[:upper:]' '[:lower:]')"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          dir="$(mktemp -d "$RUNNER_TEMP/mynest-upload.XXXXXX")"
+          trap 'rm -rf -- "$dir"' EXIT
+          printf '%s' "$MYNEST_KEYSTORE_BASE64" | base64 --decode > "$dir/key.p12"
+          unset MYNEST_KEYSTORE_BASE64
+          keytool -exportcert -storetype PKCS12 -keystore "$dir/key.p12" -alias "$MYNEST_KEY_ALIAS" -storepass:env MYNEST_KEYSTORE_PASSWORD -file "$dir/signer.der"
+          test "$(sha256sum "$dir/signer.der" | cut -d ' ' -f1)" = "$expected"
+          out=dist/MyNest-0.7.6-play.aab
+          jarsigner -J-Duser.language=en -keystore "$dir/key.p12" -storetype PKCS12 \
+            -storepass:env MYNEST_KEYSTORE_PASSWORD -keypass:env MYNEST_KEY_PASSWORD \
+            -digestalg SHA-256 -signedjar "$out" app/build/outputs/bundle/release/app-release.aab "$MYNEST_KEY_ALIAS"
+          jarsigner -J-Duser.language=en -verify "$out" > "$dir/jarsigner.txt"
+          grep -Fx 'jar verified.' "$dir/jarsigner.txt"
+          keytool -J-Duser.language=en -printcert -jarfile "$out" | awk '/SHA256:/{gsub(":","",$2);print tolower($2)}' > dist/SIGNER-SHA256.txt
+          test "$(cat dist/SIGNER-SHA256.txt)" = "$expected"
+          (cd dist && sha256sum MyNest-0.7.6-play.aab > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyNest-0.7.6-signed-play-aab
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

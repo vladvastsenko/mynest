@@ -1,4 +1,7 @@
 import java.security.MessageDigest
+import java.security.KeyFactory
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -19,8 +22,8 @@ android {
         applicationId = "fi.vladi.mynest"
         minSdk = 26
         targetSdk = 36
-        versionCode = 36
-        versionName = "0.7.5"
+        versionCode = 37
+        versionName = "0.7.6"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
@@ -28,11 +31,9 @@ android {
         buildConfigField("String", "PREMIUM_PRODUCT_ID", "\"mynest_premium\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    defaultConfig {
-        debugAbi.orNull?.let { abi -> require(abi in setOf("arm64-v8a","armeabi-v7a","x86_64","x86")); ndk.abiFilters.add(abi) }
-    }
     buildTypes {
         getByName("debug") {
+            debugAbi.orNull?.let { abi -> require(abi in setOf("arm64-v8a","armeabi-v7a","x86_64","x86")); ndk.abiFilters.add(abi) }
             isMinifyEnabled = optimizedDebug.get()
             isShrinkResources = optimizedDebug.get()
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -106,12 +107,21 @@ tasks.register("auditPlayNativeDependencies") {
 
 val verifyReleaseMonetization by tasks.registering {
     doLast {
-        check(admobAppId.get().matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && !admobAppId.get().contains("3940256099942544"))
-        for(id in listOf(admobBanner.get(),admobInterstitial.get())) {
-            check(id.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}")) && !id.contains("3940256099942544"))
+        check(!debugAbi.isPresent && !optimizedDebug.get()) { "Do not pass MyNest QA build options to release" }
+        val app = admobAppId.get()
+        check(app.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && !app.contains("3940256099942544")) {
+            "Configure the real MyNest AdMob app ID for release"
         }
-        check(admobBanner.get()!=admobInterstitial.get())
-        check(playKey.get().matches(Regex("[A-Za-z0-9+/=]{200,}"))) { "Configure MyNest Play licensing public key" }
+        val publisher = app.substringBefore('~')
+        val units = listOf(admobBanner.get(), admobInterstitial.get())
+        check(units.distinct().size == 2 && units.all { it.matches(Regex("$publisher/[0-9]{10}")) }) {
+            "Configure distinct MyNest AdMob units from the app publisher"
+        }
+        val keyIsValid = runCatching {
+            val encoded = Base64.getDecoder().decode(playKey.get())
+            KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(encoded))
+        }.isSuccess
+        check(keyIsValid) { "Configure the MyNest Play licensing RSA public key" }
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }
