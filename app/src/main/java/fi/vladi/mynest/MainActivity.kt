@@ -20,6 +20,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
@@ -479,7 +481,15 @@ private sealed interface DatabaseUi {
                 item { Text(stringResource(R.string.privacy_permissions)) }
                 item { Text(stringResource(R.string.privacy_delete)) }
                 item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
-                item { Text("vladi.fi") }
+                if (BuildConfig.PRIVACY_POLICY_URL.isNotEmpty()) item {
+                    val uriHandler = LocalUriHandler.current
+                    var openFailed by remember { mutableStateOf(false) }
+                    val policyUrl = BuildConfig.PRIVACY_POLICY_URL
+                    OutlinedButton(onClick = {
+                        openFailed = runCatching { uriHandler.openUri(policyUrl) }.isFailure
+                    }) { Text(stringResource(R.string.privacy_title)) }
+                    if (openFailed) SelectionContainer { Text(policyUrl) }
+                } else item { Text("vladi.fi") }
             }
         } else if (route == "dashboard") {
             DashboardSettings(settings.dashboard, Modifier.padding(padding)) { layout -> scope.launch { prefs.saveDashboard(layout); route = "settings" } }

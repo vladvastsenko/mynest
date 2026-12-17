@@ -15,6 +15,9 @@ val admobInterstitial = providers.gradleProperty("MYNEST_ADMOB_INTERSTITIAL_ID")
 val playKey = providers.gradleProperty("MYNEST_PLAY_LICENSE_KEY").orElse("")
 val optimizedDebug = providers.gradleProperty("MYNEST_OPTIMIZED_DEBUG").orElse("false").map { it.toBoolean() }
 val debugAbi = providers.gradleProperty("MYNEST_TEST_ABI")
+val expectedPrivacyPolicyUrl = "https://vladi.fi/mynest/privacy/"
+val privacyPolicyUrl = providers.gradleProperty("MYNEST_PRIVACY_POLICY_URL")
+    .map { if (it == expectedPrivacyPolicyUrl) it else "" }.orElse("")
 android {
     namespace = "fi.vladi.mynest"
     compileSdk = 36
@@ -29,6 +32,7 @@ android {
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
         buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")
         buildConfigField("String", "PREMIUM_PRODUCT_ID", "\"mynest_premium\"")
+        buildConfigField("String", "PRIVACY_POLICY_URL", "\""+privacyPolicyUrl.get()+"\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -122,6 +126,7 @@ val verifyReleaseMonetization by tasks.registering {
             KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(encoded))
         }.isSuccess
         check(keyIsValid) { "Configure the MyNest Play licensing RSA public key" }
+        check(privacyPolicyUrl.get().isNotEmpty()) { "Configure the public MyNest privacy policy URL" }
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }
