@@ -25,8 +25,8 @@ android {
         applicationId = "fi.vladi.mynest"
         minSdk = 26
         targetSdk = 36
-        versionCode = 37
-        versionName = "0.7.6"
+        versionCode = 38
+        versionName = "0.7.7"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")

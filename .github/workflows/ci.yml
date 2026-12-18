@@ -1,7 +1,7 @@
 name: Foundation checks (no APK)
 on:
   push:
-    branches: [main, work/mynest-full-premium-trial]
+    branches: [main, release/mynest-play-0.7.7-trial]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - run: ./gradlew :app:auditPlayNativeDependencies --no-daemon
       - run: python3 scripts/check_play.py
   local-trial-device:
-    if: github.ref == 'refs/heads/work/mynest-full-premium-trial'
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-trial'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
