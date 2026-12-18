@@ -15,6 +15,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - run: python3 -m py_compile .github/qa/play-phone-capture.py
       - name: Assemble ordinary UI for a clean test emulator
         run: ./gradlew :app:assembleDebug --no-daemon -PMYNEST_TEST_ABI=x86_64
       - name: Enable accelerated Android emulation
