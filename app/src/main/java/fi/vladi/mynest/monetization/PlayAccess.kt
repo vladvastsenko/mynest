@@ -28,7 +28,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     // Persist only the debug QA choice, never a paid lease or backup credential.
     companion object {
         private fun testPreference(context:Context)=context.getSharedPreferences("debug-qa-plan-v1",Context.MODE_PRIVATE)
-        private fun test(context:Context):TestPlan=if(!BuildConfig.DEBUG)TestPlan.REAL else
+        private fun test(context:Context):TestPlan=if(!BuildConfig.DEBUG||BuildConfig.TRIAL_QA)TestPlan.REAL else
             runCatching{TestPlan.valueOf(testPreference(context).getString("mode",TestPlan.REAL.name)?:TestPlan.REAL.name)}.getOrDefault(TestPlan.REAL)
         fun permitsScheduledBackup(context:Context):Boolean=accessWithTrial(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,test(context),LocalTrialStore(context).status())==AccessMode.PREMIUM
     }
@@ -41,7 +41,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     }
     private val mutable=MutableStateFlow(initial())
     fun selectTest(plan:TestPlan){
-        if(!BuildConfig.DEBUG||closed)return
+        if(!BuildConfig.DEBUG||BuildConfig.TRIAL_QA||closed)return
         check(testPreference(context).edit().putString("mode",plan.name).commit())
         generation++;details=null
         mutable.value=initial()
@@ -72,7 +72,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     }
     fun refresh(){
         tick()
-        if(closed||test()!=TestPlan.REAL||!hasInternet(context)||connecting||mutable.value.busy)return
+        if(closed||BuildConfig.TRIAL_QA||test()!=TestPlan.REAL||!hasInternet(context)||connecting||mutable.value.busy)return
         mutable.value=mutable.value.copy(busy=true,error=false)
         if(client.isReady){query();return}
         connecting=true
@@ -138,7 +138,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         }
     }
     fun buy(activity:Activity,token:String){
-        if(test()!=TestPlan.REAL)return
+        if(BuildConfig.TRIAL_QA||test()!=TestPlan.REAL)return
         val p=details?:return
         if(!hasInternet(context)||mutable.value.mode==AccessMode.PREMIUM||!client.isReady||BuildConfig.PLAY_LICENSE_KEY.isBlank()){mutable.value=mutable.value.copy(error=true);return}
         if(mutable.value.offers.none{it.token==token})return
@@ -147,7 +147,7 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
         if(result.responseCode!=BillingClient.BillingResponseCode.OK)mutable.value=mutable.value.copy(error=true)
     }
     override fun onPurchasesUpdated(result:BillingResult,purchases:MutableList<Purchase>?){
-        if(closed||test()!=TestPlan.REAL)return
+        if(closed||BuildConfig.TRIAL_QA||test()!=TestPlan.REAL)return
         if(result.responseCode==BillingClient.BillingResponseCode.OK||result.responseCode==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED){
             mutable.value=mutable.value.copy(busy=true);query()
         }else if(result.responseCode!=BillingClient.BillingResponseCode.USER_CANCELED)mutable.value=mutable.value.copy(error=true,busy=false)

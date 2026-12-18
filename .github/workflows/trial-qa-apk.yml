@@ -1,0 +1,53 @@
+name: MyNest isolated trial APK
+on:
+  push:
+    branches: [qa/mynest-trial-apk]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/qa/mynest-trial-apk'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_resources.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 36
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"; fi
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and assemble isolated, debug-signed APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PMYNEST_TRIAL_QA=true -PMYNEST_OPTIMIZED_DEBUG=true --no-daemon --stacktrace
+      - name: Verify APK identity, signature, minimum Android and supported ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk=dist/MyNest-0.7.6-Trial-Test.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/aapt" dump badging "$apk" > dist/APK-BADGING.txt
+          grep -F "package: name='fi.vladi.mynest.trialqa' versionCode='37' versionName='0.7.6-trialqa'" dist/APK-BADGING.txt
+          grep -Fx "sdkVersion:'26'" dist/APK-BADGING.txt
+          grep -Fx "targetSdkVersion:'36'" dist/APK-BADGING.txt
+          grep -F "MyNest Trial Test" dist/APK-BADGING.txt
+          grep '^native-code:' dist/APK-BADGING.txt | grep -q 'arm64-v8a'
+          grep '^native-code:' dist/APK-BADGING.txt | grep -q 'armeabi-v7a'
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee dist/APK-SIGNER.txt
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          (cd dist && sha256sum MyNest-0.7.6-Trial-Test.apk | tee SHA256SUMS.txt)
+          stat -c 'APK bytes: %s' "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyNest-0.7.6-Trial-Test
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

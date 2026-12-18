@@ -27,6 +27,7 @@ internal class AdController(private val activity:Activity){
     private var lastShown=SystemClock.elapsedRealtime()
     private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
     fun enable(value:Boolean){
+        if(BuildConfig.TRIAL_QA)return
         if(!value){allowed=false;generation++;ready=false;interstitial=null;loading=false;return}
         if(allowed)return
         allowed=true

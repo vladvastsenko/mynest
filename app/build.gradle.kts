@@ -15,6 +15,7 @@ val admobInterstitial = providers.gradleProperty("MYNEST_ADMOB_INTERSTITIAL_ID")
 val playKey = providers.gradleProperty("MYNEST_PLAY_LICENSE_KEY").orElse("")
 val optimizedDebug = providers.gradleProperty("MYNEST_OPTIMIZED_DEBUG").orElse("false").map { it.toBoolean() }
 val debugAbi = providers.gradleProperty("MYNEST_TEST_ABI")
+val trialQa = providers.gradleProperty("MYNEST_TRIAL_QA").orNull == "true"
 val expectedPrivacyPolicyUrl = "https://vladi.fi/mynest/privacy/"
 val privacyPolicyUrl = providers.gradleProperty("MYNEST_PRIVACY_POLICY_URL")
     .map { if (it == expectedPrivacyPolicyUrl) it else "" }.orElse("")
@@ -28,6 +29,8 @@ android {
         versionCode = 37
         versionName = "0.7.6"
         manifestPlaceholders["admobAppId"] = admobAppId.get()
+        manifestPlaceholders["myNestLabel"] = "@string/app_name"
+        buildConfigField("boolean", "TRIAL_QA", "false")
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
         buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")
@@ -37,6 +40,14 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            if (trialQa) {
+                check(!debugAbi.isPresent) { "Isolated trial APK includes both ARM ABIs" }
+                applicationIdSuffix = ".trialqa"
+                versionNameSuffix = "-trialqa"
+                manifestPlaceholders["myNestLabel"] = "MyNest Trial Test"
+                buildConfigField("boolean", "TRIAL_QA", "true")
+                ndk.abiFilters.addAll(setOf("arm64-v8a", "armeabi-v7a"))
+            }
             debugAbi.orNull?.let { abi -> require(abi in setOf("arm64-v8a","armeabi-v7a","x86_64","x86")); ndk.abiFilters.add(abi) }
             isMinifyEnabled = optimizedDebug.get()
             isShrinkResources = optimizedDebug.get()
@@ -113,7 +124,7 @@ tasks.register("auditPlayNativeDependencies") {
 
 val verifyReleaseMonetization by tasks.registering {
     doLast {
-        check(!debugAbi.isPresent && !optimizedDebug.get()) { "Do not pass MyNest QA build options to release" }
+        check(!debugAbi.isPresent && !optimizedDebug.get() && !trialQa) { "Do not pass MyNest QA build options to release" }
         val app = admobAppId.get()
         check(app.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && !app.contains("3940256099942544")) {
             "Configure the real MyNest AdMob app ID for release"

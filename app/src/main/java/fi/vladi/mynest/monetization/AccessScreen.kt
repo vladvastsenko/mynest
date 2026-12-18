@@ -45,10 +45,10 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                 Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
                     CrownMark(state.mode==AccessMode.PREMIUM,Modifier.size(60.dp))
-                    Text("MyNest Premium",style=MaterialTheme.typography.headlineSmall)
+                    Text(if(BuildConfig.TRIAL_QA) "MyNest Trial Test" else "MyNest Premium",style=MaterialTheme.typography.headlineSmall)
                     Text(stringResource(planStatusLabel(state)),style=MaterialTheme.typography.titleMedium)
                 }
-                if(BuildConfig.DEBUG){
+                if(BuildConfig.DEBUG&&!BuildConfig.TRIAL_QA){
                     var authenticating by remember{mutableStateOf(false)}
                     var denied by remember{mutableStateOf(false)}
                     Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.secondaryContainer)){
@@ -97,7 +97,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                 Text(stringResource(R.string.premium_extra),style=MaterialTheme.typography.bodyMedium)
                 listOf(R.string.premium_stock_forecast,R.string.premium_basket,R.string.premium_next_month,R.string.premium_budget_plan,R.string.auto_backup_title,R.string.premium_homes).forEach{Text("• "+stringResource(it),style=MaterialTheme.typography.bodySmall)}
                 Text(stringResource(R.string.offline_limit),style=MaterialTheme.typography.bodySmall)
-                if(state.testPlan==TestPlan.REAL){
+                if(state.testPlan==TestPlan.REAL&&!BuildConfig.TRIAL_QA){
                 if(state.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(state.error)Text(stringResource(R.string.billing_unavailable),color=MaterialTheme.colorScheme.error)
                 if(state.pending)Text(stringResource(R.string.payment_pending))
