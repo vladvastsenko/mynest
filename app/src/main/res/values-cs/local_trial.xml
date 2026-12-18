@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Vyzkoušejte Premium zdarma na 7 dní</string>
+    <string name="local_trial_terms">Všechny funkce Premium, včetně použití offline. Bez platby a automatického prodloužení.</string>
+    <string name="local_trial_active">Zkušební období Premium je aktivní</string>
+    <string name="local_trial_ended">Sedmidenní zkušební období Premium skončilo.</string>
+    <string name="local_trial_error">Zkušební období se nepodařilo zahájit.</string>
+</resources>

@@ -24,6 +24,7 @@ import fi.vladi.mynest.R
 import fi.vladi.mynest.BuildConfig
 import fi.vladi.mynest.core.TestPlan
 import fi.vladi.mynest.core.AccessMode
+import fi.vladi.mynest.core.LocalTrial
 import fi.vladi.mynest.feature.security.DeleteDataDialog
 
 private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
@@ -65,6 +66,16 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     }
                 }
                 if(blocked)Text(stringResource(R.string.free_needs_internet),color=MaterialTheme.colorScheme.error)
+                if(state.localTrial!=LocalTrial.HIDDEN) {
+                    var trialError by remember { mutableStateOf(false) }
+                    if(state.localTrial!=LocalTrial.ENDED) Text(stringResource(R.string.local_trial_terms),style=MaterialTheme.typography.bodyMedium)
+                    if(state.localTrial==LocalTrial.AVAILABLE) Button(
+                        onClick={trialError=!access.startLocalTrial();if(!trialError)onClose()},
+                        enabled=!state.pending,
+                        modifier=Modifier.fillMaxWidth()
+                    ){Text(stringResource(R.string.local_trial_start))}
+                    if(trialError)Text(stringResource(R.string.local_trial_error),color=MaterialTheme.colorScheme.error)
+                }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){

@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Premium 7 Tage kostenlos testen</string>
+    <string name="local_trial_terms">Alle Premium-Funktionen, auch offline. Keine Zahlung oder automatische Verlängerung.</string>
+    <string name="local_trial_active">Premium-Testzeitraum aktiv</string>
+    <string name="local_trial_ended">Dein 7-tägiger Premium-Testzeitraum ist beendet.</string>
+    <string name="local_trial_error">Der Testzeitraum konnte nicht gestartet werden.</string>
+</resources>

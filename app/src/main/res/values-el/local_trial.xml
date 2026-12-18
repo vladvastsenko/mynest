@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Δοκιμάστε δωρεάν το Premium για 7 ημέρες</string>
+    <string name="local_trial_terms">Όλες οι λειτουργίες Premium, και εκτός σύνδεσης. Χωρίς πληρωμή ή αυτόματη ανανέωση.</string>
+    <string name="local_trial_active">Η δοκιμή Premium είναι ενεργή</string>
+    <string name="local_trial_ended">Η δοκιμή Premium 7 ημερών έληξε.</string>
+    <string name="local_trial_error">Δεν ήταν δυνατή η έναρξη της δοκιμής.</string>
+</resources>

@@ -16,8 +16,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fi.vladi.mynest.R
 import fi.vladi.mynest.core.AccessMode
+import fi.vladi.mynest.core.LocalTrial
 
 internal fun planStatusLabel(state:AccessState):Int=when{
+    state.localTrial==LocalTrial.ACTIVE->R.string.local_trial_active
+    state.localTrial==LocalTrial.ENDED&&!state.pending&&!state.error->R.string.local_trial_ended
     state.mode==AccessMode.PREMIUM->R.string.premium_active
     state.pending->R.string.payment_pending
     state.error->R.string.billing_unavailable

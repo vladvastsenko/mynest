@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Probeer Premium 7 dagen gratis</string>
+    <string name="local_trial_terms">Alle Premium-functies, ook offline. Geen betaling of automatische verlenging.</string>
+    <string name="local_trial_active">Premium-proefperiode actief</string>
+    <string name="local_trial_ended">Je Premium-proefperiode van 7 dagen is afgelopen.</string>
+    <string name="local_trial_error">De proefperiode kon niet worden gestart.</string>
+</resources>

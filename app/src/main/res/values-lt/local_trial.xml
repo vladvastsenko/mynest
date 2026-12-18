@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Išbandykite „Premium“ nemokamai 7 dienas</string>
+    <string name="local_trial_terms">Visos „Premium“ funkcijos, įskaitant naudojimą neprisijungus. Be mokėjimo ir automatinio pratęsimo.</string>
+    <string name="local_trial_active">„Premium“ bandomasis laikotarpis aktyvus</string>
+    <string name="local_trial_ended">„Premium“ 7 dienų bandomasis laikotarpis baigėsi.</string>
+    <string name="local_trial_error">Nepavyko pradėti bandomojo laikotarpio.</string>
+</resources>

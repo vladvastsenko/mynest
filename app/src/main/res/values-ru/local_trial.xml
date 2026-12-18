@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Попробовать Premium бесплатно 7 дней</string>
+    <string name="local_trial_terms">Все функции Premium, включая работу без интернета. Без оплаты и автопродления.</string>
+    <string name="local_trial_active">Пробный Premium активен</string>
+    <string name="local_trial_ended">Семидневный пробный период Premium закончился.</string>
+    <string name="local_trial_error">Не удалось начать пробный период.</string>
+</resources>

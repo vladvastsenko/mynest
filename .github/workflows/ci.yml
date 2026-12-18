@@ -1,7 +1,7 @@
 name: Foundation checks (no APK)
 on:
   push:
-    branches: [main]
+    branches: [main, work/mynest-full-premium-trial]
   pull_request:
   workflow_dispatch:
 permissions:

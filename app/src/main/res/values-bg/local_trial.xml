@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Изпробвайте Premium безплатно за 7 дни</string>
+    <string name="local_trial_terms">Всички функции на Premium, включително работа офлайн. Без плащане и автоматично подновяване.</string>
+    <string name="local_trial_active">Пробният период на Premium е активен</string>
+    <string name="local_trial_ended">7-дневният пробен период на Premium приключи.</string>
+    <string name="local_trial_error">Пробният период не можа да започне.</string>
+</resources>

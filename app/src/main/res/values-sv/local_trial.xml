@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Prova Premium gratis i 7 dagar</string>
+    <string name="local_trial_terms">Alla Premiumfunktioner, även offline. Ingen betalning eller automatisk förnyelse.</string>
+    <string name="local_trial_active">Premiumprovperioden är aktiv</string>
+    <string name="local_trial_ended">Din Premiumprovperiod på 7 dagar har löpt ut.</string>
+    <string name="local_trial_error">Det gick inte att starta provperioden.</string>
+</resources>

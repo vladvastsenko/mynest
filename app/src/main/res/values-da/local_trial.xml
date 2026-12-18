@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Prøv Premium gratis i 7 dage</string>
+    <string name="local_trial_terms">Alle Premium-funktioner, også offline. Ingen betaling eller automatisk fornyelse.</string>
+    <string name="local_trial_active">Prøveperioden for Premium er aktiv</string>
+    <string name="local_trial_ended">Din prøveperiode på 7 dage er slut.</string>
+    <string name="local_trial_error">Prøveperioden kunne ikke startes.</string>
+</resources>

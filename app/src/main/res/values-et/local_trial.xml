@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Proovi Premiumi 7 päeva tasuta</string>
+    <string name="local_trial_terms">Kõik Premiumi funktsioonid, sealhulgas võrguühenduseta kasutamine. Makseid ega automaatset pikendamist ei ole.</string>
+    <string name="local_trial_active">Premiumi prooviperiood on aktiivne</string>
+    <string name="local_trial_ended">Sinu 7-päevane Premiumi prooviperiood on lõppenud.</string>
+    <string name="local_trial_error">Prooviperioodi ei õnnestunud alustada.</string>
+</resources>

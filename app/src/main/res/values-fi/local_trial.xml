@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Kokeile Premiumia maksutta 7 päivää</string>
+    <string name="local_trial_terms">Kaikki Premium-ominaisuudet, myös käyttö ilman verkkoyhteyttä. Ei maksua eikä automaattista uusimista.</string>
+    <string name="local_trial_active">Premium-kokeilu on käynnissä</string>
+    <string name="local_trial_ended">7 päivän Premium-kokeilusi on päättynyt.</string>
+    <string name="local_trial_error">Kokeilun aloittaminen epäonnistui.</string>
+</resources>

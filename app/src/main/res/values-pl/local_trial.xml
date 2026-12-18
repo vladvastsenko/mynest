@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Wypróbuj Premium bezpłatnie przez 7 dni</string>
+    <string name="local_trial_terms">Wszystkie funkcje Premium, także offline. Bez płatności i automatycznego odnowienia.</string>
+    <string name="local_trial_active">Okres próbny Premium jest aktywny</string>
+    <string name="local_trial_ended">7-dniowy okres próbny Premium dobiegł końca.</string>
+    <string name="local_trial_error">Nie udało się rozpocząć okresu próbnego.</string>
+</resources>

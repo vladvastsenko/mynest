@@ -16,7 +16,7 @@ import java.security.spec.X509EncodedKeySpec
 
 internal data class PricePhase(val price:String,val period:String,val cycles:Int)
 internal data class PlanOffer(val token:String,val phases:List<PricePhase>,val trial:Boolean)
-internal data class AccessState(val mode:AccessMode=AccessMode.FREE_OFFLINE,val checked:Boolean=false,val busy:Boolean=false,val error:Boolean=false,val pending:Boolean=false,val offers:List<PlanOffer> = emptyList(),val testPlan:TestPlan=TestPlan.REAL)
+internal data class AccessState(val mode:AccessMode=AccessMode.FREE_OFFLINE,val checked:Boolean=false,val busy:Boolean=false,val error:Boolean=false,val pending:Boolean=false,val offers:List<PlanOffer> = emptyList(),val testPlan:TestPlan=TestPlan.REAL,val localTrial:LocalTrial=LocalTrial.HIDDEN,val paid:Boolean=false)
 internal fun hasInternet(context:Context):Boolean {
     val cm=context.getSystemService(ConnectivityManager::class.java)
     val caps=cm.getNetworkCapabilities(cm.activeNetwork)?:return false
@@ -24,17 +24,20 @@ internal fun hasInternet(context:Context):Boolean {
 }
 internal class PlayAccess(private val context:Context):PurchasesUpdatedListener {
     private val cache=LeaseStore(context)
+    private val trial=LocalTrialStore(context)
     // Persist only the debug QA choice, never a paid lease or backup credential.
     companion object {
         private fun testPreference(context:Context)=context.getSharedPreferences("debug-qa-plan-v1",Context.MODE_PRIVATE)
         private fun test(context:Context):TestPlan=if(!BuildConfig.DEBUG)TestPlan.REAL else
             runCatching{TestPlan.valueOf(testPreference(context).getString("mode",TestPlan.REAL.name)?:TestPlan.REAL.name)}.getOrDefault(TestPlan.REAL)
-        fun permitsScheduledBackup(context:Context):Boolean=effectiveAccess(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,test(context))==AccessMode.PREMIUM
+        fun permitsScheduledBackup(context:Context):Boolean=accessWithTrial(hasInternet(context),LeaseStore(context).valid(),BuildConfig.DEBUG,test(context),LocalTrialStore(context).status())==AccessMode.PREMIUM
     }
     private fun test()=test(context)
     private fun initial():AccessState{
         val t=test()
-        return AccessState(mode=effectiveAccess(hasInternet(context),cache.valid(),BuildConfig.DEBUG,t),checked=t!=TestPlan.REAL,testPlan=t)
+        val paid=cache.valid()
+        val local=if(t==TestPlan.REAL&&!paid)trial.status() else LocalTrial.HIDDEN
+        return AccessState(mode=accessWithTrial(hasInternet(context),paid,BuildConfig.DEBUG,t,local),checked=t!=TestPlan.REAL,testPlan=t,localTrial=local,paid=paid)
     }
     private val mutable=MutableStateFlow(initial())
     fun selectTest(plan:TestPlan){
@@ -52,13 +55,20 @@ internal class PlayAccess(private val context:Context):PurchasesUpdatedListener 
     private val client=BillingClient.newBuilder(context).setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .enableAutoServiceReconnection().build()
+    fun startLocalTrial(): Boolean {
+        if(closed||test()!=TestPlan.REAL||cache.valid()||mutable.value.pending) return false
+        val started=trial.start()
+        tick()
+        return started
+    }
     fun tick(){
         if(closed)return
         val old=mutable.value
-        val mode=effectiveAccess(hasInternet(context),cache.valid(),BuildConfig.DEBUG,test())
+        val fresh=initial()
+        val mode=fresh.mode
         if(test()!=TestPlan.REAL){mutable.value=AccessState(mode=mode,checked=true,testPlan=test());return}
         val recheck=(old.mode==AccessMode.PREMIUM && mode!=AccessMode.PREMIUM)||(old.mode==AccessMode.FREE_OFFLINE && mode==AccessMode.FREE_ONLINE)
-        mutable.value=old.copy(mode=mode,checked=if(recheck)false else old.checked)
+        mutable.value=old.copy(mode=mode,checked=if(recheck)false else old.checked,localTrial=fresh.localTrial,paid=fresh.paid)
     }
     fun refresh(){
         tick()

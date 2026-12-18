@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Essayer Premium gratuitement pendant 7 jours</string>
+    <string name="local_trial_terms">Toutes les fonctions Premium, même hors ligne. Sans paiement ni renouvellement automatique.</string>
+    <string name="local_trial_active">Essai Premium en cours</string>
+    <string name="local_trial_ended">Votre essai Premium de 7 jours est terminé.</string>
+    <string name="local_trial_error">Impossible de démarrer la période d’essai.</string>
+</resources>

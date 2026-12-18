@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Încearcă Premium gratuit timp de 7 zile</string>
+    <string name="local_trial_terms">Toate funcțiile Premium, inclusiv utilizarea offline. Fără plată sau reînnoire automată.</string>
+    <string name="local_trial_active">Perioada de probă Premium este activă</string>
+    <string name="local_trial_ended">Perioada de probă Premium de 7 zile s-a încheiat.</string>
+    <string name="local_trial_error">Perioada de probă nu a putut fi pornită.</string>
+</resources>

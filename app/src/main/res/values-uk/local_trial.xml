@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Спробувати Premium безплатно 7 днів</string>
+    <string name="local_trial_terms">Усі функції Premium, зокрема робота без інтернету. Без оплати й автоматичного продовження.</string>
+    <string name="local_trial_active">Пробний Premium активний</string>
+    <string name="local_trial_ended">Семиденний пробний період Premium завершився.</string>
+    <string name="local_trial_error">Не вдалося почати пробний період.</string>
+</resources>

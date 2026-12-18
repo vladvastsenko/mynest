@@ -119,7 +119,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val access by playAccess.state.collectAsStateWithLifecycle()
             var showPlan by rememberSaveable{mutableStateOf(false)}
-            var admitted by rememberSaveable{mutableStateOf(false)}
+
             LaunchedEffect(Unit){var lastRefresh=0L;var wasOnline=false;while(true){
                 playAccess.tick();val online=hasInternet(applicationContext);val now=android.os.SystemClock.elapsedRealtime()
                 if(online&&(!wasOnline||now-lastRefresh>=300_000)){playAccess.refresh();lastRefresh=now};wasOnline=online;delay(3000)
@@ -166,7 +166,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
-            LaunchedEffect(access.mode){if(access.mode!=AccessMode.FREE_OFFLINE)admitted=true}
+
             val chosenTheme=effectiveTheme(s?.theme?:"system",access.mode==AccessMode.PREMIUM)
             val dark = when(chosenTheme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
@@ -194,7 +194,7 @@ class MainActivity : AppCompatActivity() {
                     else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
                     else {
-                        if(admitted||access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
+                        if(access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
                         if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester){showPlan=false}
                     }
                 }

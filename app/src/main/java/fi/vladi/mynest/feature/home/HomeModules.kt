@@ -97,7 +97,7 @@ import java.util.UUID
    if(module=="subscriptions"&&access!=null){
     item(key="mynest-managed-subscription"){
      val premium=access.mode==AccessMode.PREMIUM
-     val manage=ownSubscriptionCanManage(access.mode,access.pending)
+     val manage=ownSubscriptionCanManage(if(access.localTrial==fi.vladi.mynest.core.LocalTrial.ACTIVE) fi.vladi.mynest.core.AccessMode.FREE_ONLINE else access.mode,access.pending)
      Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=if(premium)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)){
       Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
        Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){

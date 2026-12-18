@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Isprobajte Premium besplatno 7 dana</string>
+    <string name="local_trial_terms">Sve Premium funkcije, uključujući izvanmrežni rad. Bez plaćanja i automatske obnove.</string>
+    <string name="local_trial_active">Probno razdoblje Premiuma je aktivno</string>
+    <string name="local_trial_ended">Sedmodnevno probno razdoblje Premiuma je završilo.</string>
+    <string name="local_trial_error">Nije moguće pokrenuti probno razdoblje.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Próbáld ki a Premiumot ingyen 7 napig</string>
+    <string name="local_trial_terms">Minden Premium-funkció, az offline használatot is beleértve. Nincs fizetés vagy automatikus megújítás.</string>
+    <string name="local_trial_active">A Premium próbaidőszaka aktív</string>
+    <string name="local_trial_ended">A Premium 7 napos próbaidőszaka lejárt.</string>
+    <string name="local_trial_error">Nem sikerült elindítani a próbaidőszakot.</string>
+</resources>

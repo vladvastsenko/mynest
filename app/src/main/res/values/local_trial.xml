@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Try Premium free for 7 days</string>
+    <string name="local_trial_terms">All Premium features, including offline use. No payment or automatic renewal.</string>
+    <string name="local_trial_active">Premium trial active</string>
+    <string name="local_trial_ended">Your 7-day Premium trial has ended.</string>
+    <string name="local_trial_error">Could not start the trial.</string>
+</resources>

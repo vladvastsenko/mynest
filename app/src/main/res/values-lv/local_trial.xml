@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Izmēģini Premium bez maksas 7 dienas</string>
+    <string name="local_trial_terms">Visas Premium funkcijas, arī bezsaistē. Bez maksas un automātiskas pagarināšanas.</string>
+    <string name="local_trial_active">Premium izmēģinājums ir aktīvs</string>
+    <string name="local_trial_ended">7 dienu Premium izmēģinājums ir beidzies.</string>
+    <string name="local_trial_error">Neizdevās sākt izmēģinājumu.</string>
+</resources>

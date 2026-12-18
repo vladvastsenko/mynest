@@ -1,0 +1,7 @@
+<resources>
+    <string name="local_trial_start">Preizkusite Premium brezplačno za 7 dni</string>
+    <string name="local_trial_terms">Vse funkcije Premium, tudi brez povezave. Brez plačila in samodejnega podaljšanja.</string>
+    <string name="local_trial_active">Preizkus Premium je aktiven</string>
+    <string name="local_trial_ended">Sedemdnevni preizkus Premium se je končal.</string>
+    <string name="local_trial_error">Preizkusa ni bilo mogoče začeti.</string>
+</resources>
