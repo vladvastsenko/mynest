@@ -34,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -350,7 +351,7 @@ private sealed interface DatabaseUi {
             }
         }
     Scaffold(
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).testTag("household_content"),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = { if (!wide) NavigationBar {
             NavigationBarItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home), maxLines = 2) })

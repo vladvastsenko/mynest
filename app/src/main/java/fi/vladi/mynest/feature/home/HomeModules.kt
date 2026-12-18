@@ -108,7 +108,7 @@ import java.util.UUID
         }
        }
        if(access.testPlan!=TestPlan.REAL)Text(stringResource(R.string.qa_title),style=MaterialTheme.typography.bodySmall)
-       else Text("Google Play",style=MaterialTheme.typography.bodySmall)
+       else if(access.localTrial!=fi.vladi.mynest.core.LocalTrial.ACTIVE) Text("Google Play",style=MaterialTheme.typography.bodySmall)
        if(manage)OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.manage_subscription))}
        else Button(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.subscribe_premium))}
       }

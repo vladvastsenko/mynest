@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -65,14 +66,14 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                         }
                     }
                 }
-                if(blocked)Text(stringResource(R.string.free_needs_internet),color=MaterialTheme.colorScheme.error)
+                if(blocked)Text(stringResource(R.string.free_needs_internet),modifier=Modifier.testTag("free_offline_gate"),color=MaterialTheme.colorScheme.error)
                 if(state.localTrial!=LocalTrial.HIDDEN) {
                     var trialError by remember { mutableStateOf(false) }
                     if(state.localTrial!=LocalTrial.ENDED) Text(stringResource(R.string.local_trial_terms),style=MaterialTheme.typography.bodyMedium)
                     if(state.localTrial==LocalTrial.AVAILABLE) Button(
                         onClick={trialError=!access.startLocalTrial();if(!trialError)onClose()},
                         enabled=!state.pending,
-                        modifier=Modifier.fillMaxWidth()
+                        modifier=Modifier.fillMaxWidth().testTag("start_local_trial")
                     ){Text(stringResource(R.string.local_trial_start))}
                     if(trialError)Text(stringResource(R.string.local_trial_error),color=MaterialTheme.colorScheme.error)
                 }
