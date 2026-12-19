@@ -74,6 +74,32 @@ class PackagedLanguageDeviceTest {
                     compose.onNodeWithTag("mynest-language-continue").assert(hasText(current.proceed)).performClick()
                     waitFor(hasTestTag("mynest-nav-settings") and hasText(next.settings), "translated settings navigation")
                     languageButton(next).assertExists()
+                    val guideTitle = when (next.code) {
+                        "ru" -> "Краткая инструкция"
+                        "en" -> "Quick guide"
+                        "fi" -> "Pikaopas"
+                        else -> null
+                    }
+                    val guideEntry = hasTestTag("mynest-guide-settings")
+                    compose.onNodeWithTag("mynest-settings-list").performScrollToNode(guideEntry)
+                    compose.onNode(guideEntry).also { node ->
+                        guideTitle?.let { node.assert(hasText(it)) }
+                    }.performClick()
+                    compose.onNodeWithTag("mynest-guide-body").assertExists()
+                    if (next.code == "ru") {
+                        compose.onNodeWithTag("mynest-guide-body").assert(hasText("Сфотографируйте чек", substring = true))
+                    }
+                    if (next.code == "en") {
+                        compose.onNodeWithTag("mynest-guide-body").assert(hasText("Photograph a receipt", substring = true))
+                    }
+                    compose.onNodeWithTag("mynest-guide-list").performScrollToNode(hasTestTag("mynest-guide-online"))
+                    compose.onNodeWithTag("mynest-guide-online").assertHasClickAction()
+                    if (next.code == "ru") {
+                        compose.onNodeWithTag("mynest-guide-online").assert(hasText("Полная инструкция на сайте"))
+                    }
+                    compose.onNodeWithTag("mynest-guide-back").performClick()
+                    waitFor(hasTestTag("mynest-settings-list"), "settings after closing guide")
+
                     val home = hasTestTag("mynest-home-nav") and hasText(next.home)
                     waitFor(home, "translated home navigation")
                     compose.onNode(home).performClick()

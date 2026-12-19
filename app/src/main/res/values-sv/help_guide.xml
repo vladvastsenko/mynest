@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Snabbguide</string>
+    <string name="help_guide_body">Välj ett avsnitt på startskärmen och tryck på lägg till-knappen för att skapa din första post.\n\nFotografera ett kvitto under Inköp eller importera det till Dokument. Kontrollera uppgifterna innan du lägger till kvittot som en utgift.\n\nSkapa påminnelser i kalendern. Öppna inställningarna för säkerhetskopiering om du vill spara en kopia av dina uppgifter.</string>
+    <string name="help_guide_online">Hela guiden på webben (EN)</string>
+</resources>

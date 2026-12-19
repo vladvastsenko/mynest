@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Pikaopas</string>
+    <string name="help_guide_body">Valitse aloitusnäytöltä osio ja lisää ensimmäinen merkintä lisäyspainikkeella.\n\nKuvaa kuitti Ostokset-osiossa tai tuo se Asiakirjat-osioon. Tarkista kuitin tiedot ennen sen lisäämistä menoihin.\n\nLuo muistutuksia kalenterissa. Jos haluat säilyttää kopion merkinnöistäsi, avaa varmuuskopioinnin asetukset.</string>
+    <string name="help_guide_online">Koko opas verkossa (EN)</string>
+</resources>

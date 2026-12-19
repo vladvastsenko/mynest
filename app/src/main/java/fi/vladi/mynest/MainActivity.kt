@@ -333,7 +333,7 @@ private sealed interface DatabaseUi {
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
     var linkReturnRoute by rememberSaveable{mutableStateOf("calendar")}
-    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route=="security") "settings" else "home";linkedRecord="" }
+    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route == "guide" || route=="security") "settings" else "home";linkedRecord="" }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -358,7 +358,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(modifier = Modifier.testTag("mynest-nav-${section.id}"), selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="guide") R.string.help_guide_title else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack, modifier = if (route == "guide") Modifier.testTag("mynest-guide-back") else Modifier) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
     ) { padding ->
         if(route == "home") {
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
@@ -453,6 +453,7 @@ private sealed interface DatabaseUi {
                 item { OutlinedButton({ route = "profiles" }) { Text(stringResource(R.string.premium_homes)) } }
                 item { OutlinedButton({ route = "dashboard" }) { Text(stringResource(R.string.dashboard_settings)) } }
                 item { OutlinedButton({ route = "language" }, modifier=Modifier.testTag("mynest-language-settings")) { Text(stringResource(R.string.language)) } }
+                item { OutlinedButton(onClick = { openRoute("guide") }, modifier = Modifier.testTag("mynest-guide-settings")) { Text(stringResource(R.string.help_guide_title)) } }
                 item { Text(stringResource(R.string.theme)) }
                 items(listOf("system" to R.string.system, "light" to R.string.light, "dark" to R.string.dark)) { (value,label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(settings.theme == value, { scope.launch { prefs.setTheme(value) } }); Text(stringResource(label)) }
@@ -475,6 +476,8 @@ private sealed interface DatabaseUi {
             }
         } else if (route == "security") {
             SecurityScreen(activity,ready.db,prefs,appLock,Modifier.padding(padding),onSecurityChanged,onLock,profiles.activeId){restoreNotice=true;route="settings";linkedRecord="";retry++}
+        } else if (route == "guide") {
+            QuickGuide(Modifier.padding(padding))
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }

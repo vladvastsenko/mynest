@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Ghid rapid</string>
+    <string name="help_guide_body">Alegeți o secțiune de pe ecranul principal și apăsați butonul de adăugare pentru a crea prima înregistrare.\n\nFotografiați un bon în secțiunea Cumpărături sau importați-l în Documente. Verificați datele înainte de a adăuga bonul la cheltuieli.\n\nCreați mementouri în calendar. Pentru a păstra o copie a înregistrărilor, deschideți setările de copiere de rezervă.</string>
+    <string name="help_guide_online">Ghid complet online (EN)</string>
+</resources>

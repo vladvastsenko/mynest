@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Kurzanleitung</string>
+    <string name="help_guide_body">Wähle auf dem Startbildschirm einen Bereich und tippe auf „Hinzufügen“, um deinen ersten Eintrag zu erstellen.\n\nFotografiere einen Beleg unter „Einkäufe“ oder importiere ihn unter „Dokumente“. Prüfe die Angaben, bevor du den Beleg zu den Ausgaben hinzufügst.\n\nErstelle Erinnerungen im Kalender. Wenn du eine Kopie deiner Einträge sichern möchtest, öffne die Einstellungen für die Datensicherung.</string>
+    <string name="help_guide_online">Vollständige Anleitung im Web (EN)</string>
+</resources>

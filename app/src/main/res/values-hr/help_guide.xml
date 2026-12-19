@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Kratke upute</string>
+    <string name="help_guide_body">Odaberite odjeljak na početnom zaslonu i dodirnite gumb za dodavanje kako biste stvorili prvi zapis.\n\nFotografirajte račun u odjeljku Kupnja ili ga uvezite u Dokumente. Provjerite podatke prije nego što dodate račun u troškove.\n\nIzradite podsjetnike u kalendaru. Za spremanje kopije zapisa otvorite postavke sigurnosnog kopiranja.</string>
+    <string name="help_guide_online">Cjelovite upute na webu (EN)</string>
+</resources>

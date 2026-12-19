@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Skrócona instrukcja</string>
+    <string name="help_guide_body">Wybierz sekcję na ekranie głównym i dotknij przycisku dodawania, aby utworzyć pierwszy wpis.\n\nZrób zdjęcie paragonu w sekcji Zakupy lub zaimportuj go do Dokumentów. Sprawdź dane paragonu, zanim dodasz go do wydatków.\n\nTwórz przypomnienia w kalendarzu. Aby zachować kopię wpisów, otwórz ustawienia kopii zapasowej.</string>
+    <string name="help_guide_online">Pełna instrukcja w internecie (EN)</string>
+</resources>
