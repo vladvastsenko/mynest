@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktīvs</string>
     <string name="free_needs_internet">Bezmaksas versijai nepieciešams internets.</string>
+    <string name="free_plan">Bezmaksas versija</string>
     <string name="free_mode">Bezmaksas ar reklāmām</string>
     <string name="premium_benefits">Premium: bez reklāmām un bezsaistē. Dati paliek ierīcē.</string>
     <string name="offline_limit">Pārbaudiet Premium Google Play vismaz reizi 7 dienās.</string>

@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktiivne</string>
     <string name="free_needs_internet">Tasuta versioon vajab internetti.</string>
+    <string name="free_plan">Tasuta versioon</string>
     <string name="free_mode">Tasuta reklaamidega</string>
     <string name="premium_benefits">Premium: reklaamideta ja võrguühenduseta. Andmed jäävad seadmesse.</string>
     <string name="offline_limit">Kontrolli Premiumi Google Plays vähemalt iga 7 päeva järel.</string>

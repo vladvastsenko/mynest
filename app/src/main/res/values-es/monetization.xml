@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium activo</string>
     <string name="free_needs_internet">La versión gratuita requiere Internet.</string>
+    <string name="free_plan">Versión gratuita</string>
     <string name="free_mode">Gratis con anuncios</string>
     <string name="premium_benefits">Premium: sin anuncios y sin conexión. Los registros permanecen en el dispositivo.</string>
     <string name="offline_limit">Verifica Premium en Google Play al menos cada 7 días.</string>

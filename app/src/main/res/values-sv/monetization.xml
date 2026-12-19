@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktivt</string>
     <string name="free_needs_internet">Gratisversionen kräver internet.</string>
+    <string name="free_plan">Gratisversion</string>
     <string name="free_mode">Gratis med annonser</string>
     <string name="premium_benefits">Premium: inga annonser, offlineåtkomst. Alla uppgifter stannar på enheten.</string>
     <string name="offline_limit">Verifiera Premium via Google Play minst var 7:e dag.</string>

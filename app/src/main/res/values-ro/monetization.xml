@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium activ</string>
     <string name="free_needs_internet">Versiunea gratuită necesită internet.</string>
+    <string name="free_plan">Versiune gratuită</string>
     <string name="free_mode">Gratuit cu reclame</string>
     <string name="premium_benefits">Premium: fără reclame, acces offline. Datele rămân pe dispozitiv.</string>
     <string name="offline_limit">Verifică Premium în Google Play cel puțin la fiecare 7 zile.</string>

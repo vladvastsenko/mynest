@@ -81,7 +81,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                             CrownMark(false,Modifier.size(28.dp))
-                            Text("Free",style=MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.free_plan),style=MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.free_mode),style=MaterialTheme.typography.bodyMedium)
                             Text(stringResource(R.string.free_needs_internet),style=MaterialTheme.typography.bodySmall)
                         }

@@ -1,0 +1,89 @@
+name: MyNest packaged-language test
+on:
+  push:
+    branches: [work/mynest-play-language-switch]
+  pull_request:
+    paths:
+      - app/build.gradle.kts
+      - app/src/main/res/**
+      - app/src/main/java/fi/vladi/mynest/MainActivity.kt
+      - app/src/main/java/fi/vladi/mynest/feature/branding/BrandingScreen.kt
+      - app/src/androidTest/java/fi/vladi/mynest/PackagedLanguageDeviceTest.kt
+      - scripts/check_bundle_languages.py
+      - .github/workflows/language-packaging.yml
+permissions:
+  contents: read
+concurrency:
+  group: mynest-packaged-language-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK 36
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"; fi
+          test -x "$sdkmanager"
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - name: Verify Gradle Wrapper
+        run: echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+      - name: Build debug bundle and instrumentation against the same source
+        run: |
+          python3 scripts/check_resources.py
+          ./gradlew :app:bundleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace
+      - name: Generate the optimized APK set for a Finnish-only device
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=1.18.2
+          asset="bundletool-all-$version.jar"
+          tool="$RUNNER_TEMP/$asset"
+          curl -fsSL --retry 3 "https://api.github.com/repos/google/bundletool/releases/tags/$version" > "$RUNNER_TEMP/bundletool-release.json"
+          digest="$(jq -er --arg asset "$asset" '.assets[] | select(.name==$asset) | .digest | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")' "$RUNNER_TEMP/bundletool-release.json")"
+          curl -fsSL --retry 3 "https://github.com/google/bundletool/releases/download/$version/$asset" > "$tool"
+          printf '%s  %s\n' "$digest" "$tool" | sha256sum --check
+          bundle=app/build/outputs/bundle/debug/app-debug.aab
+          echo '{"supportedAbis":["x86_64"],"supportedLocales":["fi-FI"],"screenDensity":420,"sdkVersion":36}' > "$RUNNER_TEMP/fi-device.json"
+          java -jar "$tool" dump config --bundle="$bundle" > "$RUNNER_TEMP/config.txt"
+          python3 scripts/check_bundle_languages.py "$RUNNER_TEMP/config.txt"
+          # Sign both sides with an ephemeral CI key so instrumentation can attach.
+          key="$RUNNER_TEMP/mynest-ci.p12"
+          keytool -genkeypair -storetype PKCS12 -keystore "$key" -storepass android -keypass android -alias mynestsplitci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=MyNest instrumented CI"
+          java -jar "$tool" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/mynest-fi.apks" --device-spec="$RUNNER_TEMP/fi-device.json" --ks="$key" --ks-key-alias=mynestsplitci --ks-pass=pass:android --key-pass=pass:android
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$key" --ks-key-alias mynestsplitci --ks-pass pass:android --key-pass pass:android --out "$RUNNER_TEMP/mynest-ci-test.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          unzip -Z1 "$RUNNER_TEMP/mynest-fi.apks"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --action=add --name-match=kvm
+      - name: Switch interface languages offline on the installed APK set
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            set -eu
+            mkdir -p "$RUNNER_TEMP/mynest-fi-splits"
+            unzip -q "$RUNNER_TEMP/mynest-fi.apks" 'splits/*.apk' -d "$RUNNER_TEMP/mynest-fi-splits"
+            adb install-multiple -t "$RUNNER_TEMP/mynest-fi-splits"/splits/*.apk
+            adb install -t "$RUNNER_TEMP/mynest-ci-test.apk"
+            adb shell cmd connectivity airplane-mode enable
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w -r -e class fi.vladi.mynest.PackagedLanguageDeviceTest fi.vladi.mynest.test/androidx.test.runner.AndroidJUnitRunner > "$RUNNER_TEMP/mynest-locale-instrument.txt"
+            cat "$RUNNER_TEMP/mynest-locale-instrument.txt"
+            adb logcat -d -s MyNestLocaleTest:I '*:S'
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/mynest-locale-instrument.txt"

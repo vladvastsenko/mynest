@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium active</string>
     <string name="free_needs_internet">Free requires an internet connection.</string>
+    <string name="free_plan">Free</string>
     <string name="free_mode">Free with ads</string>
     <string name="premium_benefits">Premium: no ads, offline access. All records stay on your device.</string>
     <string name="offline_limit">Connect to Google Play to verify Premium at least every 7 days.</string>

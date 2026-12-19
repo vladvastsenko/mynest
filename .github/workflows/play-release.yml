@@ -144,6 +144,7 @@ jobs:
           java -jar "$tool" validate --bundle="$bundle"
           java -jar "$tool" dump config --bundle="$bundle" | tee dist/BUNDLE-CONFIG.txt
           grep -F PAGE_ALIGNMENT_16K dist/BUNDLE-CONFIG.txt
+          python3 scripts/check_bundle_languages.py dist/BUNDLE-CONFIG.txt
           java -jar "$tool" dump manifest --bundle="$bundle" > "$RUNNER_TEMP/mynest-manifest.xml"
           python3 scripts/check_release_bundle.py "$bundle" "$RUNNER_TEMP/mynest-manifest.xml" | tee dist/BUNDLE-VALIDATION.txt
       - name: Sign only with the approved MyNest upload certificate
