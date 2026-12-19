@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktív</string>
     <string name="free_needs_internet">Az ingyenes verzióhoz internet szükséges.</string>
+    <string name="free_plan">Ingyenes verzió</string>
     <string name="free_mode">Ingyenes reklámokkal</string>
     <string name="premium_benefits">Premium: reklámmentes és offline. Az adatok az eszközön maradnak.</string>
     <string name="offline_limit">Legalább 7 naponta ellenőrizze a Premiumot a Google Playen.</string>

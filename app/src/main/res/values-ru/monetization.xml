@@ -1,7 +1,8 @@
 <resources>
     <string name="premium_active">Premium активен</string>
-    <string name="free_needs_internet">Для Free необходимо подключение к интернету.</string>
-    <string name="free_mode">Free с рекламой</string>
+    <string name="free_needs_internet">Для бесплатной версии необходимо подключение к интернету.</string>
+    <string name="free_plan">Бесплатная версия</string>
+    <string name="free_mode">Бесплатно, с рекламой</string>
     <string name="premium_benefits">Premium: без рекламы и с автономной работой. Все записи остаются на устройстве.</string>
     <string name="offline_limit">Подключайтесь к Google Play для проверки Premium не реже одного раза в 7 дней.</string>
     <string name="billing_unavailable">Не удалось проверить Google Play. Повторите попытку.</string>
@@ -13,5 +14,5 @@
     <string name="manage_subscription">Управлять подпиской</string>
     <string name="ad_privacy">Настройки конфиденциальности рекламы</string>
     <string name="privacy_household">Домашние записи, фотографии и документы шифруются локально. Нет аккаунта MyNest и сервера разработчика.</string>
-    <string name="privacy_ads">Free использует рекламу Google. Google может обрабатывать IP-адрес, сведения об устройстве, взаимодействиях и диагностике. Оплата через Google Play. Домашние записи не передаются этим SDK.</string>
+    <string name="privacy_ads">В бесплатной версии используется реклама Google. Google может обрабатывать IP-адрес, сведения об устройстве, взаимодействиях и диагностике. Оплата через Google Play. Домашние записи не передаются этим SDK.</string>
 </resources>

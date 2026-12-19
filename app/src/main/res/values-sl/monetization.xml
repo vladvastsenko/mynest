@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktiven</string>
     <string name="free_needs_internet">Brezplačna različica zahteva internet.</string>
+    <string name="free_plan">Brezplačna različica</string>
     <string name="free_mode">Brezplačno z oglasi</string>
     <string name="premium_benefits">Premium: brez oglasov in brez povezave. Podatki ostanejo v napravi.</string>
     <string name="offline_limit">Preverite Premium v Google Play najmanj vsakih 7 dni.</string>

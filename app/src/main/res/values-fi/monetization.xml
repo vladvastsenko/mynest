@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktiivinen</string>
     <string name="free_needs_internet">Ilmaisversio vaatii internetyhteyden.</string>
+    <string name="free_plan">Ilmaisversio</string>
     <string name="free_mode">Ilmainen mainoksilla</string>
     <string name="premium_benefits">Premium: ei mainoksia, toimii ilman verkkoa. Tiedot säilyvät laitteella.</string>
     <string name="offline_limit">Vahvista Premium Google Playssa vähintään 7 päivän välein.</string>

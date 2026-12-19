@@ -18,6 +18,9 @@ for p in root.glob("values-*/strings.xml"):
     found.add(p.parent.name[7:])
     localized = strings(p)
     assert set(localized) == translatable, (p, translatable - set(localized), set(localized)-translatable)
+    # Free is feature copy, not a MyNest brand name; localized plans must not expose English copy.
+    for key in ("free_plan", "free_mode", "free_needs_internet", "privacy_ads"):
+        assert not re.search(r"\\bFree\\b", localized[key].text or ""), (p, key)
     for k,e in localized.items():
         assert sorted(re.findall(r"%\d+\$[sdif]",e.text or "")) == sorted(re.findall(r"%\d+\$[sdif]",base[k].text or "")), (p,k)
 assert found == expected, found

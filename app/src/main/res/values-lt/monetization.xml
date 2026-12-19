@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktyvus</string>
     <string name="free_needs_internet">Nemokamai versijai reikia interneto.</string>
+    <string name="free_plan">Nemokama versija</string>
     <string name="free_mode">Nemokamai su reklamomis</string>
     <string name="premium_benefits">Premium: be reklamų, veikia neprisijungus. Duomenys lieka įrenginyje.</string>
     <string name="offline_limit">Patikrinkite Premium per Google Play bent kas 7 dienas.</string>

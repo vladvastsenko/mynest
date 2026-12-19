@@ -55,7 +55,7 @@ internal fun planStatusLabel(state:AccessState):Int=when{
         Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
             CrownMark(premium,Modifier.size(36.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                Text(if(premium)"MyNest Premium" else "MyNest Free",style=MaterialTheme.typography.titleMedium)
+                Text(if(premium)"MyNest Premium" else "MyNest · "+stringResource(R.string.free_plan),style=MaterialTheme.typography.titleMedium)
                 Text(stringResource(planStatusLabel(state)),style=MaterialTheme.typography.bodySmall)
             }
         }

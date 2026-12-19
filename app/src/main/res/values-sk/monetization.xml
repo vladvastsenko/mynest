@@ -1,6 +1,7 @@
 <resources>
     <string name="premium_active">Premium aktívne</string>
     <string name="free_needs_internet">Bezplatná verzia vyžaduje internet.</string>
+    <string name="free_plan">Bezplatná verzia</string>
     <string name="free_mode">Zadarmo s reklamami</string>
     <string name="premium_benefits">Premium: bez reklám a offline. Údaje zostávajú v zariadení.</string>
     <string name="offline_limit">Overte Premium v Google Play aspoň raz za 7 dní.</string>
