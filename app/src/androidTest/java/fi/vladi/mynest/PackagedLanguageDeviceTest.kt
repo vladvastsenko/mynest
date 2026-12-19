@@ -44,7 +44,7 @@ class PackagedLanguageDeviceTest {
             switch("Indstillinger", "Sprog", "Vælg sprog", "Fortsæt", "Deutsch", "Sprache")
             scenario.recreate()
             waitFor(hasText("Sprache") and hasClickAction())
-            compose.onNodeWithText("Einstellungen").assertExists()
+            waitFor(hasText("Einstellungen"))
             assertFalse(hasInternet(context))
         }
     }
