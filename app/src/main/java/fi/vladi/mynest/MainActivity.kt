@@ -345,17 +345,17 @@ private sealed interface DatabaseUi {
     CompositionLocalProvider(fi.vladi.mynest.feature.finance.LocalExpenseDb provides ready.db,fi.vladi.mynest.feature.finance.LocalExpenseCurrency provides settings.currency.ifBlank{"EUR"}) {
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (wide) NavigationRail {
-            NavigationRailItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
+            NavigationRailItem(modifier = Modifier.testTag("mynest-home-nav"), selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home)) })
             navSections.forEach { section ->
-                NavigationRailItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) })
+                NavigationRailItem(modifier = Modifier.testTag("mynest-nav-${section.id}"), selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) })
             }
         }
     Scaffold(
         modifier = Modifier.weight(1f).testTag("household_content"),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = { if (!wide) NavigationBar {
-            NavigationBarItem(selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home), maxLines = 2) })
-            navSections.forEach { section -> NavigationBarItem(selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
+            NavigationBarItem(modifier = Modifier.testTag("mynest-home-nav"), selected = route == "home", onClick = { openRoute("home") }, icon = { Icon(Icons.Outlined.Home, null) }, label = { Text(stringResource(R.string.my_home), maxLines = 2) })
+            navSections.forEach { section -> NavigationBarItem(modifier = Modifier.testTag("mynest-nav-${section.id}"), selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
@@ -428,7 +428,7 @@ private sealed interface DatabaseUi {
             var writeFailed by rememberSaveable { mutableStateOf(false) }
             var saving by remember { mutableStateOf(false) }
             val validRegion = (country.isBlank() || country.trim().uppercase(Locale.ROOT) in Locale.getISOCountries()) && runCatching { Currency.getInstance(currency.trim().uppercase(Locale.ROOT)) }.isSuccess
-            LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(Modifier.padding(padding).fillMaxSize().testTag("mynest-settings-list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if(BuildConfig.DEBUG)item{OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.qa_title)+" · "+access.testPlan.name)}}
                 item { OutlinedTextField(name, { name = it; nameEdited = true }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
                 item { OutlinedTextField(country, { country = it }, label = { Text(stringResource(R.string.country) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
@@ -452,7 +452,7 @@ private sealed interface DatabaseUi {
                 }
                 item { OutlinedButton({ route = "profiles" }) { Text(stringResource(R.string.premium_homes)) } }
                 item { OutlinedButton({ route = "dashboard" }) { Text(stringResource(R.string.dashboard_settings)) } }
-                item { OutlinedButton({ route = "language" }) { Text(stringResource(R.string.language)) } }
+                item { OutlinedButton({ route = "language" }, modifier=Modifier.testTag("mynest-language-settings")) { Text(stringResource(R.string.language)) } }
                 item { Text(stringResource(R.string.theme)) }
                 items(listOf("system" to R.string.system, "light" to R.string.light, "dark" to R.string.dark)) { (value,label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) { RadioButton(settings.theme == value, { scope.launch { prefs.setTheme(value) } }); Text(stringResource(label)) }

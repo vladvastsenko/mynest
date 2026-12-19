@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -76,17 +77,17 @@ private val Forest=Color(0xFF30493C)
 @Composable private fun LanguageControls(current:Language,expanded:Boolean,setExpanded:(Boolean)->Unit,select:(String)->Unit,busy:Boolean,onChoose:(String)->Unit){
     Text(stringResource(R.string.choose_language),style=MaterialTheme.typography.titleLarge)
     Box(Modifier.fillMaxWidth()){
-        OutlinedButton(onClick={setExpanded(true)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+        OutlinedButton(onClick={setExpanded(true)},enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("mynest-language-selector")){
             Text(languageFlag(current.tag)+"  "+current.label,modifier=Modifier.weight(1f))
             Icon(Icons.Outlined.ArrowDropDown,contentDescription=null)
         }
         DropdownMenu(expanded=expanded,onDismissRequest={setExpanded(false)},modifier=Modifier.heightIn(max=380.dp)){
             languages.forEach{language->
-                DropdownMenuItem(text={Text(languageFlag(language.tag)+"  "+language.label)},onClick={select(language.tag);setExpanded(false)})
+                DropdownMenuItem(modifier=Modifier.testTag("mynest-language-${language.tag}"),text={Text(languageFlag(language.tag)+"  "+language.label)},onClick={select(language.tag);setExpanded(false)})
             }
         }
     }
-    Button(onClick={onChoose(current.tag)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+    Button(onClick={onChoose(current.tag)},enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("mynest-language-continue")){
         Text(stringResource(R.string.continue_action))
     }
 }
