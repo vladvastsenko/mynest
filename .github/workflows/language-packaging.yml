@@ -54,7 +54,11 @@ jobs:
           echo '{"supportedAbis":["x86_64"],"supportedLocales":["fi-FI"],"screenDensity":420,"sdkVersion":36}' > "$RUNNER_TEMP/fi-device.json"
           java -jar "$tool" dump config --bundle="$bundle" > "$RUNNER_TEMP/config.txt"
           python3 scripts/check_bundle_languages.py "$RUNNER_TEMP/config.txt"
-          java -jar "$tool" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/mynest-fi.apks" --device-spec="$RUNNER_TEMP/fi-device.json"
+          # Sign both sides with an ephemeral CI key so instrumentation can attach.
+          key="$RUNNER_TEMP/mynest-ci.p12"
+          keytool -genkeypair -storetype PKCS12 -keystore "$key" -storepass android -keypass android -alias mynestsplitci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=MyNest instrumented CI"
+          java -jar "$tool" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/mynest-fi.apks" --device-spec="$RUNNER_TEMP/fi-device.json" --ks="$key" --ks-key-alias=mynestsplitci --ks-pass=pass:android --key-pass=pass:android
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$key" --ks-key-alias mynestsplitci --ks-pass pass:android --key-pass pass:android --out "$RUNNER_TEMP/mynest-ci-test.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           unzip -Z1 "$RUNNER_TEMP/mynest-fi.apks"
       - name: Enable KVM
         run: |
@@ -73,7 +77,7 @@ jobs:
             mkdir -p "$RUNNER_TEMP/mynest-fi-splits"
             unzip -q "$RUNNER_TEMP/mynest-fi.apks" 'splits/*.apk' -d "$RUNNER_TEMP/mynest-fi-splits"
             adb install-multiple -t "$RUNNER_TEMP/mynest-fi-splits"/splits/*.apk
-            adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb install -t "$RUNNER_TEMP/mynest-ci-test.apk"
             adb shell cmd connectivity airplane-mode enable
             adb shell svc wifi disable
             adb shell svc data disable
