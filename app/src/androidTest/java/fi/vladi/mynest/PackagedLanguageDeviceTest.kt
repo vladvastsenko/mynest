@@ -97,7 +97,7 @@ class PackagedLanguageDeviceTest {
                     if (next.code == "ru") {
                         compose.onNodeWithTag("mynest-guide-online").assert(hasText("Полная инструкция на сайте"))
                     }
-                    androidx.test.espresso.Espresso.pressBack()
+                    compose.onNodeWithTag("mynest-guide-back").performClick()
                     waitFor(hasTestTag("mynest-settings-list"), "settings after closing guide")
 
                     val home = hasTestTag("mynest-home-nav") and hasText(next.home)
