@@ -1,7 +1,7 @@
 name: MyNest Google Play release candidate
 on:
   push:
-    branches: [release/mynest-play-0.7.7-trial]
+    branches: [release/mynest-play-0.7.7-candidate]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-trial'
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-candidate'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +48,7 @@ jobs:
           grep -F 'Configure the real MyNest AdMob app ID for release' "$log"
 
   production-config:
-    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-trial'
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-candidate'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
