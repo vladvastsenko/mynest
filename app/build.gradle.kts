@@ -21,6 +21,10 @@ val privacyPolicyUrl = providers.gradleProperty("MYNEST_PRIVACY_POLICY_URL")
 android {
     namespace = "fi.vladi.mynest"
     compileSdk = 36
+    // The Settings picker must work offline even when the device uses another language.
+    bundle {
+        language { enableSplit = false }
+    }
     defaultConfig {
         applicationId = "fi.vladi.mynest"
         minSdk = 26
