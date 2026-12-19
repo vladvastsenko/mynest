@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Guida rapida</string>
+    <string name="help_guide_body">Scegli una sezione nella schermata iniziale e tocca il pulsante di aggiunta per creare la tua prima voce.\n\nFotografa una ricevuta in Acquisti oppure importala in Documenti. Controlla i dati prima di aggiungere la ricevuta alle spese.\n\nCrea promemoria nel calendario. Per conservare una copia delle tue voci, apri le impostazioni di backup.</string>
+    <string name="help_guide_online">Guida completa online (EN)</string>
+</resources>

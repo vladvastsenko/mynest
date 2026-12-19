@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Rövid útmutató</string>
+    <string name="help_guide_body">Válasszon egy részt a kezdőképernyőn, és koppintson a hozzáadás gombra az első bejegyzés létrehozásához.\n\nFényképezze le a nyugtát a Vásárlások résznél, vagy importálja a Dokumentumok közé. Ellenőrizze a nyugta adatait, mielőtt hozzáadja a kiadásokhoz.\n\nHozzon létre emlékeztetőket a naptárban. A bejegyzések másolatának mentéséhez nyissa meg a biztonsági mentés beállításait.</string>
+    <string name="help_guide_online">Teljes útmutató a weben (EN)</string>
+</resources>

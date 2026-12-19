@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Kratka navodila</string>
+    <string name="help_guide_body">Na začetnem zaslonu izberite razdelek in tapnite gumb za dodajanje, da ustvarite prvi vnos.\n\nFotografirajte račun v razdelku Nakupi ali ga uvozite v Dokumente. Preverite podatke, preden račun dodate med stroške.\n\nUstvarite opomnike v koledarju. Če želite shraniti kopijo vnosov, odprite nastavitve varnostnega kopiranja.</string>
+    <string name="help_guide_online">Celotna navodila na spletu (EN)</string>
+</resources>

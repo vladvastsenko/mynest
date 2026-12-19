@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Kort vejledning</string>
+    <string name="help_guide_body">Vælg et afsnit på startskærmen, og tryk på knappen Tilføj for at oprette din første post.\n\nTag et billede af en kvittering under Indkøb, eller importér den til Dokumenter. Kontrollér oplysningerne, før du tilføjer kvitteringen til dine udgifter.\n\nOpret påmindelser i kalenderen. Åbn indstillingerne for sikkerhedskopiering for at gemme en kopi af dine poster.</string>
+    <string name="help_guide_online">Hele vejledningen på nettet (EN)</string>
+</resources>

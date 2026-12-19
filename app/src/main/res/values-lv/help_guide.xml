@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Īsā pamācība</string>
+    <string name="help_guide_body">Sākuma ekrānā izvēlieties sadaļu un pieskarieties pievienošanas pogai, lai izveidotu pirmo ierakstu.\n\nNofotografējiet čeku pirkumu sadaļā vai importējiet to dokumentos. Pārbaudiet čeka datus, pirms pievienojat to izdevumiem.\n\nVeidojiet atgādinājumus kalendārā. Lai saglabātu ierakstu kopiju, atveriet dublēšanas iestatījumus.</string>
+    <string name="help_guide_online">Pilnā pamācība tīmeklī (EN)</string>
+</resources>

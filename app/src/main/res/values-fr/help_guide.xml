@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Guide rapide</string>
+    <string name="help_guide_body">Choisissez une rubrique sur l’écran d’accueil et touchez le bouton d’ajout pour créer votre première fiche.\n\nPhotographiez un reçu dans Achats ou importez-le dans Documents. Vérifiez les informations avant d’ajouter le reçu aux dépenses.\n\nCréez des rappels dans le calendrier. Pour conserver une copie de vos fiches, ouvrez les paramètres de sauvegarde.</string>
+    <string name="help_guide_online">Guide complet en ligne (EN)</string>
+</resources>

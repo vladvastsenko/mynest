@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Lühijuhend</string>
+    <string name="help_guide_body">Vali avakuval jaotis ja puuduta esimese kirje loomiseks lisamisnuppu.\n\nPildista tšekk ostude jaotises või impordi see dokumentidesse. Enne tšeki kuludesse lisamist kontrolli selle andmeid.\n\nLoo meeldetuletusi kalendris. Kirjetest koopia salvestamiseks ava varundusseaded.</string>
+    <string name="help_guide_online">Täielik juhend veebis (EN)</string>
+</resources>

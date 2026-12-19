@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Guía rápida</string>
+    <string name="help_guide_body">Elige una sección en la pantalla de inicio y toca el botón de añadir para crear tu primer registro.\n\nHaz una foto de un recibo en Compras o impórtalo en Documentos. Revisa los datos antes de añadir el recibo a los gastos.\n\nCrea recordatorios en el calendario. Para conservar una copia de tus registros, abre los ajustes de copia de seguridad.</string>
+    <string name="help_guide_online">Guía completa en línea (EN)</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Guia rápido</string>
+    <string name="help_guide_body">Escolha uma secção no ecrã inicial e toque no botão de adicionar para criar o primeiro registo.\n\nFotografe um recibo em Compras ou importe-o para Documentos. Verifique os dados antes de adicionar o recibo às despesas.\n\nCrie lembretes no calendário. Para guardar uma cópia dos seus registos, abra as definições de cópia de segurança.</string>
+    <string name="help_guide_online">Guia completo na Internet (EN)</string>
+</resources>
