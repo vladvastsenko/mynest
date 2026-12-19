@@ -70,7 +70,9 @@ jobs:
           disable-animations: true
           script: |
             set -eu
-            java -jar "$RUNNER_TEMP/bundletool-all-1.18.2.jar" install-apks --apks="$RUNNER_TEMP/mynest-fi.apks"
+            mkdir -p "$RUNNER_TEMP/mynest-fi-splits"
+            unzip -q "$RUNNER_TEMP/mynest-fi.apks" 'splits/*.apk' -d "$RUNNER_TEMP/mynest-fi-splits"
+            adb install-multiple -t "$RUNNER_TEMP/mynest-fi-splits"/splits/*.apk
             adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell cmd connectivity airplane-mode enable
             adb shell svc wifi disable
