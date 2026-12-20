@@ -19,6 +19,14 @@ class SubscriptionArtworkTest {
         assertEquals(SubscriptionArtworkCategory.Video, subscriptionArtworkCategory("Apple TV+"))
     }
 
+    @Test fun popularSuggestionsHaveDistinctSymbolsAndUseMultiplePalettes() {
+        val suggestions = subscriptionSuggestions("").filterNot { it.equals("Apple TV+", ignoreCase = true) }
+        val styles = suggestions.map { checkNotNull(subscriptionIconStyle(it)) }
+        assertEquals(suggestions.size, styles.map { it.icon.name }.distinct().size)
+        assertTrue(styles.map { it.palette }.distinct().size >= 5)
+        assertEquals(subscriptionIconStyle("Apple TV"), subscriptionIconStyle("Apple TV+"))
+    }
+
     @Test fun aCustomNameRetainsItsInitialsFallback() {
         assertNull(subscriptionArtworkCategory("My neighbourhood gym"))
     }
