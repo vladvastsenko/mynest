@@ -44,7 +44,7 @@ internal fun categoryName(context:android.content.Context,key:String):String=cat
  if(custom)FinanceField(value.removePrefix("custom:"),{change("custom:"+it)},R.string.f_custom_category,enabled)
 }
 private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List<ExpenseBudget>,val all:List<ExpenseEntry>,val filter:ExpenseFilter)
-@Composable internal fun ExpenseOverview(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String="",onOpen:(String,String)->Unit){
+@Composable internal fun ExpenseOverview(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String="",onCompleted:()->Unit={},onOpen:(String,String)->Unit){
  val premium=LocalPremiumUi.current
  val all by remember(db){db.expenseEntriesFlow(true)}.collectAsStateWithLifecycle(emptyList())
  val entries=all.filterNot{it.hidden}
@@ -102,7 +102,7 @@ private data class FinanceReport(val entries:List<ExpenseEntry>,val budgets:List
  }
  if(editManual!=null){
   val old=manual.firstOrNull{it.id==editManual}
-  ManualEditor(db,old,defaultCurrency,categories,docs,links,busy,failed,{editManual=null},{e->work{db.finance().save(e);editManual=null;recordFilter=""}})
+  ManualEditor(db,old,defaultCurrency,categories,docs,links,busy,failed,{editManual=null},{e->work{db.finance().save(e);onCompleted();editManual=null;recordFilter=""}})
  }
  val selectedLabel=all.firstOrNull{it.key==editLabel||it.sourceKeys.contains(editLabel)}?.let{entry->
   val origin=entry.origins.firstOrNull{it.key==editLabel}

@@ -31,7 +31,7 @@ import java.util.UUID
         }
     }
 }
-@Composable internal fun IncomeScreen(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String=""){
+@Composable internal fun IncomeScreen(db:NestDatabase,defaultCurrency:String,modifier:Modifier=Modifier,initialRecord:String="",onCompleted:()->Unit={}){
     val premium=LocalPremiumUi.current
     val entries by remember(db){db.incomes().observe()}.collectAsStateWithLifecycle(emptyList())
     val expenses by remember(db){db.expenseEntriesFlow()}.collectAsStateWithLifecycle(emptyList())
@@ -55,7 +55,7 @@ import java.util.UUID
         scope.launch{try{action();onDone()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
     }
     val editing=edit
-    if(editing!=null&&(editing.isBlank()||entries.any{it.id==editing})) IncomeEditor(entries.firstOrNull{it.id==editing},defaultCurrency,busy,failed,{edit=null;failed=false}){value->write({db.incomes().save(value)}){edit=null;month=value.date.take(7);currency="";category="";record="";query=""}}
+    if(editing!=null&&(editing.isBlank()||entries.any{it.id==editing})) IncomeEditor(entries.firstOrNull{it.id==editing},defaultCurrency,busy,failed,{edit=null;failed=false}){value->write({db.incomes().save(value)}){onCompleted();edit=null;month=value.date.take(7);currency="";category="";record="";query=""}}
     if(delete!=null) AlertDialog(onDismissRequest={if(!busy){delete=null;failed=false}},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(enabled=!busy,onClick={delete?.let{id->write({db.incomes().delete(id)}){delete=null}}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(enabled=!busy,onClick={delete=null;failed=false}){Text(stringResource(R.string.back))}})
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         item{Button(onClick={edit="";failed=false},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("+ "+stringResource(R.string.income))}}

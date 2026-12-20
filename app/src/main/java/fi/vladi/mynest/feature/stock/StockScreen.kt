@@ -42,7 +42,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
         return decodeBarcodePixels(pixels,bitmap.width,bitmap.height)
     }finally{bitmap.recycle()}
 }
-@Composable fun StockScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String=""){
+@Composable fun StockScreen(db:NestDatabase,modifier:Modifier=Modifier,initialRecord:String="",onCompleted:()->Unit={}){
     val premium=LocalPremiumUi.current
     val dao=remember(db){db.stock()}
     val products by remember(dao){dao.products()}.collectAsStateWithLifecycle(emptyList())
@@ -74,7 +74,7 @@ internal fun decodeStockCode(bytes:ByteArray):String {
         CapturePhoto(onCancel={mode=""},onGallery=gallery,modifier=modifier,onCaptured={bytes->work{applyCode(bytes)}})
         return
     }
-    if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p,cost->work{db.withTransaction{dao.saveProduct(p);db.saveRecordCost("stock-product",p.id,"supplies",p.id,p.title,cost)};selected=p.id;prefill="";mode=""}})
+    if(mode=="edit")ProductEditor(product,prefill,onClose={mode=""},onSave={p,cost->work{db.withTransaction{dao.saveProduct(p);db.saveRecordCost("stock-product",p.id,"supplies",p.id,p.title,cost)};onCompleted();selected=p.id;prefill="";mode=""}})
     if(product!=null&&(mode=="receive"||mode=="consume"))MovementEditor(product,mode=="receive",onClose={mode=""},onReceive={b,cost->work{db.withTransaction{dao.receive(b);db.saveRecordCost("stock-batch",b.id,"supplies",product.id,product.title,cost)};mode=""}},onConsume={q->work{dao.consume(product.id,q,LocalDate.now().toString());mode=""}})
     if(mode=="delete"&&product!=null)AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.confirm_delete))},confirmButton={TextButton(onClick={work{dao.deleteProduct(product.id);selected="";mode=""}}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={mode=""}){Text(stringResource(R.string.back))}})
     LazyColumn(modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){

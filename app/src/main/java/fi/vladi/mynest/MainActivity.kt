@@ -357,14 +357,14 @@ private sealed interface DatabaseUi {
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
     var linkReturnRoute by rememberSaveable{mutableStateOf("calendar")}
-    val goBack = { route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route=="security") "settings" else "home";linkedRecord="" }
+    val goBack = { val previous = route; route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route=="security") "settings" else "home";linkedRecord=""; if(route=="home"&&previous!="home"&&access.mode==AccessMode.FREE_ONLINE) ads.returnedHome() }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navSections = sections.filter { it.id in setOf("income", "expenses", "settings") && it.id !in settings.dashboard.hidden }
-    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous in setOf("assets","transport","supplies","care","documents","shopping","expenses","income","calendar","utilities","subscriptions","pets","medicine")&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
+    val openRoute: (String) -> Unit = { val previous=route;route = it; query = ""; linkedRecord="";if(it=="home"&&previous!="home"&&access.mode==AccessMode.FREE_ONLINE)ads.returnedHome() }
     val openRecord: (String,String) -> Unit = { module,id -> linkReturnRoute=route;route=module;linkedRecord=id;query="" }
-    val saveEvent: (NestEvent,RecordCost?)->Unit = { value,cost -> scope.launch { try { ready.db.withTransaction{ready.db.calendar().save(value);cost?.let{ready.db.saveRecordCost("calendar",value.id,"calendar",value.id,value.title,it)}};calendarError=false;if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
+    val saveEvent: (NestEvent,RecordCost?)->Unit = { value,cost -> scope.launch { try { ready.db.withTransaction{ready.db.calendar().save(value);cost?.let{ready.db.saveRecordCost("calendar",value.id,"calendar",value.id,value.title,it)}};calendarError=false;ads.completedAction();if(value.reminders.isNotBlank() && Build.VERSION.SDK_INT>=33 && androidx.core.content.ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     val deleteEvent: (String)->Unit = { id -> scope.launch { try { ready.db.calendar().delete(id);calendarError=false } catch(e:CancellationException){throw e} catch(_:Exception){calendarError=true} } }
     CompositionLocalProvider(fi.vladi.mynest.feature.finance.LocalExpenseDb provides ready.db,fi.vladi.mynest.feature.finance.LocalExpenseCurrency provides settings.currency.ifBlank{"EUR"}) {
     Row(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -428,15 +428,15 @@ private sealed interface DatabaseUi {
         } else if(route=="pets") {
             key(route,linkedRecord){PetsScreen(ready.db,Modifier.padding(padding),linkedRecord)}
         } else if (route == "income") {
-            key(route,linkedRecord){IncomeScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord)}
+            key(route,linkedRecord){IncomeScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,ads::completedAction)}
         } else if (route == "expenses") {
-            key(route,linkedRecord){ExpenseOverview(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
+            key(route,linkedRecord){ExpenseOverview(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,ads::completedAction,openRecord)}
         } else if (route == "care") {
             key(route,linkedRecord){CareScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord,openRecord)}
         } else if (route == "shopping") {
             key(route,linkedRecord){ShoppingScreen(ready.db,Modifier.padding(padding),linkedRecord,onStock={id->openRecord("supplies",id)},onDocument={id->openRecord("documents",id)})}
         } else if (route == "supplies") {
-            key(route,linkedRecord){StockScreen(ready.db,Modifier.padding(padding),linkedRecord)}
+            key(route,linkedRecord){StockScreen(ready.db,Modifier.padding(padding),linkedRecord,ads::completedAction)}
         } else if (route == "transport") {
             key(route,linkedRecord){TransportScreen(ready.db,settings.currency.ifBlank{"EUR"},Modifier.padding(padding),linkedRecord){id->openRecord("documents",id)}}
         } else if (route in setOf("assets", "documents", "scan")) {
