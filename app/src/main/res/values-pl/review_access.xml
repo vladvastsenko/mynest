@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Tryb weryfikacji Google Play</string>
+    <string name="review_code">Kod weryfikatora</string>
+    <string name="review_code_invalid">Kod został odrzucony</string>
+    <string name="review_exit">Zakończ tryb weryfikacji</string>
+    <string name="review_sample_notice">Ten tymczasowy obszar zawiera tylko przykładowe dane. Nie wpisuj danych osobowych.</string>
+    <string name="review_sample_home">Przykładowe gospodarstwo</string>
+    <string name="review_backup_notice">Utwórz zaszyfrowaną kopię przykładową i odtwórz ją. Harmonogram jest podglądem; zadania w tle nie są planowane.</string>
+</resources>

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,9 @@ import android.os.SystemClock
 import android.view.WindowManager
 import android.app.KeyguardManager
 import fi.vladi.mynest.reminders.WarrantyNotifications
+import fi.vladi.mynest.review.ReviewCode
+import fi.vladi.mynest.review.ReviewCodeDialog
+import fi.vladi.mynest.review.ReviewWorkspace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,6 +87,17 @@ import java.time.LocalTime
 import java.time.LocalDate
 import java.util.Locale
 import java.util.Currency
+
+@Composable
+internal fun nestThemeColors(chosenTheme: String): ColorScheme {
+    val dark = when(chosenTheme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+    return when(chosenTheme){
+    "ocean"->lightColorScheme(primary=Color(0xFF285F85),background=Color(0xFFEDF5FA),surface=Color.White,onBackground=Color(0xFF163B52))
+    "sand"->lightColorScheme(primary=Color(0xFF895A2B),background=Color(0xFFFFF3DF),surface=Color.White,onBackground=Color(0xFF59402A))
+    "lavender"->lightColorScheme(primary=Color(0xFF725091),background=Color(0xFFF5EFFA),surface=Color.White,onBackground=Color(0xFF403052))
+    else->if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))
+    }
+}
 
 class MainActivity : AppCompatActivity() {
     private lateinit var appLock:AppLock
@@ -120,12 +135,16 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val access by playAccess.state.collectAsStateWithLifecycle()
             var showPlan by rememberSaveable{mutableStateOf(false)}
+            // Deliberately not saveable: a new process or Activity needs the code again.
+            var reviewForm by remember { mutableStateOf(false) }
+            var reviewing by remember { mutableStateOf(false) }
+            val reviewActive = reviewing || reviewForm
 
-            LaunchedEffect(Unit){var lastRefresh=0L;var wasOnline=false;while(true){
+            if (!reviewActive) LaunchedEffect(Unit){var lastRefresh=0L;var wasOnline=false;while(true){
                 playAccess.tick();val online=hasInternet(applicationContext);val now=android.os.SystemClock.elapsedRealtime()
                 if(online&&(!wasOnline||now-lastRefresh>=300_000)){playAccess.refresh();lastRefresh=now};wasOnline=online;delay(3000)
             }}
-            DisposableEffect(Unit){val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
+            DisposableEffect(reviewActive){val observer=LifecycleEventObserver{_,event->if(!reviewActive&&event==Lifecycle.Event.ON_RESUME)playAccess.refresh()};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
             val settings by prefs.values.collectAsStateWithLifecycle(initialValue = null)
             val s = settings
             var profileError by remember{mutableStateOf(false)}
@@ -134,7 +153,8 @@ class MainActivity : AppCompatActivity() {
                 profileError=false
                 try{HomeProfiles.observe(applicationContext).collect{value=it}}catch(e:CancellationException){throw e}catch(_:Exception){profileError=true}
             }
-            LaunchedEffect(requestedHome,profiles?.homes){
+            LaunchedEffect(requestedHome,profiles?.homes,reviewActive){
+                if (reviewActive) return@LaunchedEffect
                 val id=requestedHome
                 if(id.isNotBlank()&&profiles!=null){try{if(profiles!!.homes.any{it.id==id})withContext(Dispatchers.IO){HomeProfiles.select(applicationContext,id)}}catch(e:CancellationException){throw e}catch(_:Exception){profileError=true}finally{requestedHome=""}}
             }
@@ -166,17 +186,11 @@ class MainActivity : AppCompatActivity() {
                     welcomeDone=true
                 }
             }
-            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone){ads.enable(welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
+            LaunchedEffect(access.mode,access.checked,access.error,access.pending,s?.onboarded,locked,welcomeDone,reviewActive){ads.enable(!reviewActive&&welcomeDone&&!locked&&allowAdRequests(access.mode,access.checked,access.error,access.pending,s?.onboarded==true))}
 
             val chosenTheme=effectiveTheme(s?.theme?:"system",access.mode==AccessMode.PREMIUM)
-            val dark = when(chosenTheme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             val scope = rememberCoroutineScope()
-            val colors=when(chosenTheme){
-                "ocean"->lightColorScheme(primary=Color(0xFF285F85),background=Color(0xFFEDF5FA),surface=Color.White,onBackground=Color(0xFF163B52))
-                "sand"->lightColorScheme(primary=Color(0xFF895A2B),background=Color(0xFFFFF3DF),surface=Color.White,onBackground=Color(0xFF59402A))
-                "lavender"->lightColorScheme(primary=Color(0xFF725091),background=Color(0xFFF5EFFA),surface=Color.White,onBackground=Color(0xFF403052))
-                else->if(dark) darkColorScheme(primary = Color(0xFFA8CBB4), background = Color(0xFF202923), surface = Color(0xFF29342D)) else lightColorScheme(primary = Color(0xFF466F59), background = Color(0xFFF7F4ED), surface = Color.White, onBackground = Color(0xFF30493C))
-            }
+            val colors = nestThemeColors(chosenTheme)
             MaterialTheme(colorScheme=colors) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     if(profileError) Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.Center){Text(stringResource(R.string.database_unavailable));Button(onClick={profileRetry++}){Text(stringResource(R.string.retry))};var reset by remember{mutableStateOf(false)};TextButton(onClick={reset=true}){Text(stringResource(R.string.sec_delete_all))};if(reset)DeleteDataDialog(this@MainActivity){reset=false}}
@@ -194,9 +208,19 @@ class MainActivity : AppCompatActivity() {
                     }
                     else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
+                    else if (reviewing) CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
+                        ReviewWorkspace { reviewing = false }
+                    }
                     else {
                         if(access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
-                        if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester){showPlan=false}
+                        if (reviewForm) ReviewCodeDialog(onDismiss = { reviewForm = false }, onAccepted = {
+                            reviewForm = false
+                            showPlan = false
+                            reviewing = true
+                        })
+                        else if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester,
+                            openReview = if (ReviewCode.configured) ({ reviewForm = true }) else null
+                        ){showPlan=false}
                     }
                 }
             }

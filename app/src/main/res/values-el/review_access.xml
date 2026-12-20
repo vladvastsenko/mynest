@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Λειτουργία ελέγχου Google Play</string>
+    <string name="review_code">Κωδικός ελέγχου</string>
+    <string name="review_code_invalid">Ο κωδικός δεν έγινε δεκτός</string>
+    <string name="review_exit">Έξοδος από τη λειτουργία ελέγχου</string>
+    <string name="review_sample_notice">Ο προσωρινός χώρος περιέχει μόνο ενδεικτικά δεδομένα. Μην εισάγετε προσωπικά δεδομένα.</string>
+    <string name="review_sample_home">Ενδεικτικό νοικοκυριό</string>
+    <string name="review_backup_notice">Δημιουργήστε και επαναφέρετε κρυπτογραφημένο δείγμα αντιγράφου. Το χρονοδιάγραμμα είναι προεπισκόπηση· δεν προγραμματίζονται εργασίες παρασκηνίου.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Modo de revisión de Google Play</string>
+    <string name="review_code">Código de revisión</string>
+    <string name="review_code_invalid">Código no aceptado</string>
+    <string name="review_exit">Salir del modo de revisión</string>
+    <string name="review_sample_notice">Este espacio temporal solo contiene datos de ejemplo. No introduzcas datos personales.</string>
+    <string name="review_sample_home">Hogar de ejemplo</string>
+    <string name="review_backup_notice">Crea y restaura una copia cifrada de ejemplo. La programación es una vista previa; no se programan tareas en segundo plano.</string>
+</resources>

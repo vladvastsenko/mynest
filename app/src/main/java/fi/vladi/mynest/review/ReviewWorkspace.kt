@@ -1,0 +1,262 @@
+package fi.vladi.mynest.review
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.room.Room
+import androidx.room.withTransaction
+import fi.vladi.mynest.R
+import fi.vladi.mynest.data.*
+import fi.vladi.mynest.feature.care.ExpenseOverview
+import fi.vladi.mynest.feature.finance.IncomeScreen
+import fi.vladi.mynest.feature.finance.LocalExpenseCurrency
+import fi.vladi.mynest.feature.finance.LocalExpenseDb
+import fi.vladi.mynest.feature.inventory.InventoryScreen
+import fi.vladi.mynest.feature.security.SecretField
+import fi.vladi.mynest.feature.stock.ShoppingScreen
+import fi.vladi.mynest.feature.stock.StockScreen
+import fi.vladi.mynest.feature.transport.TransportScreen
+import fi.vladi.mynest.monetization.LocalPremiumUi
+import fi.vladi.mynest.monetization.PremiumUi
+import fi.vladi.mynest.nestThemeColors
+import fi.vladi.mynest.security.BackupSettings
+import fi.vladi.mynest.security.BackupStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.time.LocalDate
+
+// Neither the real household registry nor NestDatabase.get() is used in this workspace.
+internal fun newReviewDatabase(context: Context): NestDatabase =
+    Room.inMemoryDatabaseBuilder(context.applicationContext, NestDatabase::class.java).build()
+
+internal suspend fun seedReviewDatabase(context: Context, db: NestDatabase) {
+    val sample = context.getString(R.string.review_sample_home)
+    val today = LocalDate.now()
+    val product = StockProduct(id = "review-stock", title = "$sample · 01", unit = "kg", minimum = "3")
+    val asset = Asset(id = "review-asset", title = "$sample · 02", priceMinor = 1200, purchased = today.toString())
+    db.withTransaction {
+        db.households().save(Household(displayName = sample))
+        db.stock().saveProduct(product)
+        db.stock().receive(StockBatch(productId = product.id, received = today.minusDays(8).toString(), quantity = "6"))
+        db.stock().consume(product.id, "1", today.minusDays(6).toString())
+        db.stock().consume(product.id, "2", today.minusDays(3).toString())
+        db.shopping().save(ShoppingItem(title = product.title, quantity = "1", unit = product.unit, productId = product.id))
+        db.shopping().insertPurchase(ConfirmedPurchase("review-purchase-1", product.title, today.minusDays(7).toString(), "1", product.unit))
+        db.shopping().insertPurchase(ConfirmedPurchase("review-purchase-2", product.title, today.toString(), "2", product.unit))
+        db.inventory().saveAsset(asset)
+        db.transport().saveVehicle(Vehicle(id = "review-vehicle", title = "$sample · 03"))
+        db.finance().save(ManualExpense(id = "review-expense", title = "$sample · 04", date = today.minusMonths(1).toString(), currency = "EUR", minor = 1490, category = "shopping"))
+        db.incomes().save(Income(title = "$sample · 05", date = today.toString(), currency = "EUR", minor = 7900))
+    }
+    // Generated sample for bundled offline OCR; contains no real merchant or customer.
+    val bitmap = Bitmap.createBitmap(640, 380, Bitmap.Config.ARGB_8888)
+    try {
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 34f }
+        listOf("SAMPLE MARKET", today.toString(), "Sample product     EUR 14.90", "TOTAL                   EUR 14.90").forEachIndexed { index, text ->
+            canvas.drawText(text, 28f, 62f * (index + 1), paint)
+        }
+        val bytes = ByteArrayOutputStream().use { out ->
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
+            out.toByteArray()
+        }
+        try {
+            DocumentStore(context, db).importBytes(bytes, context.getString(R.string.receipt_category), asset.id)
+        } finally {
+            bytes.fill(0)
+        }
+    } finally {
+        bitmap.recycle()
+    }
+}
+
+private data class SampleHome(val db: NestDatabase, val name: String)
+private val reviewTools = listOf(
+    "stock" to R.string.supplies, "shopping" to R.string.shopping,
+    "expenses" to R.string.expenses, "income" to R.string.income,
+    "assets" to R.string.assets, "transport" to R.string.transport,
+    "documents" to R.string.documents, "scan" to R.string.scan,
+    "backup" to R.string.sec_title, "households" to R.string.premium_homes,
+    "themes" to R.string.premium_themes,
+)
+
+@Composable
+internal fun ReviewWorkspace(onExit: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val fallbackName = stringResource(R.string.review_sample_home)
+    val homes = remember(context) { mutableStateListOf(SampleHome(newReviewDatabase(context), fallbackName)) }
+    val initial = homes.first().db
+    DisposableEffect(homes) {
+        onDispose { homes.forEach { runCatching { it.db.close() } } }
+    }
+    var initialized by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(initial) {
+        try {
+            seedReviewDatabase(context, initial)
+            initialized = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            failed = true
+        }
+    }
+    var index by remember { mutableIntStateOf(0) }
+    var route by remember { mutableStateOf("") }
+    var linkedId by remember { mutableStateOf("") }
+    var theme by remember { mutableStateOf("system") }
+    val home = homes[index]
+    BackHandler { if (route.isBlank()) onExit() else { route = ""; linkedId = "" } }
+    MaterialTheme(colorScheme = nestThemeColors(theme)) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(stringResource(R.string.review_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("review_workspace"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (route.isNotBlank()) TextButton(onClick = { route = ""; linkedId = "" }, modifier = Modifier.testTag("review_back")) { Text(stringResource(R.string.back)) }
+                        TextButton(onClick = onExit, modifier = Modifier.testTag("review_exit")) { Text(stringResource(R.string.review_exit)) }
+                    }
+                }
+                HorizontalDivider()
+                if (!initialized) {
+                    if (failed) Text(stringResource(R.string.operation_failed), Modifier.padding(16.dp))
+                    else LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else {
+                    val body = Modifier.weight(1f)
+                    // UI-only capability for this separate workspace; never a purchased entitlement.
+                    CompositionLocalProvider(
+                        LocalPremiumUi provides PremiumUi(true, {}),
+                        LocalExpenseDb provides home.db,
+                        LocalExpenseCurrency provides "EUR",
+                    ) {
+                        key(home.db, route, linkedId) {
+                            when (route) {
+                                "stock" -> StockScreen(home.db, body, linkedId)
+                                "shopping" -> ShoppingScreen(home.db, body, linkedId,
+                                    onStock = { linkedId = it; route = "stock" },
+                                    onDocument = { linkedId = it; route = "documents" })
+                                "expenses" -> ExpenseOverview(home.db, "EUR", body, linkedId) { target, id ->
+                                    if (target in reviewTools.map { it.first }) { linkedId = id; route = target }
+                                }
+                                "income" -> IncomeScreen(home.db, "EUR", body)
+                                "assets", "documents", "scan" -> InventoryScreen(home.db, route, "EUR", body, linkedId, bundledReviewOcrOnly = true)
+                                "transport" -> TransportScreen(home.db, "EUR", body) { linkedId = it; route = "documents" }
+                                "backup" -> ReviewBackup(home.db, body)
+                                "themes" -> Column(body.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("system" to R.string.system, "ocean" to R.string.theme_ocean, "sand" to R.string.theme_sand, "lavender" to R.string.theme_lavender).forEach { (kind, label) ->
+                                        FilterChip(selected = theme == kind, onClick = { theme = kind }, label = { Text(stringResource(label)) })
+                                    }
+                                }
+                                "households" -> LazyColumn(body.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+                                    items(homes.indices.toList()) { i ->
+                                        FilterChip(selected = i == index, onClick = { index = i; linkedId = "" }, label = { Text(homes[i].name) })
+                                    }
+                                    item {
+                                        Button(enabled = homes.size < 5, onClick = {
+                                            homes.add(SampleHome(newReviewDatabase(context), fallbackName + " · " + (homes.size + 1)))
+                                            index = homes.lastIndex
+                                        }, modifier = Modifier.testTag("review_add_household")) {
+                                            Text("+ " + stringResource(R.string.premium_homes))
+                                        }
+                                    }
+                                }
+                                else -> LazyColumn(body.fillMaxWidth().testTag("review_tool_list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    item { Text(stringResource(R.string.review_sample_notice)); Text(home.name, style = MaterialTheme.typography.titleMedium) }
+                                    items(reviewTools) { (id, label) ->
+                                        OutlinedButton(onClick = { route = id }, modifier = Modifier.fillMaxWidth().testTag("review_$id")) {
+                                            Text(stringResource(label))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private class BoundedReviewBackup : ByteArrayOutputStream() {
+    private val limit = 8 * 1024 * 1024
+    override fun write(b: Int) { require(size() < limit); super.write(b) }
+    override fun write(b: ByteArray, off: Int, len: Int) { require(len <= limit - size()); super.write(b, off, len) }
+    fun clear() { buf.fill(0); reset() }
+}
+
+@Composable
+private fun ReviewBackup(db: NestDatabase, modifier: Modifier) {
+    val context = LocalContext.current.applicationContext
+    val language = fi.vladi.mynest.core.suggestedLanguage(LocalConfiguration.current.locales[0].language)
+    val scope = rememberCoroutineScope()
+    var password by remember { mutableStateOf("") }
+    var result by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var days by remember { mutableIntStateOf(7) }
+    val encrypted = remember(db) { mutableStateOf<ByteArray?>(null) }
+    DisposableEffect(encrypted) { onDispose { encrypted.value?.fill(0); encrypted.value = null } }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.review_backup_notice))
+        Column(Modifier.testTag("review_backup_password")) {
+            SecretField(password, { password = it.take(256) }, R.string.sec_password, enabled = !busy)
+        }
+        Button(enabled = password.length in 4..256 && !busy, onClick = {
+            val secret = password.toCharArray()
+            password = ""
+            busy = true; result = 0
+            scope.launch {
+                val temporary = BoundedReviewBackup()
+                try {
+                    BackupStore(context, db).exportTo(temporary, secret, BackupSettings(Settings(onboarded = true), language))
+                    val bytes = temporary.toByteArray()
+                    encrypted.value?.fill(0)
+                    encrypted.value = bytes
+                    result = R.string.sec_backup_done
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { result = R.string.operation_failed }
+                finally { temporary.clear(); secret.fill('\u0000'); busy = false }
+            }
+        }, modifier = Modifier.testTag("review_create_backup")) { Text(stringResource(R.string.sec_create_backup)) }
+        OutlinedButton(enabled = encrypted.value != null && password.length in 4..256 && !busy, onClick = {
+            val bytes = encrypted.value?.copyOf() ?: return@OutlinedButton
+            val secret = password.toCharArray()
+            password = ""
+            busy = true; result = 0
+            scope.launch {
+                try {
+                    BackupStore(context, db).restoreFrom(bytes.inputStream(), secret)
+                    // Never apply the demonstration journal to the real SettingsRepository.
+                    db.restoreJournal().clear()
+                    result = R.string.sec_restore_done
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { result = R.string.operation_failed }
+                finally { bytes.fill(0); secret.fill('\u0000'); busy = false }
+            }
+        }, modifier = Modifier.testTag("review_restore_backup")) { Text(stringResource(R.string.sec_restore)) }
+        Text(stringResource(R.string.auto_backup_title), style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(days == 1, { days = 1 }, { Text(stringResource(R.string.repeat_daily)) })
+            FilterChip(days == 7, { days = 7 }, { Text(stringResource(R.string.repeat_weekly)) })
+        }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (result != 0) Text(stringResource(result), modifier = Modifier.testTag("review_backup_result"))
+    }
+}

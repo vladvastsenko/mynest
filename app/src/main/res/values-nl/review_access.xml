@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Beoordelingsmodus voor Google Play</string>
+    <string name="review_code">Beoordelingscode</string>
+    <string name="review_code_invalid">Code niet geaccepteerd</string>
+    <string name="review_exit">Beoordelingsmodus afsluiten</string>
+    <string name="review_sample_notice">Deze tijdelijke werkruimte bevat alleen voorbeeldgegevens. Voer geen persoonsgegevens in.</string>
+    <string name="review_sample_home">Voorbeeldhuishouden</string>
+    <string name="review_backup_notice">Maak een versleutelde voorbeeldback-up en herstel deze. De planning is een voorbeeld; er worden geen achtergrondtaken ingepland.</string>
+</resources>

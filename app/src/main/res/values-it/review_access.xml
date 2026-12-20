@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Modalità di verifica Google Play</string>
+    <string name="review_code">Codice di verifica</string>
+    <string name="review_code_invalid">Codice non accettato</string>
+    <string name="review_exit">Esci dalla modalità di verifica</string>
+    <string name="review_sample_notice">Questo spazio temporaneo contiene solo dati di esempio. Non inserire dati personali.</string>
+    <string name="review_sample_home">Famiglia di esempio</string>
+    <string name="review_backup_notice">Crea e ripristina una copia di esempio crittografata. La pianificazione è solo dimostrativa; non vengono programmate attività in background.</string>
+</resources>

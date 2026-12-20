@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Granskningsläge för Google Play</string>
+    <string name="review_code">Granskarkod</string>
+    <string name="review_code_invalid">Koden godtogs inte</string>
+    <string name="review_exit">Avsluta granskningsläget</string>
+    <string name="review_sample_notice">Den tillfälliga arbetsytan innehåller bara exempeldata. Ange inga personuppgifter.</string>
+    <string name="review_sample_home">Exempelhushåll</string>
+    <string name="review_backup_notice">Skapa och återställ en krypterad exempelkopia. Tidsinställningarna är förhandsvisning; inga bakgrundsjobb schemaläggs.</string>
+</resources>

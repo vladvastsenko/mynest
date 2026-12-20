@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Način pregleda za Google Play</string>
+    <string name="review_code">Kod za pregled</string>
+    <string name="review_code_invalid">Kod nije prihvaćen</string>
+    <string name="review_exit">Izađi iz načina pregleda</string>
+    <string name="review_sample_notice">Ovaj privremeni prostor sadrži samo ogledne podatke. Ne unosite osobne podatke.</string>
+    <string name="review_sample_home">Ogledno kućanstvo</string>
+    <string name="review_backup_notice">Izradite i vratite šifriranu oglednu kopiju. Raspored je samo pregled; ne zakazuju se pozadinski zadaci.</string>
+</resources>

@@ -36,7 +36,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
     if(period.days!=0)measures.add(Measure(period.days,MeasureUnit.DAY))
     MeasureFormat.getInstance(locale,MeasureFormat.FormatWidth.WIDE).formatMeasures(*measures.toTypedArray())
 }.getOrDefault(raw)
-@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,authenticate:((Boolean)->Unit)->Unit,onClose:()->Unit){
+@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,authenticate:((Boolean)->Unit)->Unit,openReview:(()->Unit)?=null,onClose:()->Unit){
     val locale=LocalConfiguration.current.locales[0]
     var showPrivacy by remember{mutableStateOf(false)}
     var reset by remember{mutableStateOf(false)}
@@ -67,6 +67,10 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     }
                 }
                 if(blocked)Text(stringResource(R.string.free_needs_internet),modifier=Modifier.testTag("free_offline_gate"),color=MaterialTheme.colorScheme.error)
+                if (openReview != null) OutlinedButton(
+                    onClick = openReview,
+                    modifier = Modifier.fillMaxWidth().testTag("review_open"),
+                ) { Text(stringResource(R.string.review_title)) }
                 if(state.localTrial!=LocalTrial.HIDDEN) {
                     var trialError by remember { mutableStateOf(false) }
                     if(state.localTrial!=LocalTrial.ENDED) Text(stringResource(R.string.local_trial_terms),style=MaterialTheme.typography.bodyMedium)
