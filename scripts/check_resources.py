@@ -3,6 +3,10 @@ import re
 import xml.etree.ElementTree as ET
 
 root = Path("app/src/main/res")
+# Third-party subscription marks are for developer previews only.
+for path in Path("app/src").glob("*/res/**/sub_brand_*"):
+    assert path.relative_to("app/src").parts[0] == "debug", path
+
 expected = {"en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv","nl","pt","cs","sk","hu","ro","bg","hr","sl","el","uk"}
 ns = "{http://schemas.android.com/apk/res/android}"
 def strings(p):

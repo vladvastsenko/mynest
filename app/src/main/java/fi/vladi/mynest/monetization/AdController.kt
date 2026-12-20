@@ -2,6 +2,7 @@ package fi.vladi.mynest.monetization
 
 import android.app.Activity
 import android.os.SystemClock
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
@@ -76,17 +77,45 @@ internal class AdController(private val activity:Activity){
         ad.show(activity)
     }
 }
+private const val BANNER_LOG_TAG = "MyNestAds"
+
 @Composable internal fun HomeBanner(controller:AdController){
     if(!controller.ready)return
     val context=LocalContext.current
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical=8.dp)){
+    BoxWithConstraints(Modifier.fillMaxWidth()){
         val width=maxWidth.value.toInt().coerceAtLeast(1)
-        val view=remember(width){AdView(context).apply{
+        val view=remember(context,width){AdView(context).apply{
             adUnitId=BuildConfig.ADMOB_BANNER_ID
             setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context,width))
-            loadAd(AdRequest.Builder().build())
         }}
-        DisposableEffect(view){onDispose{view.destroy()}}
-        AndroidView(factory={view},modifier=Modifier.fillMaxWidth().height(view.adSize!!.height.dp))
+        var loaded by remember(view){mutableStateOf(false)}
+        DisposableEffect(view){
+            view.adListener=object:AdListener(){
+                override fun onAdLoaded(){
+                    loaded=true
+                    Log.i(BANNER_LOG_TAG,"Home banner loaded")
+                }
+                override fun onAdFailedToLoad(error:LoadAdError){
+                    loaded=false
+                    val reason=when(error.code){
+                        AdRequest.ERROR_CODE_INTERNAL_ERROR->"internal SDK error"
+                        AdRequest.ERROR_CODE_INVALID_REQUEST->"invalid request"
+                        AdRequest.ERROR_CODE_NETWORK_ERROR->"network error"
+                        AdRequest.ERROR_CODE_NO_FILL->"no ad returned"
+                        else->"other SDK error"
+                    }
+                    // Do not log the SDK response, creative, request/ad IDs or user data.
+                    Log.w(BANNER_LOG_TAG,"Home banner load failed: ${error.code} ($reason)")
+                }
+            }
+            view.loadAd(AdRequest.Builder().build())
+            onDispose{
+                view.adListener=object:AdListener(){}
+                view.destroy()
+            }
+        }
+        // Keep the SDK view mounted while a request is pending, but do not reserve
+        // banner space until there is an ad to display.
+        AndroidView(factory={view},modifier=Modifier.fillMaxWidth().height(if(loaded)view.adSize!!.height.dp else 0.dp))
     }
 }

@@ -35,7 +35,7 @@ import java.util.UUID
 import java.util.Locale
 
 @Composable
-fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier: Modifier = Modifier, initialRecord:String="") {
+fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier: Modifier = Modifier, initialRecord:String="", bundledReviewOcrOnly: Boolean = false) {
     val premium=LocalPremiumUi.current
     val context = LocalContext.current.applicationContext
     val dao = db.inventory()
@@ -116,7 +116,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
             loadedAssets == null || loadedDocuments == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
             selectedDoc != null && document == null -> TextButton(onClick={selectedDoc=null}){Text(stringResource(R.string.back))}
             selectedAsset != null && asset == null -> TextButton(onClick={selectedAsset=null;editing=false}){Text(stringResource(R.string.back))}
-            document != null -> DocumentEditor(document, store, db, assets, busy, initialTitle=if(document.id==unnamedPhotoId)"" else document.title, onBack = { selectedDoc = null; unnamedPhotoId=null },
+            document != null -> DocumentEditor(document, store, db, assets, busy, bundledReviewOcrOnly, initialTitle=if(document.id==unnamedPhotoId)"" else document.title, onBack = { selectedDoc = null; unnamedPhotoId=null },
                 onSave = { updated,cost -> perform { db.withTransaction{dao.updateDocument(updated);cost?.let{db.saveRecordCost("document",updated.id,"documents",updated.id,updated.title,it,updated.id)}}; selectedDoc = null; unnamedPhotoId=null } },
                 onDelete = { perform { dao.deleteDocument(document.id); selectedDoc = null; unnamedPhotoId=null } },
                 onLink = { id -> perform { dao.link(AssetDocument(id, document.id)) } },
@@ -308,7 +308,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     },confirmButton={TextButton(onClick={value?.let(onSave)},enabled=value!=null){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.back))}})
 }
 
-@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,db:NestDatabase,assets:List<Asset>,busy:Boolean,initialTitle:String,onBack:()->Unit,onSave:(NestDocument,RecordCost?)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints,RecordCost?)->Unit) {
+@Composable private fun DocumentEditor(document:NestDocument,store:DocumentStore,db:NestDatabase,assets:List<Asset>,busy:Boolean,bundledReviewOcrOnly:Boolean,initialTitle:String,onBack:()->Unit,onSave:(NestDocument,RecordCost?)->Unit,onDelete:()->Unit,onLink:(String)->Unit,onExport:()->Unit,onCreateAsset:(NestDocument,PlateHints,RecordCost?)->Unit) {
     var title by rememberSaveable(document.id){mutableStateOf(initialTitle)}
     var tags by rememberSaveable(document.id){mutableStateOf(document.tags)}
     var expires by rememberSaveable(document.id){mutableStateOf(document.expiresOn)}
@@ -318,7 +318,8 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val builtinCategories = documentCategories
     val categoryLabel = builtinCategories[category]?.let { stringResource(it) } ?: category
     val context = LocalContext.current.applicationContext
-    val defaultLanguage = suggestedLanguage(LocalConfiguration.current.locales[0].language)
+    val selectableOcrLanguages = if (bundledReviewOcrOnly) languages.filter { it.tag in setOf("en", "ru", "de", "fr") } else languages
+    val defaultLanguage = if (bundledReviewOcrOnly) "en" else suggestedLanguage(LocalConfiguration.current.locales[0].language)
     var ocrLanguage by rememberSaveable { mutableStateOf(defaultLanguage) }
     var chooseOcr by rememberSaveable { mutableStateOf(false) }
     var ocrBusy by remember { mutableStateOf(false) }
@@ -377,7 +378,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
     val valid=title.isNotBlank() && runCatching{parseIsoDate(expires)}.isSuccess
     if(confirm) ConfirmDelete({confirm=false}){confirm=false;onDelete()}
     if(chooseCategory) AlertDialog(onDismissRequest={chooseCategory=false},title={Text(stringResource(R.string.item_category))},text={LazyColumn{items(builtinCategories.entries.toList()){(id,res)->TextButton(onClick={category=id;chooseCategory=false}){Text(stringResource(res))}};item{TextButton(onClick={category="";chooseCategory=false}){Text(stringResource(R.string.custom_category))}}}},confirmButton={TextButton(onClick={chooseCategory=false}){Text(stringResource(R.string.back))}})
-    if(chooseOcr) AlertDialog(onDismissRequest={chooseOcr=false},title={Text(stringResource(R.string.ocr_language))},text={LazyColumn{items(languages){lang->TextButton(onClick={ocrLanguage=lang.tag;chooseOcr=false}){Text(lang.label)}}}},confirmButton={TextButton(onClick={chooseOcr=false}){Text(stringResource(R.string.back))}})
+    if(chooseOcr) AlertDialog(onDismissRequest={chooseOcr=false},title={Text(stringResource(R.string.ocr_language))},text={LazyColumn{items(selectableOcrLanguages){lang->TextButton(onClick={ocrLanguage=lang.tag;chooseOcr=false}){Text(lang.label)}}}},confirmButton={TextButton(onClick={chooseOcr=false}){Text(stringResource(R.string.back))}})
     if(link) AlertDialog(onDismissRequest={link=false},title={Text(stringResource(R.string.link_document))},text={LazyColumn{items(assets){a->TextButton(onClick={onLink(a.id);link=false}){Text(a.title)}}}},confirmButton={TextButton(onClick={link=false}){Text(stringResource(R.string.back))}})
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item { Thumbnail(document,store,Modifier.fillMaxWidth().heightIn(min=140.dp,max=420.dp),page,1600) }
@@ -390,7 +391,7 @@ fun InventoryScreen(db: NestDatabase, route: String, currency: String, modifier:
         item { Field(expires,{expires=it},R.string.expiry_date);Text("YYYY-MM-DD") }
         item {
             OutlinedButton(onClick={chooseOcr=true},enabled=!ocrBusy&&!downloading){Text(stringResource(R.string.ocr_language)+": "+languages.first{it.tag==ocrLanguage}.label)}
-            if(!modelReady){
+            if(!modelReady && !bundledReviewOcrOnly){
                 Text(stringResource(R.string.ocr_model_notice),style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(enabled=!downloading&&!ocrBusy,onClick={
                     downloading=true;ocrFailed=false

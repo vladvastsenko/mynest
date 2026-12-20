@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Režim kontroly Google Play</string>
+    <string name="review_code">Kód kontroly</string>
+    <string name="review_code_invalid">Kód nebol prijatý</string>
+    <string name="review_exit">Ukončiť režim kontroly</string>
+    <string name="review_sample_notice">Tento dočasný priestor obsahuje len ukážkové údaje. Nezadávajte osobné údaje.</string>
+    <string name="review_sample_home">Ukážková domácnosť</string>
+    <string name="review_backup_notice">Vytvorte a obnovte šifrovanú ukážkovú zálohu. Rozvrh je len ukážka; úlohy na pozadí sa nenaplánujú.</string>
+</resources>

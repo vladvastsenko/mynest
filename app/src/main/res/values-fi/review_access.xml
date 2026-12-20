@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Google Playn tarkistustila</string>
+    <string name="review_code">Tarkistajan koodi</string>
+    <string name="review_code_invalid">Koodia ei hyväksytty</string>
+    <string name="review_exit">Poistu tarkistustilasta</string>
+    <string name="review_sample_notice">Väliaikainen työtila sisältää vain esimerkkitietoja. Älä syötä henkilötietoja.</string>
+    <string name="review_sample_home">Esimerkkitalous</string>
+    <string name="review_backup_notice">Luo ja palauta salattu esimerkkivarmuuskopio. Aikatauluasetukset ovat esikatselua; taustatehtäviä ei ajasteta.</string>
+</resources>

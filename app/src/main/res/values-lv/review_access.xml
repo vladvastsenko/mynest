@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Google Play pārbaudes režīms</string>
+    <string name="review_code">Pārbaudes kods</string>
+    <string name="review_code_invalid">Kods nav pieņemts</string>
+    <string name="review_exit">Iziet no pārbaudes režīma</string>
+    <string name="review_sample_notice">Šajā pagaidu darbvietā ir tikai parauga dati. Neievadiet personas datus.</string>
+    <string name="review_sample_home">Parauga mājsaimniecība</string>
+    <string name="review_backup_notice">Izveidojiet un atjaunojiet šifrētu parauga dublējumu. Grafiks ir tikai priekšskatījums; fona uzdevumi netiek ieplānoti.</string>
+</resources>

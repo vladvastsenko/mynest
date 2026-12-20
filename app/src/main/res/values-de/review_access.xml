@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Prüfmodus für Google Play</string>
+    <string name="review_code">Prüfcode</string>
+    <string name="review_code_invalid">Code nicht akzeptiert</string>
+    <string name="review_exit">Prüfmodus verlassen</string>
+    <string name="review_sample_notice">Dieser vorübergehende Bereich enthält nur Beispieldaten. Gib keine personenbezogenen Daten ein.</string>
+    <string name="review_sample_home">Beispielhaushalt</string>
+    <string name="review_backup_notice">Erstelle eine verschlüsselte Beispielsicherung und stelle sie wieder her. Der Zeitplan ist eine Vorschau; es werden keine Hintergrundaufgaben geplant.</string>
+</resources>
