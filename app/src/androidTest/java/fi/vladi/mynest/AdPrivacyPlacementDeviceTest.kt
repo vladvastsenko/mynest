@@ -31,14 +31,13 @@ class AdPrivacyPlacementDeviceTest {
             compose.waitUntil(10_000L) { compose.onAllNodes(list).fetchSemanticsNodes().isNotEmpty() }
 
             // Isolate layout from country, ad account and remote UMP configuration. No real ad click.
-            lateinit var shownByUmp: MutableState<Boolean>
             scenario.onActivity { activity ->
                 val ads = MainActivity::class.java.getDeclaredField("ads").let {
                     it.isAccessible = true
                     it.get(activity)!!
                 }
                 @Suppress("UNCHECKED_CAST")
-                shownByUmp = ads.javaClass.getDeclaredField("privacyRequired\$delegate").let {
+                val shownByUmp = ads.javaClass.getDeclaredField("privacyRequired\$delegate").let {
                     it.isAccessible = true
                     it.get(ads) as MutableState<Boolean>
                 }
@@ -51,7 +50,6 @@ class AdPrivacyPlacementDeviceTest {
             compose.onNode(options).assertIsDisplayed()
 
             val privacy = hasText(title) and hasClickAction()
-            compose.onNode(list).performScrollToNode(privacy)
             val button = compose.onNode(privacy).assertIsDisplayed()
             val remaining = compose.onNode(options).fetchSemanticsNode().boundsInRoot.top
             assertTrue("Ad privacy belongs below the privacy navigation", button.fetchSemanticsNode().boundsInRoot.bottom <= remaining)
