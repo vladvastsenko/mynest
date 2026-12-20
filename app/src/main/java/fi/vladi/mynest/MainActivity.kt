@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -207,7 +208,9 @@ class MainActivity : AppCompatActivity() {
                     }
                     else if(s.onboarded&&!welcomeDone) WelcomeArtwork(if(locked||welcomeName.isBlank()) hello else "$hello, $welcomeName!")
                     else if(locked) UnlockScreen(this@MainActivity,appLock){locked=false;updateSecureWindow()}
-                    else if (reviewing) ReviewWorkspace { reviewing = false }
+                    else if (reviewing) CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
+                        ReviewWorkspace { reviewing = false }
+                    }
                     else {
                         if(access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
                         if (reviewForm) ReviewCodeDialog(onDismiss = { reviewForm = false }, onAccepted = {

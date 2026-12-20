@@ -9,7 +9,7 @@
 
 ## App access text (English)
 
-Open MyNest. Confirm the initial language if prompted. Tap the Premium crown, then select **Google Play review mode**. If the device is offline, the free-plan screen also offers **Google Play review mode**. Enter the reusable code in this App access entry and tap **Continue**. This opens a separate sample household. You do not need a MyNest account, payment, trial, or personal documents. Use **Exit review mode** to return to the ordinary app; temporary data is deleted when the workspace closes. The code can be used again.
+Open MyNest. Confirm the initial language if prompted. Tap the Premium crown, then select **Google Play review mode**. If the device is offline, the free-plan screen also offers **Google Play review mode**. Enter the reusable code in this App access entry and tap **Continue**. This opens a separate sample household. You do not need a MyNest account, payment, trial, or personal documents. Use **Exit review mode** to return to the ordinary app; temporary app data is discarded when the workspace closes. Files explicitly exported with Android's file picker remain in the selected destination. The code can be used again.
 
 - **Stock:** open the sample product to see the actual depletion forecast.
 - **Shopping:** open Smart suggestions for purchasing suggestions and the suggested weekly basket.
