@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Во временной рабочей области только демонстрационные данные. Не вводите личные сведения.</string>
     <string name="review_sample_home">Демонстрационное хозяйство</string>
     <string name="review_backup_notice">Создайте и восстановите зашифрованную копию примера. Настройки расписания показаны для ознакомления; фоновые задачи не запускаются.</string>
+    <string name="about_mynest">О приложении</string>
 </resources>

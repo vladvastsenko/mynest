@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Quick guide</string>
+    <string name="help_guide_body">Choose a section on the home screen and tap the add button to create your first entry.\n\nPhotograph a receipt in Shopping or import it into Documents. Check the details before adding a receipt to Expenses.\n\nUse the Calendar for reminders. To keep a copy of your records, open the backup settings.</string>
+    <string name="help_guide_online">Full guide online</string>
+</resources>

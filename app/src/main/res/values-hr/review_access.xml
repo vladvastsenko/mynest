@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Ovaj privremeni prostor sadrži samo ogledne podatke. Ne unosite osobne podatke.</string>
     <string name="review_sample_home">Ogledno kućanstvo</string>
     <string name="review_backup_notice">Izradite i vratite šifriranu oglednu kopiju. Raspored je samo pregled; ne zakazuju se pozadinski zadaci.</string>
+    <string name="about_mynest">O aplikaciji</string>
 </resources>

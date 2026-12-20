@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Questo spazio temporaneo contiene solo dati di esempio. Non inserire dati personali.</string>
     <string name="review_sample_home">Famiglia di esempio</string>
     <string name="review_backup_notice">Crea e ripristina una copia di esempio crittografata. La pianificazione è solo dimostrativa; non vengono programmate attività in background.</string>
+    <string name="about_mynest">Informazioni sull’app</string>
 </resources>

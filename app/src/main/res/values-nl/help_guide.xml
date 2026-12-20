@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Beknopte handleiding</string>
+    <string name="help_guide_body">Kies een onderdeel op het startscherm en tik op de toevoegknop om je eerste item te maken.\n\nFotografeer een bon bij Boodschappen of importeer hem in Documenten. Controleer de gegevens voordat je de bon aan je uitgaven toevoegt.\n\nMaak herinneringen aan in de agenda. Open de instellingen voor reservekopieën om een kopie van je items te bewaren.</string>
+    <string name="help_guide_online">Volledige handleiding op het web (EN)</string>
+</resources>

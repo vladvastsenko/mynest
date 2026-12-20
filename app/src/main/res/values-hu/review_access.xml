@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Ez az ideiglenes munkaterület csak mintaadatokat tartalmaz. Ne adjon meg személyes adatokat.</string>
     <string name="review_sample_home">Mintaháztartás</string>
     <string name="review_backup_notice">Készítsen és állítson vissza titkosított mintamentést. Az ütemezés csak előnézet; háttérfeladatok nem indulnak.</string>
+    <string name="about_mynest">Az alkalmazás névjegye</string>
 </resources>

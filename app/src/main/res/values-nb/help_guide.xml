@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Hurtigveiledning</string>
+    <string name="help_guide_body">Velg en seksjon på startskjermen, og trykk på legg til-knappen for å opprette den første oppføringen din.\n\nTa bilde av en kvittering under Innkjøp, eller importer den til Dokumenter. Kontroller opplysningene før du legger kvitteringen til i utgiftene.\n\nBruk kalenderen til påminnelser. Åpne innstillingene for sikkerhetskopiering for å ta vare på en kopi av oppføringene dine.</string>
+    <string name="help_guide_online">Hele veiledningen på nett (EN)</string>
+</resources>

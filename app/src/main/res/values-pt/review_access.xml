@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Este espaço temporário contém apenas dados de exemplo. Não introduza dados pessoais.</string>
     <string name="review_sample_home">Agregado de exemplo</string>
     <string name="review_backup_notice">Crie e restaure uma cópia de exemplo encriptada. O agendamento é uma pré-visualização; não são agendadas tarefas em segundo plano.</string>
+    <string name="about_mynest">Sobre a aplicação</string>
 </resources>

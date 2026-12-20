@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Trumpas vadovas</string>
+    <string name="help_guide_body">Pradiniame ekrane pasirinkite skyrių ir bakstelėkite pridėjimo mygtuką, kad sukurtumėte pirmą įrašą.\n\nNufotografuokite kvitą pirkinių skiltyje arba importuokite jį į dokumentus. Prieš pridėdami kvitą prie išlaidų patikrinkite jo duomenis.\n\nKurkite priminimus kalendoriuje. Norėdami išsaugoti įrašų kopiją, atidarykite atsarginių kopijų nustatymus.</string>
+    <string name="help_guide_online">Visas vadovas internete (EN)</string>
+</resources>

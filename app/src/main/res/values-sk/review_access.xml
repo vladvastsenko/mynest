@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Tento dočasný priestor obsahuje len ukážkové údaje. Nezadávajte osobné údaje.</string>
     <string name="review_sample_home">Ukážková domácnosť</string>
     <string name="review_backup_notice">Vytvorte a obnovte šifrovanú ukážkovú zálohu. Rozvrh je len ukážka; úlohy na pozadí sa nenaplánujú.</string>
+    <string name="about_mynest">O aplikácii</string>
 </resources>

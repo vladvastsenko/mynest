@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Това временно пространство съдържа само примерни данни. Не въвеждайте лични данни.</string>
     <string name="review_sample_home">Примерно домакинство</string>
     <string name="review_backup_notice">Създайте и възстановете шифровано примерно копие. Графикът е само за преглед; не се планират фонови задачи.</string>
+    <string name="about_mynest">За приложението</string>
 </resources>

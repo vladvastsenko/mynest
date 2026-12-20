@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Cet espace temporaire ne contient que des données d’exemple. Ne saisissez aucune information personnelle.</string>
     <string name="review_sample_home">Foyer d’exemple</string>
     <string name="review_backup_notice">Créez et restaurez une sauvegarde chiffrée d’exemple. La planification est simulée : aucune tâche en arrière-plan n’est programmée.</string>
+    <string name="about_mynest">À propos de l’application</string>
 </resources>

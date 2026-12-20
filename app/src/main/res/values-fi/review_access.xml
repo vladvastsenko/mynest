@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Väliaikainen työtila sisältää vain esimerkkitietoja. Älä syötä henkilötietoja.</string>
     <string name="review_sample_home">Esimerkkitalous</string>
     <string name="review_backup_notice">Luo ja palauta salattu esimerkkivarmuuskopio. Aikatauluasetukset ovat esikatselua; taustatehtäviä ei ajasteta.</string>
+    <string name="about_mynest">Tietoja sovelluksesta</string>
 </resources>

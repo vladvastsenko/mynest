@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Šioje laikinojoje srityje yra tik pavyzdiniai duomenys. Neįveskite asmens duomenų.</string>
     <string name="review_sample_home">Pavyzdinis namų ūkis</string>
     <string name="review_backup_notice">Sukurkite ir atkurkite šifruotą pavyzdinę kopiją. Tvarkaraštis rodomas tik peržiūrai; foninės užduotys neplanuojamos.</string>
+    <string name="about_mynest">Apie programėlę</string>
 </resources>

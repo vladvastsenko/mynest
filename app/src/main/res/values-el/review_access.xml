@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Ο προσωρινός χώρος περιέχει μόνο ενδεικτικά δεδομένα. Μην εισάγετε προσωπικά δεδομένα.</string>
     <string name="review_sample_home">Ενδεικτικό νοικοκυριό</string>
     <string name="review_backup_notice">Δημιουργήστε και επαναφέρετε κρυπτογραφημένο δείγμα αντιγράφου. Το χρονοδιάγραμμα είναι προεπισκόπηση· δεν προγραμματίζονται εργασίες παρασκηνίου.</string>
+    <string name="about_mynest">Σχετικά με την εφαρμογή</string>
 </resources>

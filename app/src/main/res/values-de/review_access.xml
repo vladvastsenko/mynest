@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Dieser vorübergehende Bereich enthält nur Beispieldaten. Gib keine personenbezogenen Daten ein.</string>
     <string name="review_sample_home">Beispielhaushalt</string>
     <string name="review_backup_notice">Erstelle eine verschlüsselte Beispielsicherung und stelle sie wieder her. Der Zeitplan ist eine Vorschau; es werden keine Hintergrundaufgaben geplant.</string>
+    <string name="about_mynest">Über die App</string>
 </resources>

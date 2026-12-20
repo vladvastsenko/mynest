@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Den tillfälliga arbetsytan innehåller bara exempeldata. Ange inga personuppgifter.</string>
     <string name="review_sample_home">Exempelhushåll</string>
     <string name="review_backup_notice">Skapa och återställ en krypterad exempelkopia. Tidsinställningarna är förhandsvisning; inga bakgrundsjobb schemaläggs.</string>
+    <string name="about_mynest">Om appen</string>
 </resources>

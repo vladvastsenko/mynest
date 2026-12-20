@@ -47,7 +47,9 @@ class ReviewAccessDeviceTest {
             val asset = context.getString(R.string.review_sample_home) + " · 02"
             val forecast = context.getString(R.string.premium_stock_forecast)
 
-            compose.onNodeWithTag("review_open").performScrollTo().performClick()
+            compose.onNodeWithTag("review_open").assertDoesNotExist()
+            compose.onNodeWithTag("mynest-about-offline").performScrollTo().performClick()
+            compose.onNodeWithTag("review_open").performClick()
             compose.onNodeWithTag("review_code_input").performTextInput("WrongReviewFixture2026X0000")
             compose.onNodeWithTag("review_code_confirm").performClick()
             compose.onNodeWithTag("review_code_invalid").assertIsDisplayed()
@@ -85,13 +87,30 @@ class ReviewAccessDeviceTest {
             waitForTag("free_offline_gate")
             assertEquals(before, trial.all.toMap())
             assertFalse(PlayAccess.permitsScheduledBackup(context))
-            compose.onNodeWithTag("review_open").performScrollTo().performClick()
+            compose.onNodeWithTag("review_open").assertDoesNotExist()
+            compose.onNodeWithTag("mynest-about-offline").performScrollTo().performClick()
+            compose.onNodeWithTag("review_open").performClick()
             compose.onNodeWithTag("review_code_input").performTextInput("MyNestReviewTestFixture2026X4")
             compose.onNodeWithTag("review_code_confirm").performClick()
             waitForTag("review_tool_list")
             scenario.recreate()
             waitForTag("free_offline_gate")
             compose.onNodeWithTag("review_workspace").assertDoesNotExist()
+        }
+        // A debug-only plan allows the ordinary Settings path on the offline test device.
+        assertTrue(qa.edit().putString("mode", "PREMIUM").commit())
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                waitForTag("mynest-nav-settings")
+                compose.onNodeWithTag("mynest-nav-settings").performClick()
+                compose.onNodeWithTag("review_open").assertDoesNotExist()
+                compose.onNodeWithTag("mynest-settings-list").performScrollToNode(hasTestTag("mynest-about-settings"))
+                compose.onNodeWithTag("mynest-about-settings").performClick()
+                compose.onNodeWithTag("review_open").performClick()
+                waitForTag("review_code_input")
+            }
+        } finally {
+            assertTrue(qa.edit().clear().commit())
         }
         runBlocking {
             withContext(Dispatchers.IO) {

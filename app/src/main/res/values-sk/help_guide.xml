@@ -1,0 +1,5 @@
+<resources>
+    <string name="help_guide_title">Stručný návod</string>
+    <string name="help_guide_body">Na domovskej obrazovke vyberte sekciu a ťuknutím na tlačidlo pridania vytvorte prvý záznam.\n\nOdfoťte účtenku v sekcii Nákupy alebo ju importujte do Dokumentov. Pred pridaním účtenky do výdavkov skontrolujte jej údaje.\n\nV kalendári si vytvorte pripomienky. Ak chcete uložiť kópiu záznamov, otvorte nastavenia zálohovania.</string>
+    <string name="help_guide_online">Úplný návod na webe (EN)</string>
+</resources>

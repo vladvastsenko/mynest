@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Deze tijdelijke werkruimte bevat alleen voorbeeldgegevens. Voer geen persoonsgegevens in.</string>
     <string name="review_sample_home">Voorbeeldhuishouden</string>
     <string name="review_backup_notice">Maak een versleutelde voorbeeldback-up en herstel deze. De planning is een voorbeeld; er worden geen achtergrondtaken ingepland.</string>
+    <string name="about_mynest">Over de app</string>
 </resources>

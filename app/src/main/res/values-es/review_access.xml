@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Este espacio temporal solo contiene datos de ejemplo. No introduzcas datos personales.</string>
     <string name="review_sample_home">Hogar de ejemplo</string>
     <string name="review_backup_notice">Crea y restaura una copia cifrada de ejemplo. La programación es una vista previa; no se programan tareas en segundo plano.</string>
+    <string name="about_mynest">Acerca de la aplicación</string>
 </resources>

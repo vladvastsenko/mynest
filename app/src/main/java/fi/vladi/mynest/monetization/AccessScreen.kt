@@ -36,7 +36,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
     if(period.days!=0)measures.add(Measure(period.days,MeasureUnit.DAY))
     MeasureFormat.getInstance(locale,MeasureFormat.FormatWidth.WIDE).formatMeasures(*measures.toTypedArray())
 }.getOrDefault(raw)
-@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,authenticate:((Boolean)->Unit)->Unit,openReview:(()->Unit)?=null,onClose:()->Unit){
+@Composable internal fun AccessScreen(activity:Activity,state:AccessState,access:PlayAccess,ads:AdController,blocked:Boolean,authenticate:((Boolean)->Unit)->Unit,onAbout:()->Unit,onClose:()->Unit){
     val locale=LocalConfiguration.current.locales[0]
     var showPrivacy by remember{mutableStateOf(false)}
     var reset by remember{mutableStateOf(false)}
@@ -67,10 +67,6 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                     }
                 }
                 if(blocked)Text(stringResource(R.string.free_needs_internet),modifier=Modifier.testTag("free_offline_gate"),color=MaterialTheme.colorScheme.error)
-                if (openReview != null) OutlinedButton(
-                    onClick = openReview,
-                    modifier = Modifier.fillMaxWidth().testTag("review_open"),
-                ) { Text(stringResource(R.string.review_title)) }
                 if(state.localTrial!=LocalTrial.HIDDEN) {
                     var trialError by remember { mutableStateOf(false) }
                     if(state.localTrial!=LocalTrial.ENDED) Text(stringResource(R.string.local_trial_terms),style=MaterialTheme.typography.bodyMedium)
@@ -119,6 +115,7 @@ private fun periodLabel(raw:String,locale:Locale,cycles:Int):String=runCatching{
                 TextButton(onClick={showPrivacy=!showPrivacy}){Text(stringResource(R.string.privacy_title))}
                 if(showPrivacy){Text(stringResource(R.string.privacy_household));Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.privacy_permissions));Text(stringResource(R.string.privacy_delete))}
                 if(ads.privacyRequired&&state.mode==AccessMode.FREE_ONLINE)TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}
+                if(blocked)TextButton(onClick=onAbout,modifier=Modifier.testTag("mynest-about-offline")){Text(stringResource(R.string.about_mynest))}
                 if(blocked)TextButton(onClick={reset=true}){Text(stringResource(R.string.sec_delete_all),color=MaterialTheme.colorScheme.error)}
                 if(blocked)TextButton(onClick={activity.finish()}){Text(stringResource(R.string.back))}
                 else TextButton(onClick=onClose){Text(stringResource(R.string.back))}

@@ -135,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val access by playAccess.state.collectAsStateWithLifecycle()
             var showPlan by rememberSaveable{mutableStateOf(false)}
+            var showAbout by rememberSaveable{mutableStateOf(false)}
             // Deliberately not saveable: a new process or Activity needs the code again.
             var reviewForm by remember { mutableStateOf(false) }
             var reviewing by remember { mutableStateOf(false) }
@@ -212,14 +213,26 @@ class MainActivity : AppCompatActivity() {
                         ReviewWorkspace { reviewing = false }
                     }
                     else {
-                        if(access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0}){sharedFiles=emptyList()}}}
+                        if(access.mode!=AccessMode.FREE_OFFLINE)CompositionLocalProvider(LocalPremiumUi provides PremiumUi(access.mode==AccessMode.PREMIUM,{showPlan=true})){key(profiles!!.activeId){NestHome(s,prefs,::changeLanguage,calendarLaunch,stockLaunch,sharedFiles,access,ads,{showPlan=true},appLock,this@MainActivity,::updateSecureWindow,{lockNow()},profiles!!,{calendarLaunch=0;stockLaunch=0},onAbout={showAbout=true}){sharedFiles=emptyList()}}}
                         if (reviewForm) ReviewCodeDialog(onDismiss = { reviewForm = false }, onAccepted = {
                             reviewForm = false
                             showPlan = false
                             reviewing = true
                         })
+                        else if (showAbout) AlertDialog(
+                            onDismissRequest = { showAbout = false },
+                            title = { Text(stringResource(R.string.about_mynest)) },
+                            text = { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("MyNest ${BuildConfig.VERSION_NAME}")
+                                if (ReviewCode.configured) TextButton(
+                                    onClick = { showAbout = false; reviewForm = true },
+                                    modifier = Modifier.testTag("review_open"),
+                                ) { Text(stringResource(R.string.review_title)) }
+                            } },
+                            confirmButton = { TextButton(onClick = { showAbout = false }) { Text(stringResource(R.string.back)) } },
+                        )
                         else if(access.mode==AccessMode.FREE_OFFLINE||showPlan)AccessScreen(this@MainActivity,access,playAccess,ads,access.mode==AccessMode.FREE_OFFLINE,appLock::authenticateTester,
-                            openReview = if (ReviewCode.configured) ({ reviewForm = true }) else null
+                            onAbout = { showAbout = true }
                         ){showPlan=false}
                     }
                 }
@@ -267,7 +280,7 @@ private sealed interface DatabaseUi {
     data class Ready(val db: NestDatabase, val dao: HouseholdDao, val household: Household?) : DatabaseUi
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,appLock:AppLock,activity:AppCompatActivity,onSecurityChanged:()->Unit,onLock:()->Unit,profiles:ProfileSnapshot,onManualHomeChange:()->Unit,clearShare:()->Unit) {
+@Composable private fun NestHome(settings: Settings, prefs: SettingsRepository, changeLanguage: (String) -> Unit, calendarLaunch:Int,stockLaunch:Int,sharedFiles:List<Uri>,access:AccessState,ads:AdController,onPlan:()->Unit,appLock:AppLock,activity:AppCompatActivity,onSecurityChanged:()->Unit,onLock:()->Unit,profiles:ProfileSnapshot,onManualHomeChange:()->Unit,onAbout:()->Unit,clearShare:()->Unit) {
     var route by rememberSaveable { mutableStateOf("home") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -357,7 +370,7 @@ private sealed interface DatabaseUi {
         else activityContext.startActivity(Intent(ACTION_APP_NOTIFICATION_SETTINGS).putExtra(EXTRA_APP_PACKAGE,context.packageName))
     }
     var linkReturnRoute by rememberSaveable{mutableStateOf("calendar")}
-    val goBack = { val previous = route; route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route=="security") "settings" else "home";linkedRecord=""; if(route=="home"&&previous!="home"&&access.mode==AccessMode.FREE_ONLINE) ads.returnedHome() }
+    val goBack = { val previous = route; route = if (linkedRecord.isNotBlank()) linkReturnRoute else if (route == "dashboard" || route == "language" || route == "privacy" || route == "guide" || route=="security") "settings" else "home";linkedRecord=""; if(route=="home"&&previous!="home"&&access.mode==AccessMode.FREE_ONLINE) ads.returnedHome() }
     androidx.activity.compose.BackHandler(route != "home", onBack = goBack)
     if (route == "language") { LanguagePicker(suggestedLanguage(Locale.getDefault().language)) { route = "settings"; changeLanguage(it) }; return }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -382,7 +395,7 @@ private sealed interface DatabaseUi {
             navSections.forEach { section -> NavigationBarItem(modifier = Modifier.testTag("mynest-nav-${section.id}"), selected = route == section.id, onClick = { openRoute(section.id) }, icon = { SectionArtwork(section, 26.dp) }, label = { Text(stringResource(section.title), maxLines = 2) }) }
         } },
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
+        topBar = { if(route != "home") TopAppBar(title = { Text(stringResource(sections.firstOrNull { it.id == route }?.title ?: if (route == "dashboard") R.string.dashboard_settings else if(route=="guide") R.string.help_guide_title else if(route=="privacy") R.string.privacy_title else if(route=="security") R.string.sec_title else if(route=="calendar") R.string.calendar else if(route=="profiles")R.string.premium_homes else R.string.scan)) }, navigationIcon = { IconButton(goBack, modifier = if (route == "guide") Modifier.testTag("mynest-guide-back") else Modifier) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) } },actions={CrownButton(access,onClick=onPlan)}) }
     ) { padding ->
         if(route == "home") {
             val sectionLabels = settings.dashboard.order.filterNot { it in settings.dashboard.hidden }.mapNotNull { id -> sections.find { it.id == id } }.map { it to stringResource(it.title) }
@@ -495,6 +508,8 @@ private sealed interface DatabaseUi {
                 item { PremiumStatusCard(access,onClick=onPlan) }
                 item { Text(stringResource(R.string.privacy_household), style = MaterialTheme.typography.bodyMedium) }
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
+                item { OutlinedButton(onClick={openRoute("guide")}, modifier=Modifier.testTag("mynest-guide-settings")) { Text(stringResource(R.string.help_guide_title)) } }
+                item { OutlinedButton(onClick=onAbout, modifier=Modifier.testTag("mynest-about-settings")) { Text(stringResource(R.string.about_mynest)) } }
                 if (access.mode == AccessMode.FREE_ONLINE && ads.privacyRequired) item {
                     OutlinedButton(
                         onClick = { ads.privacy() },
@@ -502,6 +517,8 @@ private sealed interface DatabaseUi {
                     ) { Text(stringResource(R.string.ad_privacy)) }
                 }
             }
+        } else if (route == "guide") {
+            QuickGuide(Modifier.padding(padding))
         } else if (route == "security") {
             SecurityScreen(activity,ready.db,prefs,appLock,Modifier.padding(padding),onSecurityChanged,onLock,profiles.activeId){restoreNotice=true;route="settings";linkedRecord="";retry++}
         } else if (route == "privacy") {

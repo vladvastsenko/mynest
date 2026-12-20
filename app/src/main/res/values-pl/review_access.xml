@@ -7,4 +7,5 @@
     <string name="review_sample_notice">Ten tymczasowy obszar zawiera tylko przykładowe dane. Nie wpisuj danych osobowych.</string>
     <string name="review_sample_home">Przykładowe gospodarstwo</string>
     <string name="review_backup_notice">Utwórz zaszyfrowaną kopię przykładową i odtwórz ją. Harmonogram jest podglądem; zadania w tle nie są planowane.</string>
+    <string name="about_mynest">O aplikacji</string>
 </resources>
