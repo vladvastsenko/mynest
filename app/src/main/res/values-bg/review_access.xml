@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Режим за проверка от Google Play</string>
+    <string name="review_code">Код за проверка</string>
+    <string name="review_code_invalid">Кодът не е приет</string>
+    <string name="review_exit">Изход от режима за проверка</string>
+    <string name="review_sample_notice">Това временно пространство съдържа само примерни данни. Не въвеждайте лични данни.</string>
+    <string name="review_sample_home">Примерно домакинство</string>
+    <string name="review_backup_notice">Създайте и възстановете шифровано примерно копие. Графикът е само за преглед; не се планират фонови задачи.</string>
+</resources>

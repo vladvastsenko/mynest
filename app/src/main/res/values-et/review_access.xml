@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Google Play ülevaatusrežiim</string>
+    <string name="review_code">Ülevaataja kood</string>
+    <string name="review_code_invalid">Koodi ei aktsepteeritud</string>
+    <string name="review_exit">Välju ülevaatusrežiimist</string>
+    <string name="review_sample_notice">Ajutises tööruumis on ainult näidisandmed. Ärge sisestage isikuandmeid.</string>
+    <string name="review_sample_home">Näidismajapidamine</string>
+    <string name="review_backup_notice">Looge ja taastage krüptitud näidisvarukoopia. Ajastuse valikud on eelvaade; taustatoiminguid ei ajastata.</string>
+</resources>

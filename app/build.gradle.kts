@@ -13,8 +13,13 @@ val admobAppId = providers.gradleProperty("MYNEST_ADMOB_APP_ID").orElse("ca-app-
 val admobBanner = providers.gradleProperty("MYNEST_ADMOB_BANNER_ID").orElse("ca-app-pub-3940256099942544/6300978111")
 val admobInterstitial = providers.gradleProperty("MYNEST_ADMOB_INTERSTITIAL_ID").orElse("ca-app-pub-3940256099942544/1033173712")
 val playKey = providers.gradleProperty("MYNEST_PLAY_LICENSE_KEY").orElse("")
+val testReviewDigest = "338536da6454aa97e410d67f4da466f10b3d73eaadc87c13603bf6c3ecdcb9cb" // Instrumentation fixture, never allowed in release.
 val optimizedDebug = providers.gradleProperty("MYNEST_OPTIMIZED_DEBUG").orElse("false").map { it.toBoolean() }
 val debugAbi = providers.gradleProperty("MYNEST_TEST_ABI")
+val reviewCodeDigest = providers.gradleProperty("MYNEST_REVIEW_CODE_SHA256").orElse("").map {
+    require(it.isEmpty() || it.matches(Regex("[0-9a-f]{64}"))) { "Invalid MyNest review digest format" }
+    it
+}
 val expectedPrivacyPolicyUrl = "https://vladi.fi/mynest/privacy/"
 val privacyPolicyUrl = providers.gradleProperty("MYNEST_PRIVACY_POLICY_URL")
     .map { if (it == expectedPrivacyPolicyUrl) it else "" }.orElse("")
@@ -35,6 +40,7 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\""+admobBanner.get()+"\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\""+admobInterstitial.get()+"\"")
         buildConfigField("String", "PLAY_LICENSE_KEY", "\""+playKey.get()+"\"")
+        buildConfigField("String", "REVIEW_CODE_SHA256", "\"" + reviewCodeDigest.get() + "\"")
         buildConfigField("String", "PREMIUM_PRODUCT_ID", "\"mynest_premium\"")
         buildConfigField("String", "PRIVACY_POLICY_URL", "\""+privacyPolicyUrl.get()+"\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -133,6 +139,7 @@ val verifyReleaseMonetization by tasks.registering {
         }.isSuccess
         check(keyIsValid) { "Configure the MyNest Play licensing RSA public key" }
         check(privacyPolicyUrl.get().isNotEmpty()) { "Configure the public MyNest privacy policy URL" }
+        check(reviewCodeDigest.get() != testReviewDigest) { "Reviewer CI fixture must never ship in MyNest release" }
     }
 }
 tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(verifyReleaseMonetization) }

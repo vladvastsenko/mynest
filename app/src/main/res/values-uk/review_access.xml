@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Режим перевірки Google Play</string>
+    <string name="review_code">Код перевіряльника</string>
+    <string name="review_code_invalid">Код не прийнято</string>
+    <string name="review_exit">Вийти з режиму перевірки</string>
+    <string name="review_sample_notice">У цьому тимчасовому просторі є лише зразки даних. Не вводьте особисті дані.</string>
+    <string name="review_sample_home">Зразкове господарство</string>
+    <string name="review_backup_notice">Створіть і відновіть зашифровану копію зразка. Розклад наведено для ознайомлення; фонові завдання не запускаються.</string>
+</resources>

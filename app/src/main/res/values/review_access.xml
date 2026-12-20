@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Google Play review mode</string>
+    <string name="review_code">Reviewer code</string>
+    <string name="review_code_invalid">Code not accepted</string>
+    <string name="review_exit">Exit review mode</string>
+    <string name="review_sample_notice">This temporary workspace contains sample data only. Do not enter personal information.</string>
+    <string name="review_sample_home">Sample household</string>
+    <string name="review_backup_notice">Create and restore an encrypted sample backup. The schedule options are a preview; no background tasks are scheduled.</string>
+</resources>

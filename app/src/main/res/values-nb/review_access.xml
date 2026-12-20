@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Gjennomgangsmodus for Google Play</string>
+    <string name="review_code">Kode for gjennomgang</string>
+    <string name="review_code_invalid">Koden ble ikke godtatt</string>
+    <string name="review_exit">Avslutt gjennomgangsmodus</string>
+    <string name="review_sample_notice">Det midlertidige arbeidsområdet inneholder bare eksempeldata. Ikke oppgi personopplysninger.</string>
+    <string name="review_sample_home">Eksempelhusholdning</string>
+    <string name="review_backup_notice">Opprett og gjenopprett en kryptert eksempelsikkerhetskopi. Tidsplanen vises som eksempel; ingen bakgrunnsoppgaver planlegges.</string>
+</resources>

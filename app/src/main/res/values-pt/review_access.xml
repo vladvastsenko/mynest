@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Modo de análise do Google Play</string>
+    <string name="review_code">Código de análise</string>
+    <string name="review_code_invalid">Código não aceite</string>
+    <string name="review_exit">Sair do modo de análise</string>
+    <string name="review_sample_notice">Este espaço temporário contém apenas dados de exemplo. Não introduza dados pessoais.</string>
+    <string name="review_sample_home">Agregado de exemplo</string>
+    <string name="review_backup_notice">Crie e restaure uma cópia de exemplo encriptada. O agendamento é uma pré-visualização; não são agendadas tarefas em segundo plano.</string>
+</resources>

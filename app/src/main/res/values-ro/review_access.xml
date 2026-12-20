@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Modul de examinare Google Play</string>
+    <string name="review_code">Cod de examinare</string>
+    <string name="review_code_invalid">Codul nu a fost acceptat</string>
+    <string name="review_exit">Ieșiți din modul de examinare</string>
+    <string name="review_sample_notice">Acest spațiu temporar conține doar date demonstrative. Nu introduceți date personale.</string>
+    <string name="review_sample_home">Gospodărie demonstrativă</string>
+    <string name="review_backup_notice">Creați și restaurați o copie criptată demonstrativă. Programarea este doar o previzualizare; nu se programează sarcini în fundal.</string>
+</resources>

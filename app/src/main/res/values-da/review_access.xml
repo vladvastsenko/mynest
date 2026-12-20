@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Gennemgangstilstand for Google Play</string>
+    <string name="review_code">Kode til gennemgang</string>
+    <string name="review_code_invalid">Koden blev ikke godkendt</string>
+    <string name="review_exit">Afslut gennemgangstilstand</string>
+    <string name="review_sample_notice">Det midlertidige arbejdsområde indeholder kun eksempeldata. Indtast ikke personoplysninger.</string>
+    <string name="review_sample_home">Eksempelhusholdning</string>
+    <string name="review_backup_notice">Opret og gendan en krypteret eksempelsikkerhedskopi. Planlægningen er kun en visning; der køres ikke baggrundsopgaver.</string>
+</resources>

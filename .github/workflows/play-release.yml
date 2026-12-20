@@ -127,6 +127,7 @@ jobs:
           ORG_GRADLE_PROJECT_MYNEST_ADMOB_INTERSTITIAL_ID: ${{ secrets.MYNEST_ADMOB_INTERSTITIAL_ID }}
           ORG_GRADLE_PROJECT_MYNEST_PLAY_LICENSE_KEY: ${{ secrets.MYNEST_PLAY_LICENSE_KEY }}
           ORG_GRADLE_PROJECT_MYNEST_PRIVACY_POLICY_URL: ${{ vars.MYNEST_PRIVACY_POLICY_URL }}
+          ORG_GRADLE_PROJECT_MYNEST_REVIEW_CODE_SHA256: ${{ secrets.MYNEST_REVIEW_CODE_SHA256 }}
         run: ./gradlew :app:bundleRelease :app:lintRelease :app:testReleaseUnitTest :app:checkReleaseDuplicateClasses --no-daemon --stacktrace
       - name: Validate bundle tools, app manifest and native packaging
         shell: bash

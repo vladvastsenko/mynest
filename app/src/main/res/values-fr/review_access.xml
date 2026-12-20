@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Mode de vérification Google Play</string>
+    <string name="review_code">Code de vérification</string>
+    <string name="review_code_invalid">Code non accepté</string>
+    <string name="review_exit">Quitter le mode de vérification</string>
+    <string name="review_sample_notice">Cet espace temporaire ne contient que des données d’exemple. Ne saisissez aucune information personnelle.</string>
+    <string name="review_sample_home">Foyer d’exemple</string>
+    <string name="review_backup_notice">Créez et restaurez une sauvegarde chiffrée d’exemple. La planification est simulée : aucune tâche en arrière-plan n’est programmée.</string>
+</resources>

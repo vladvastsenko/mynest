@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Način pregleda za Google Play</string>
+    <string name="review_code">Koda za pregled</string>
+    <string name="review_code_invalid">Koda ni bila sprejeta</string>
+    <string name="review_exit">Zapusti način pregleda</string>
+    <string name="review_sample_notice">Ta začasni prostor vsebuje samo vzorčne podatke. Ne vnašajte osebnih podatkov.</string>
+    <string name="review_sample_home">Vzorčno gospodinjstvo</string>
+    <string name="review_backup_notice">Ustvarite in obnovite šifrirano vzorčno kopijo. Urnik je le predogled; opravila v ozadju se ne načrtujejo.</string>
+</resources>
