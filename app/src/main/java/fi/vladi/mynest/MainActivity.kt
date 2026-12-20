@@ -453,6 +453,12 @@ private sealed interface DatabaseUi {
             var saving by remember { mutableStateOf(false) }
             val validRegion = (country.isBlank() || country.trim().uppercase(Locale.ROOT) in Locale.getISOCountries()) && runCatching { Currency.getInstance(currency.trim().uppercase(Locale.ROOT)) }.isSuccess
             LazyColumn(Modifier.padding(padding).fillMaxSize().testTag("mynest-settings-list"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (access.mode == AccessMode.FREE_ONLINE && ads.privacyRequired) item {
+                    OutlinedButton(
+                        onClick = { ads.privacy() },
+                        modifier = Modifier.fillMaxWidth().testTag("mynest-ad-privacy-options")
+                    ) { Text(stringResource(R.string.ad_privacy)) }
+                }
                 if(BuildConfig.DEBUG)item{OutlinedButton(onClick=onPlan,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.qa_title)+" · "+access.testPlan.name)}}
                 item { OutlinedTextField(name, { name = it; nameEdited = true }, label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(), singleLine = true) }
                 item { OutlinedTextField(country, { country = it }, label = { Text(stringResource(R.string.country) + " (ISO)") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
@@ -493,7 +499,6 @@ private sealed interface DatabaseUi {
                 item { OcrModelSettings() }
                 item { OutlinedButton(onClick={route="security"}){Text(stringResource(R.string.sec_title))} }
                 item { PremiumStatusCard(access,onClick=onPlan) }
-                if(ads.privacyRequired&&access.mode==AccessMode.FREE_ONLINE)item{TextButton(onClick={ads.privacy()}){Text(stringResource(R.string.ad_privacy))}}
                 item { Text(stringResource(R.string.privacy_household), style = MaterialTheme.typography.bodyMedium) }
                 item { OutlinedButton(onClick={route="privacy"}){Text(stringResource(R.string.privacy_title))} }
             }
@@ -502,6 +507,12 @@ private sealed interface DatabaseUi {
         } else if (route == "privacy") {
             LazyColumn(Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(R.string.privacy_title),style=MaterialTheme.typography.headlineSmall) }
+                if (access.mode == AccessMode.FREE_ONLINE && ads.privacyRequired) item {
+                    OutlinedButton(
+                        onClick = { ads.privacy() },
+                        modifier = Modifier.fillMaxWidth().testTag("mynest-ad-privacy-options")
+                    ) { Text(stringResource(R.string.ad_privacy)) }
+                }
                 item { Text(stringResource(R.string.privacy_household)); Text(stringResource(R.string.privacy_ads));Text(stringResource(R.string.ocr_model_notice)) }
                 item { Text(stringResource(R.string.privacy_permissions)) }
                 item { Text(stringResource(R.string.privacy_delete)) }

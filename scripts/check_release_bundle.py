@@ -8,7 +8,7 @@ import zipfile
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 EXPECTED = dict(
-    package="fi.vladi.mynest", code="38", version="0.7.7", target="36", minimum="26"
+    package="fi.vladi.mynest", code="39", version="0.7.8", target="36", minimum="26"
 )
 ALLOWED_PERMISSIONS = {
     "android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT",
@@ -59,7 +59,7 @@ def verify_manifest(root):
     assert "3940256099942544" not in ad_id
     assert ids.get("com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT") == "true"
     assert ids.get("com.google.android.play.billingclient.version") == "9.2.1"
-    print("Release manifest: MyNest 0.7.7 (38), API 36, no debugging/Android backup, real AdMob app ID")
+    print("Release manifest: MyNest 0.7.8 (39), API 36, no debugging/Android backup, real AdMob app ID")
 
 
 def elf_alignment(raw, path):

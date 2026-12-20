@@ -1,7 +1,7 @@
 name: MyNest Google Play release candidate
 on:
   push:
-    branches: [release/mynest-play-0.7.7-candidate]
+    branches: [release/mynest-play-0.7.8-candidate]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-candidate'
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.8-candidate'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -48,7 +48,7 @@ jobs:
           grep -F 'Configure the real MyNest AdMob app ID for release' "$log"
 
   production-config:
-    if: github.ref == 'refs/heads/release/mynest-play-0.7.7-candidate'
+    if: github.ref == 'refs/heads/release/mynest-play-0.7.8-candidate'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -68,10 +68,11 @@ jobs:
           MYNEST_KEY_PASSWORD: ${{ secrets.MYNEST_KEY_PASSWORD }}
           MYNEST_PLAY_UPLOAD_SIGNER_SHA256: ${{ vars.MYNEST_PLAY_UPLOAD_SIGNER_SHA256 }}
           MYNEST_PRIVACY_POLICY_URL: ${{ vars.MYNEST_PRIVACY_POLICY_URL }}
+          MYNEST_REVIEW_CODE_SHA256: ${{ secrets.MYNEST_REVIEW_CODE_SHA256 }}
         run: |
           set -euo pipefail
           ready=true
-          for name in MYNEST_ADMOB_APP_ID MYNEST_ADMOB_BANNER_ID MYNEST_ADMOB_INTERSTITIAL_ID MYNEST_PLAY_LICENSE_KEY MYNEST_KEYSTORE_BASE64 MYNEST_KEYSTORE_PASSWORD MYNEST_KEY_ALIAS MYNEST_KEY_PASSWORD MYNEST_PLAY_UPLOAD_SIGNER_SHA256 MYNEST_PRIVACY_POLICY_URL; do
+          for name in MYNEST_ADMOB_APP_ID MYNEST_ADMOB_BANNER_ID MYNEST_ADMOB_INTERSTITIAL_ID MYNEST_PLAY_LICENSE_KEY MYNEST_KEYSTORE_BASE64 MYNEST_KEYSTORE_PASSWORD MYNEST_KEY_ALIAS MYNEST_KEY_PASSWORD MYNEST_PLAY_UPLOAD_SIGNER_SHA256 MYNEST_PRIVACY_POLICY_URL MYNEST_REVIEW_CODE_SHA256; do
             if [[ -z "${!name}" ]]; then
               echo "::notice::Missing $name; signed AAB is blocked"
               printf 'Missing %s\n' "$name" >> "$GITHUB_STEP_SUMMARY"
@@ -167,7 +168,7 @@ jobs:
           unset MYNEST_KEYSTORE_BASE64
           keytool -exportcert -storetype PKCS12 -keystore "$dir/key.p12" -alias "$MYNEST_KEY_ALIAS" -storepass:env MYNEST_KEYSTORE_PASSWORD -file "$dir/signer.der"
           test "$(sha256sum "$dir/signer.der" | cut -d ' ' -f1)" = "$expected"
-          out=dist/MyNest-0.7.7-play.aab
+          out=dist/MyNest-0.7.8-play.aab
           jarsigner -J-Duser.language=en -keystore "$dir/key.p12" -storetype PKCS12 \
             -storepass:env MYNEST_KEYSTORE_PASSWORD -keypass:env MYNEST_KEY_PASSWORD \
             -digestalg SHA-256 -signedjar "$out" app/build/outputs/bundle/release/app-release.aab "$MYNEST_KEY_ALIAS"
@@ -175,10 +176,10 @@ jobs:
           grep -Fx 'jar verified.' "$dir/jarsigner.txt"
           keytool -J-Duser.language=en -printcert -jarfile "$out" | awk '/SHA256:/{gsub(":","",$2);print tolower($2)}' > dist/SIGNER-SHA256.txt
           test "$(cat dist/SIGNER-SHA256.txt)" = "$expected"
-          (cd dist && sha256sum MyNest-0.7.7-play.aab > SHA256SUMS.txt)
+          (cd dist && sha256sum MyNest-0.7.8-play.aab > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.7-signed-play-aab
+          name: MyNest-0.7.8-signed-play-aab
           path: dist/
           if-no-files-found: error
           retention-days: 30
