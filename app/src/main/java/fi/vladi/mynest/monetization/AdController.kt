@@ -1,7 +1,6 @@
 package fi.vladi.mynest.monetization
 
 import android.app.Activity
-import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
@@ -14,7 +13,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.ump.*
 import fi.vladi.mynest.BuildConfig
-import fi.vladi.mynest.core.shouldShowInterstitial
+import fi.vladi.mynest.BalancedInterstitial
 
 internal class AdController(private val activity:Activity){
     var ready by mutableStateOf(false);private set
@@ -24,11 +23,11 @@ internal class AdController(private val activity:Activity){
     private var initialized=false
     private var interstitial:InterstitialAd?=null
     private var loading=false
-    private var returns=0
-    private var lastShown=SystemClock.elapsedRealtime()
+    private val frequency = BalancedInterstitial(activity)
+    private var showing = false
     private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
     fun enable(value:Boolean){
-        if(!value){allowed=false;generation++;ready=false;interstitial=null;loading=false;return}
+        if(!value){frequency.clearActions();allowed=false;generation++;ready=false;interstitial=null;loading=false;return}
         if(allowed)return
         allowed=true
         val g=++generation
@@ -63,16 +62,18 @@ internal class AdController(private val activity:Activity){
             override fun onAdFailedToLoad(error:LoadAdError){if(g==generation)loading=false}
         })
     }
+    fun completedAction() { if (allowed) frequency.completed() }
     fun returnedHome(){
-        if(!allowed||!ready||!hasInternet(activity))return
-        returns++
-        val ad=interstitial
-        if(!shouldShowInterstitial(returns,SystemClock.elapsedRealtime()-lastShown,ad!=null)||ad==null){preload();return}
-        if(activity.isFinishing||activity.isDestroyed)return
-        interstitial=null;returns=0;lastShown=SystemClock.elapsedRealtime()
+        val eligible = frequency.transition()
+        if(!allowed||!ready||!eligible||showing||!consent.canRequestAds()||!hasInternet(activity))return
+        if(activity.isFinishing||activity.isDestroyed||!activity.hasWindowFocus())return
+        val ad=interstitial?:run{preload();return}
+        interstitial=null
+        showing=true
         ad.fullScreenContentCallback=object:FullScreenContentCallback(){
-            override fun onAdDismissedFullScreenContent(){preload()}
-            override fun onAdFailedToShowFullScreenContent(error:AdError){preload()}
+            override fun onAdShowedFullScreenContent(){frequency.displayed()}
+            override fun onAdDismissedFullScreenContent(){showing=false;preload()}
+            override fun onAdFailedToShowFullScreenContent(error:AdError){showing=false;preload()}
         }
         ad.show(activity)
     }
