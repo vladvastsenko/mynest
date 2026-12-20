@@ -1,102 +1,143 @@
 package fi.vladi.mynest.feature.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Work
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Chat
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fi.vladi.mynest.BuildConfig
-import fi.vladi.mynest.R
+import fi.vladi.mynest.feature.home.SubscriptionArtworkCategory.*
 import java.util.Locale
 
-private val brandMarks=mapOf(
- "spotify" to "spotify","netflix" to "netflix","apple tv" to "appletv","apple tv+" to "appletv",
- "youtube premium" to "youtube","youtube music" to "youtube","apple music" to "applemusic",
- "hbo max" to "hbo","icloud+" to "icloud","google one" to "google","dropbox" to "dropbox",
- "notion" to "notion","discord nitro" to "discord","deezer" to "deezer","tidal" to "tidal",
- "soundcloud go+" to "soundcloud","audible" to "audible","crunchyroll" to "crunchyroll",
- "paramount+" to "paramountplus","mubi" to "mubi","duolingo super" to "duolingo",
- "strava" to "strava","fitbit premium" to "fitbit","playstation plus" to "playstation",
- "apple arcade" to "applearcade","twitch turbo" to "twitch","nordvpn" to "nordvpn","surfshark" to "surfshark"
-)
 internal enum class SubscriptionArtworkCategory { Music, Video, Shopping, Audio, Reading, Cloud, Work, AI, Learning, Fitness, Gaming, Chat, Security }
 
-// Release uses generic pictograms, not third-party marks. All of these icons are packaged in the app.
-private val catalogArtwork = buildMap {
-    fun group(category: SubscriptionArtworkCategory, vararg names: String) {
-        for (name in names) put(name.lowercase(Locale.ROOT), category)
-    }
-    group(SubscriptionArtworkCategory.Music, "Spotify", "Apple Music", "YouTube Music", "Deezer", "TIDAL", "Amazon Music Unlimited", "SoundCloud Go+")
-    group(SubscriptionArtworkCategory.Video, "Netflix", "Apple TV", "Apple TV+", "Disney+", "YouTube Premium", "Prime Video", "HBO Max", "Crunchyroll", "Paramount+", "SkyShowtime", "Viaplay", "MUBI", "Ruutu+", "MTV Katsomo+", "Elisa Viihde")
-    group(SubscriptionArtworkCategory.Shopping, "Amazon Prime", "Apple One")
-    group(SubscriptionArtworkCategory.Audio, "Audible", "Storytel", "BookBeat", "Nextory")
-    group(SubscriptionArtworkCategory.Reading, "Kindle Unlimited")
-    group(SubscriptionArtworkCategory.Cloud, "iCloud+", "Google One", "Dropbox")
-    group(SubscriptionArtworkCategory.Work, "Microsoft 365", "Adobe Creative Cloud", "Canva Pro", "Notion", "LinkedIn Premium")
-    group(SubscriptionArtworkCategory.AI, "ChatGPT Plus", "ChatGPT Pro", "Google AI Pro")
-    group(SubscriptionArtworkCategory.Learning, "Duolingo Super", "Babbel")
-    group(SubscriptionArtworkCategory.Fitness, "Strava", "Fitbit Premium")
-    group(SubscriptionArtworkCategory.Gaming, "Xbox Game Pass", "PlayStation Plus", "Nintendo Switch Online", "EA Play", "GeForce NOW", "Apple Arcade", "Twitch Turbo")
-    group(SubscriptionArtworkCategory.Chat, "Discord Nitro")
-    group(SubscriptionArtworkCategory.Security, "NordVPN", "Surfshark", "Proton VPN", "ExpressVPN", "1Password", "Bitwarden Premium")
+internal enum class SubscriptionArtworkPalette(val start: Long, val end: Long, val tint: Long) {
+    Violet(0xFF6950A6, 0xFF3C2A72, 0xFFF7E9FF),
+    Teal(0xFF23766E, 0xFF174B4B, 0xFFCFFFF1),
+    Plum(0xFF934871, 0xFF5F305E, 0xFFFFE7F5),
+    Blue(0xFF345D9C, 0xFF243965, 0xFFE6F4FF),
+    Forest(0xFF55723F, 0xFF2C493B, 0xFFEAFFD6),
+    Amber(0xFF925B32, 0xFF613C31, 0xFFFFE9C9),
 }
 
-internal fun subscriptionArtworkCategory(name: String): SubscriptionArtworkCategory? =
+internal data class SubscriptionIconStyle(val category: SubscriptionArtworkCategory, val palette: SubscriptionArtworkPalette, val icon: ImageVector)
+
+private fun artwork(category: SubscriptionArtworkCategory, palette: SubscriptionArtworkPalette, icon: ImageVector) =
+    SubscriptionIconStyle(category, palette, icon)
+
+// These are distinct, in-app pictograms, not service logos. No graphics are fetched remotely.
+private val catalogArtwork = mapOf(
+    // Music
+    "spotify" to artwork(Music, SubscriptionArtworkPalette.Violet, Icons.Outlined.GraphicEq),
+    "apple music" to artwork(Music, SubscriptionArtworkPalette.Teal, Icons.Outlined.LibraryMusic),
+    "youtube music" to artwork(Music, SubscriptionArtworkPalette.Plum, Icons.Outlined.QueueMusic),
+    "deezer" to artwork(Music, SubscriptionArtworkPalette.Blue, Icons.Outlined.Equalizer),
+    "tidal" to artwork(Music, SubscriptionArtworkPalette.Forest, Icons.Outlined.MusicNote),
+    "amazon music unlimited" to artwork(Music, SubscriptionArtworkPalette.Amber, Icons.Outlined.Headset),
+    "soundcloud go+" to artwork(Music, SubscriptionArtworkPalette.Violet, Icons.Outlined.CloudQueue),
+    // Video
+    "netflix" to artwork(Video, SubscriptionArtworkPalette.Plum, Icons.Outlined.Theaters),
+    "apple tv" to artwork(Video, SubscriptionArtworkPalette.Amber, Icons.Outlined.Tv),
+    "apple tv+" to artwork(Video, SubscriptionArtworkPalette.Amber, Icons.Outlined.Tv),
+    "disney+" to artwork(Video, SubscriptionArtworkPalette.Plum, Icons.Outlined.AutoAwesome),
+    "youtube premium" to artwork(Video, SubscriptionArtworkPalette.Violet, Icons.Outlined.OndemandVideo),
+    "prime video" to artwork(Video, SubscriptionArtworkPalette.Forest, Icons.Outlined.VideoLibrary),
+    "hbo max" to artwork(Video, SubscriptionArtworkPalette.Blue, Icons.Outlined.Movie),
+    "crunchyroll" to artwork(Video, SubscriptionArtworkPalette.Blue, Icons.Outlined.Animation),
+    "paramount+" to artwork(Video, SubscriptionArtworkPalette.Teal, Icons.Outlined.Landscape),
+    "skyshowtime" to artwork(Video, SubscriptionArtworkPalette.Plum, Icons.Outlined.NightsStay),
+    "viaplay" to artwork(Video, SubscriptionArtworkPalette.Amber, Icons.Outlined.Slideshow),
+    "mubi" to artwork(Video, SubscriptionArtworkPalette.Teal, Icons.Outlined.LocalMovies),
+    "ruutu+" to artwork(Video, SubscriptionArtworkPalette.Amber, Icons.Outlined.LiveTv),
+    "mtv katsomo+" to artwork(Video, SubscriptionArtworkPalette.Forest, Icons.Outlined.VideoCameraFront),
+    "elisa viihde" to artwork(Video, SubscriptionArtworkPalette.Blue, Icons.Outlined.Weekend),
+    // Shopping
+    "amazon prime" to artwork(Shopping, SubscriptionArtworkPalette.Amber, Icons.Outlined.LocalShipping),
+    "apple one" to artwork(Shopping, SubscriptionArtworkPalette.Violet, Icons.Outlined.Inventory2),
+    // Audio
+    "audible" to artwork(Audio, SubscriptionArtworkPalette.Teal, Icons.Outlined.Hearing),
+    "storytel" to artwork(Audio, SubscriptionArtworkPalette.Plum, Icons.Outlined.RecordVoiceOver),
+    "bookbeat" to artwork(Audio, SubscriptionArtworkPalette.Blue, Icons.Outlined.Headphones),
+    "nextory" to artwork(Audio, SubscriptionArtworkPalette.Forest, Icons.Outlined.MenuBook),
+    // Reading
+    "kindle unlimited" to artwork(Reading, SubscriptionArtworkPalette.Plum, Icons.Outlined.AutoStories),
+    // Cloud
+    "icloud+" to artwork(Cloud, SubscriptionArtworkPalette.Blue, Icons.Outlined.Cloud),
+    "google one" to artwork(Cloud, SubscriptionArtworkPalette.Forest, Icons.Outlined.Backup),
+    "dropbox" to artwork(Cloud, SubscriptionArtworkPalette.Amber, Icons.Outlined.FolderOpen),
+    // Work
+    "microsoft 365" to artwork(Work, SubscriptionArtworkPalette.Teal, Icons.Outlined.Workspaces),
+    "adobe creative cloud" to artwork(Work, SubscriptionArtworkPalette.Plum, Icons.Outlined.Palette),
+    "canva pro" to artwork(Work, SubscriptionArtworkPalette.Blue, Icons.Outlined.Brush),
+    "notion" to artwork(Work, SubscriptionArtworkPalette.Forest, Icons.Outlined.Description),
+    "linkedin premium" to artwork(Work, SubscriptionArtworkPalette.Amber, Icons.Outlined.Work),
+    // AI
+    "chatgpt plus" to artwork(AI, SubscriptionArtworkPalette.Violet, Icons.Outlined.TipsAndUpdates),
+    "chatgpt pro" to artwork(AI, SubscriptionArtworkPalette.Teal, Icons.Outlined.Psychology),
+    "google ai pro" to artwork(AI, SubscriptionArtworkPalette.Plum, Icons.Outlined.Extension),
+    // Learning
+    "duolingo super" to artwork(Learning, SubscriptionArtworkPalette.Amber, Icons.Outlined.Translate),
+    "babbel" to artwork(Learning, SubscriptionArtworkPalette.Violet, Icons.Outlined.School),
+    // Fitness
+    "strava" to artwork(Fitness, SubscriptionArtworkPalette.Forest, Icons.Outlined.DirectionsRun),
+    "fitbit premium" to artwork(Fitness, SubscriptionArtworkPalette.Amber, Icons.Outlined.MonitorHeart),
+    // Gaming
+    "xbox game pass" to artwork(Gaming, SubscriptionArtworkPalette.Blue, Icons.Outlined.SportsEsports),
+    "playstation plus" to artwork(Gaming, SubscriptionArtworkPalette.Forest, Icons.Outlined.VideogameAsset),
+    "nintendo switch online" to artwork(Gaming, SubscriptionArtworkPalette.Amber, Icons.Outlined.Gamepad),
+    "ea play" to artwork(Gaming, SubscriptionArtworkPalette.Violet, Icons.Outlined.SportsSoccer),
+    "geforce now" to artwork(Gaming, SubscriptionArtworkPalette.Teal, Icons.Outlined.DesktopWindows),
+    "apple arcade" to artwork(Gaming, SubscriptionArtworkPalette.Plum, Icons.Outlined.Casino),
+    "twitch turbo" to artwork(Gaming, SubscriptionArtworkPalette.Blue, Icons.Outlined.FlashOn),
+    // Chat
+    "discord nitro" to artwork(Chat, SubscriptionArtworkPalette.Plum, Icons.Outlined.Forum),
+    // Security
+    "nordvpn" to artwork(Security, SubscriptionArtworkPalette.Forest, Icons.Outlined.Security),
+    "surfshark" to artwork(Security, SubscriptionArtworkPalette.Amber, Icons.Outlined.Waves),
+    "proton vpn" to artwork(Security, SubscriptionArtworkPalette.Violet, Icons.Outlined.VerifiedUser),
+    "expressvpn" to artwork(Security, SubscriptionArtworkPalette.Teal, Icons.Outlined.Speed),
+    "1password" to artwork(Security, SubscriptionArtworkPalette.Plum, Icons.Outlined.Key),
+    "bitwarden premium" to artwork(Security, SubscriptionArtworkPalette.Blue, Icons.Outlined.Lock),
+)
+
+internal fun subscriptionIconStyle(name: String): SubscriptionIconStyle? =
     catalogArtwork[name.trim().lowercase(Locale.ROOT)]
 
-private val SubscriptionArtworkCategory.pictogram: ImageVector
-    get() = when (this) {
-        SubscriptionArtworkCategory.Music -> Icons.Outlined.MusicNote
-        SubscriptionArtworkCategory.Video -> Icons.Outlined.Movie
-        SubscriptionArtworkCategory.Shopping -> Icons.Outlined.ShoppingCart
-        SubscriptionArtworkCategory.Audio -> Icons.Outlined.Headphones
-        SubscriptionArtworkCategory.Reading -> Icons.Outlined.MenuBook
-        SubscriptionArtworkCategory.Cloud -> Icons.Outlined.Cloud
-        SubscriptionArtworkCategory.Work -> Icons.Outlined.Work
-        SubscriptionArtworkCategory.AI -> Icons.Outlined.AutoAwesome
-        SubscriptionArtworkCategory.Learning -> Icons.Outlined.School
-        SubscriptionArtworkCategory.Fitness -> Icons.Outlined.FitnessCenter
-        SubscriptionArtworkCategory.Gaming -> Icons.Outlined.SportsEsports
-        SubscriptionArtworkCategory.Chat -> Icons.Outlined.Chat
-        SubscriptionArtworkCategory.Security -> Icons.Outlined.Security
-    }
+internal fun subscriptionArtworkCategory(name: String): SubscriptionArtworkCategory? =
+    subscriptionIconStyle(name)?.category
 
-private val palette=listOf(0xFF315C89,0xFF7048A0,0xFF24796C,0xFF9A4A38,0xFF866323,0xFF466C45)
-@Composable internal fun SubscriptionArtwork(name:String,modifier:Modifier=Modifier){
- val context=LocalContext.current
- val normalized=name.trim().lowercase(Locale.ROOT)
- val logo=remember(normalized,context){
-  if(BuildConfig.DEBUG)brandMarks[normalized]?.let{context.resources.getIdentifier("sub_brand_"+it,"drawable",context.packageName)}?:0 else 0
- }
- val category=subscriptionArtworkCategory(name)
- val initials=name.trim().split(Regex("\\s+")).filter{it.isNotBlank()}.take(2).map{it.first().uppercaseChar()}.joinToString("").ifBlank{"+"}
- val color=Color(palette[Math.floorMod(normalized.hashCode(),palette.size)])
- Box(modifier.size(42.dp).background(if(logo!=0)Color(0xFF17212B)else color,RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center){
-  if(logo!=0)Image(painterResource(logo),contentDescription=null,modifier=Modifier.size(29.dp))
-  else if(category!=null)Icon(category.pictogram,contentDescription=null,tint=Color.White,modifier=Modifier.size(24.dp))
-  else Text(initials,color=Color.White,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
- }
+private val fallbackColors = listOf(0xFF315C89, 0xFF7048A0, 0xFF24796C, 0xFF9A4A38, 0xFF866323, 0xFF466C45)
+
+@Composable
+internal fun SubscriptionArtwork(name: String, modifier: Modifier = Modifier) {
+    val style = subscriptionIconStyle(name)
+    val tile = modifier.size(42.dp)
+    val shape = RoundedCornerShape(11.dp)
+    if (style != null) {
+        Box(
+            tile.background(Brush.linearGradient(listOf(Color(style.palette.start), Color(style.palette.end))), shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(style.icon, contentDescription = null, tint = Color(style.palette.tint), modifier = Modifier.size(25.dp))
+        }
+    } else {
+        val normalized = name.trim().lowercase(Locale.ROOT)
+        val initials = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+            .take(2).map { it.first().uppercaseChar() }.joinToString("").ifBlank { "+" }
+        val color = Color(fallbackColors[Math.floorMod(normalized.hashCode(), fallbackColors.size)])
+        Box(tile.background(color, shape), contentAlignment = Alignment.Center) {
+            Text(initials, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        }
+    }
 }
