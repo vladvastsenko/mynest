@@ -11,6 +11,7 @@ import fi.vladi.mynest.data.NestDatabase
 import fi.vladi.mynest.data.HomeProfiles
 import fi.vladi.mynest.data.SettingsRepository
 import fi.vladi.mynest.monetization.PlayAccess
+import fi.vladi.mynest.review.ReviewExternalFolder
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -36,7 +37,9 @@ internal class ScheduledBackup(private val context:Context){
  }
  suspend fun configure(folder:Uri,days:Int,password:CharArray)=withContext(Dispatchers.IO){
   // DocumentsUI roots are system-global during the brief reviewer picker window.
-  require(folder.authority != context.packageName + ".review-samples") { "Reviewer sample folder is not a production backup destination" }
+  val treeId=if(DocumentsContract.isTreeUri(folder)) DocumentsContract.getTreeDocumentId(folder) else null
+  require(folder.authority != context.packageName + ".review-samples" &&
+      !ReviewExternalFolder.isReserved(folder.authority,treeId)) { "Reviewer sample folder is not a production backup destination" }
   require(PlayAccess.permitsScheduledBackup(context)&&days in setOf(1,7)&&backupPasswordValid(password)&&folder.scheme=="content"&&DocumentsContract.isTreeUri(folder))
   val resolver=context.contentResolver
   val old=config()
