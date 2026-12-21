@@ -4,8 +4,8 @@ set -euo pipefail
 app=fi.vladi.mynest
 runner="$app.test/androidx.test.runner.AndroidJUnitRunner"
 suite="$app.ReviewRestartProcessTest"
-if [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" != 1 ]]; then
-  echo "This fixture must run on a disposable Android emulator" >&2
+if [[ "${GITHUB_ACTIONS:-}" != true || "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" != 1 ]]; then
+  echo "This fixture must run on this pull request’s disposable GitHub Actions emulator" >&2
   exit 2
 fi
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace
