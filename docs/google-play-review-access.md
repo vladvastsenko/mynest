@@ -20,4 +20,6 @@ Open MyNest. Confirm the initial language if prompted. Go to **Settings → Abou
 
 **Release gate:** This workspace validates real scheduler enqueue, execution and backup restore using isolated data. It exercises the system folder picker and writes a real verified sample when a destination is selected, but does not persist the grant or demonstrate process-restart operation. Do not declare complete access if those restricted production behaviors remain untestable.
 
+**Separate restart exercise:** Security and backups also offers a persistent, fixed synthetic backup scheduled in Android's WorkManager. Select Daily or Weekly and save there. Re-enter review mode after restarting; the interval is still configured and you can run and restore the sample, then stop to remove it. Only one generated fixture is written to app-private storage, no user-entered records or passwords are retained, and the fixture expires after eight days. This is separate from the real temporary SAF picker test. Arbitrary external SAF grants are not persisted by review mode. Do not equate the separate exercises with a production scheduled write to a user-selected folder surviving process or device restart.
+
 Google's current requirements: https://support.google.com/googleplay/android-developer/answer/15748846?hl=en
