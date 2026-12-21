@@ -1,7 +1,7 @@
 package fi.vladi.mynest.review
 
 import android.content.Context
-import android.util.AtomicFile
+import android.provider.DocumentsContract
 import androidx.annotation.Keep
 import androidx.work.*
 import fi.vladi.mynest.data.Settings
@@ -13,15 +13,22 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FilterOutputStream
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-/** Restart exercise owns one private artifact; it has no URI, user password, or live database. */
+/** Restart exercise owns one app-owned picker destination, no user grant, password, or live database. */
 internal class DurableReviewBackup(context: Context) {
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("mynest-review-restart-fixture", Context.MODE_PRIVATE)
-    private val output = AtomicFile(File(app.noBackupFilesDir, "review-restart-fixture.mynest"))
+    internal fun ownsDestination(token: String) = validToken(token) && prefs.getString("id", null) == token &&
+        prefs.getLong("expires", 0) > System.currentTimeMillis() && ReviewCode.configured
+    internal fun fixtureFile(token: String): File {
+        require(validToken(token))
+        return File(app.noBackupFilesDir, "review-restart-$token.mynest")
+    }
+    private fun validToken(token: String) = runCatching { UUID.fromString(token).toString() == token }.getOrDefault(false)
+    private fun tree(token: String) = DocumentsContract.buildTreeDocumentUri(app.packageName + ".review-samples", token)
+    private fun document(token: String) = DocumentsContract.buildDocumentUriUsingTree(tree(token), "$token/sample")
     private val manager get() = WorkManager.getInstance(app)
 
     internal data class Status(val days: Int = 0, val ready: Boolean = false, val failed: Boolean = false)
@@ -29,15 +36,15 @@ internal class DurableReviewBackup(context: Context) {
     fun status(): Status {
         if (prefs.getLong("expires", 0) <= System.currentTimeMillis()) return Status()
         val days = prefs.getInt("days", 0)
-        return Status(days, output.baseFile.isFile, prefs.getBoolean("failed", false))
+        return Status(days, prefs.getBoolean("ready", false) && prefs.getString("id", null)?.let { validToken(it) && fixtureFile(it).isFile } == true, prefs.getBoolean("failed", false))
     }
 
-    suspend fun configure(days: Int) = withContext(Dispatchers.IO) {
+    suspend fun configure(days: Int, id: String) = withContext(Dispatchers.IO) {
         lock.withLock {
             require(days in setOf(1, 7))
             check(ReviewCode.configured)
             stopLocked()
-            val id = UUID.randomUUID().toString()
+            require(validToken(id))
             check(prefs.edit().putString("id", id).putInt("days", days)
                 .putLong("expires", System.currentTimeMillis() + TimeUnit.DAYS.toMillis(8)).commit())
             val data = workDataOf(TOKEN to id)
@@ -64,8 +71,9 @@ internal class DurableReviewBackup(context: Context) {
     suspend fun stop() = withContext(Dispatchers.IO) { lock.withLock { stopLocked() } }
 
     private fun stopLocked() {
+        val id = prefs.getString("id", null)
         check(prefs.edit().clear().commit())
-        output.delete()
+        id?.takeIf(::validToken)?.let { fixtureFile(it).delete() }
         manager.cancelUniqueWork(PERIODIC)
         manager.cancelUniqueWork(NOW)
         manager.cancelUniqueWork(CLEANUP)
@@ -83,19 +91,18 @@ internal class DurableReviewBackup(context: Context) {
             try {
                 seedReviewDatabase(app, db)
                 val fixturePassword = password()
-                val raw = output.startWrite()
+                val parent = DocumentsContract.buildDocumentUriUsingTree(tree(id), id)
+                val target = checkNotNull(DocumentsContract.createDocument(app.contentResolver, parent, "application/octet-stream", "sample.mynest"))
+                check(target == document(id))
+                check(prefs.edit().putBoolean("ready", false).commit())
                 try {
-                    BackupStore(app, db).exportTo(object : FilterOutputStream(raw) {
-                        override fun write(bytes: ByteArray, offset: Int, length: Int) = raw.write(bytes, offset, length)
-                        override fun close() { flush() } // AtomicFile owns the stream.
-                    }, fixturePassword, BackupSettings(Settings(onboarded = true), "en"))
-                    output.finishWrite(raw)
+                    BackupStore(app, db).export(target, fixturePassword, BackupSettings(Settings(onboarded = true), "en"))
                 } catch (e: Exception) {
-                    output.failWrite(raw)
+                    fixtureFile(id).delete()
                     throw e
                 } finally { fixturePassword.fill('\u0000') }
             } finally { db.close() }
-            prefs.edit().putBoolean("failed", false).apply()
+            check(prefs.edit().putBoolean("failed", false).putBoolean("ready", true).commit())
             true
         } catch (e: CancellationException) {
             throw e
@@ -110,7 +117,7 @@ internal class DurableReviewBackup(context: Context) {
             check(status().ready)
             val fixturePassword = password()
             try {
-                output.openRead().use { BackupStore(app, reviewDb).restoreFrom(it, fixturePassword) }
+                BackupStore(app, reviewDb).restore(document(checkNotNull(prefs.getString("id", null))), fixturePassword)
                 reviewDb.restoreJournal().clear()
             } finally { fixturePassword.fill('\u0000') }
         }
