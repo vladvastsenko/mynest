@@ -1,6 +1,10 @@
 package fi.vladi.mynest
 
+import android.app.UiAutomation
 import android.content.Context
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -18,6 +22,7 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class ReviewAccessDeviceTest {
@@ -97,6 +102,7 @@ class ReviewAccessDeviceTest {
             assertFalse(PlayAccess.permitsScheduledBackup(context))
             compose.onNodeWithTag("review_schedule_stop").performScrollTo().performClick()
             compose.onNodeWithTag("review_schedule_run").assertDoesNotExist()
+            verifySystemTreeExport(context)
             compose.onNodeWithTag("review_exit").performClick()
             waitForTag("free_offline_gate")
             assertEquals(before, trial.all.toMap())
@@ -134,6 +140,109 @@ class ReviewAccessDeviceTest {
                 assertFalse(inventory.assets().first().any { it.id == "review-asset" })
             }
         }
+    }
+
+    /** Opens the real API 36 DocumentsUI picker, not an injected activity result. */
+    @OptIn(ExperimentalTestApi::class)
+    private fun verifySystemTreeExport(context: Context) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val directory = "MyNestReview-${UUID.randomUUID()}"
+        val path = "/sdcard/Download/$directory"
+        val grants = persistedGrants(context)
+        val shell = { command: String ->
+            ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
+                .bufferedReader().use { it.readText().trim() }
+        }
+        try {
+            assertEquals("ready", shell("mkdir '$path' && test -d '$path' && echo ready"))
+            compose.onNodeWithTag("review_schedule_folder").performScrollTo().performClick()
+            awaitSystemPicker(automation, "Show roots or test folder") { root ->
+                hasText(root, directory) || hasText(root, "Show roots") || hasText(root, "Downloads")
+            }
+            if (!currentPickerContains(automation, directory)) {
+                clickPickerText(automation, "Show roots")
+                awaitSystemPicker(automation, "Downloads root") { clickExact(it, "Downloads") }
+            }
+            awaitSystemPicker(automation, "isolated Downloads subfolder") { clickExact(it, directory) }
+            awaitSystemPicker(automation, "Use this folder") { clickExact(it, "Use this folder") }
+            awaitSystemPicker(automation, "Allow access to selected test folder") { clickExact(it, "Allow") }
+            compose.waitUntil(20_000L) {
+                compose.onAllNodesWithText(directory, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(grants, persistedGrants(context))
+
+            compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("review-tree-fixture")
+            compose.onNodeWithTag("review_schedule_save").performScrollTo().performClick()
+            compose.onNodeWithTag("review_schedule_run").performScrollTo().performClick()
+            waitForTag("review_schedule_complete")
+            // Confirm the file is in the actual user-selected tree and nonempty. The worker
+            // independently verifies the encrypted output through the provider before succeeding.
+            val names = shell("for f in '$path'/MyNest-review-*.mynest; do if [ -s \"\$f\" ]; then basename \"\$f\"; fi; done")
+            assertTrue(names, Regex("MyNest-review-[0-9a-f-]{36}\\.mynest").matches(names))
+            assertEquals(grants, persistedGrants(context))
+
+            compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("review-tree-fixture")
+            compose.onNodeWithTag("review_restore_backup").performScrollTo().performClick()
+            compose.waitUntil(30_000L) {
+                compose.onAllNodesWithText(context.getString(R.string.sec_restore_done)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("review_schedule_stop").performScrollTo().performClick()
+            assertEquals(grants, persistedGrants(context))
+        } finally {
+            // The UUID-named folder belongs only to this test. Never delete Downloads or
+            // files outside this run's dedicated directory.
+            shell("rm -f '$path'/MyNest-review-*.mynest; rmdir '$path'")
+        }
+    }
+
+    private fun persistedGrants(context: Context) =
+        context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet()
+
+    private fun pickerRoot(automation: UiAutomation): AccessibilityNodeInfo? =
+        automation.rootInActiveWindow?.takeIf { it.packageName?.toString()?.endsWith(".documentsui") == true }
+
+    private fun currentPickerContains(automation: UiAutomation, label: String) =
+        pickerRoot(automation)?.let { hasText(it, label) } ?: false
+
+    private fun clickPickerText(automation: UiAutomation, label: String) =
+        pickerRoot(automation)?.let { clickExact(it, label) } ?: false
+
+    private fun hasText(root: AccessibilityNodeInfo, label: String): Boolean =
+        findExact(root, label) != null
+
+    private fun findExact(root: AccessibilityNodeInfo, label: String): AccessibilityNodeInfo? {
+        if (root.isVisibleToUser && (root.text?.toString() == label || root.contentDescription?.toString() == label)) return root
+        for (i in 0 until root.childCount) {
+            val child = root.getChild(i) ?: continue
+            findExact(child, label)?.let { return it }
+        }
+        return null
+    }
+
+    private fun clickExact(root: AccessibilityNodeInfo, label: String): Boolean {
+        var node = findExact(root, label)
+        while (node != null) {
+            if (node.isEnabled && node.isClickable && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            node = node.parent
+        }
+        return false
+    }
+
+    private fun awaitSystemPicker(automation: UiAutomation, step: String, action: (AccessibilityNodeInfo) -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 15_000
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (pickerRoot(automation)?.let(action) == true) return
+            SystemClock.sleep(120)
+        }
+        val root = automation.rootInActiveWindow
+        val labels = root?.let(::visibleLabels).orEmpty().take(35)
+        fail("DocumentsUI did not reach $step; package=${root?.packageName}; labels=$labels")
+    }
+
+    private fun visibleLabels(root: AccessibilityNodeInfo): List<String> = buildList {
+        root.text?.toString()?.takeIf(String::isNotBlank)?.let(::add)
+        root.contentDescription?.toString()?.takeIf(String::isNotBlank)?.let(::add)
+        for (i in 0 until root.childCount) root.getChild(i)?.let { addAll(visibleLabels(it)) }
     }
 
     private fun waitForTag(tag: String) {
