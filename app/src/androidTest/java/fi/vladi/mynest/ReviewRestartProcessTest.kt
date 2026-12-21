@@ -13,6 +13,8 @@ import androidx.work.WorkManager
 import fi.vladi.mynest.monetization.PlayAccess
 import fi.vladi.mynest.monetization.hasInternet
 import fi.vladi.mynest.review.DurableReviewBackup
+import fi.vladi.mynest.security.ScheduledBackup
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +33,7 @@ class ReviewRestartProcessTest {
         assertFalse(hasInternet(context))
         val before = persistedGrants()
         assertPickerHidden()
+        assertProductionRejectsSampleAuthority()
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor("mynest-language-continue")
             compose.onNodeWithTag("mynest-language-continue").performClick()
@@ -76,6 +79,21 @@ class ReviewRestartProcessTest {
 
     private fun persistedGrants() =
         context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet()
+
+    private fun assertProductionRejectsSampleAuthority() = runBlocking {
+        val token = java.util.UUID.randomUUID().toString()
+        val uri = DocumentsContract.buildTreeDocumentUri(context.packageName + ".review-samples", token)
+        val store = ScheduledBackup(context)
+        val before = store.config()
+        val grants = persistedGrants()
+        val testPassword = "synthetic-only-test".toCharArray()
+        val error = try { runCatching { store.configure(uri, 1, testPassword) }.exceptionOrNull() }
+        finally { testPassword.fill('\u0000') }
+        assertTrue(error is IllegalArgumentException)
+        assertEquals("Reviewer sample folder is not a production backup destination", error?.message)
+        assertEquals(before, store.config())
+        assertEquals(grants, persistedGrants())
+    }
 
     private fun assertPickerHidden() {
         val uri = DocumentsContract.buildRootsUri(context.packageName + ".review-samples")
