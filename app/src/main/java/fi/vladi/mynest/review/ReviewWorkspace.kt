@@ -308,6 +308,7 @@ private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modif
 @Composable
 private fun ReviewRestartExercise(context: Context, db: NestDatabase, days: Int) {
     val runner = remember(context) { DurableReviewBackup(context) }
+    val registry = remember(context) { ReviewPickerRegistry(context) }
     val scope = rememberCoroutineScope()
     var status by remember(runner) { mutableStateOf(runner.status()) }
     var busy by remember { mutableStateOf(false) }
@@ -332,12 +333,17 @@ private fun ReviewRestartExercise(context: Context, db: NestDatabase, days: Int)
             }
         }
     }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { result ->
+        val token = registry.consume(result)
+        if (token != null) perform { runner.configure(days, token) }
+        else if (result != null) message = R.string.review_picker_wrong_folder
+    }
     HorizontalDivider()
     Text(stringResource(R.string.review_restart_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.review_restart_hint), style = MaterialTheme.typography.bodySmall)
     if (status.days == 0) {
-        OutlinedButton(onClick = { perform { runner.configure(days) } }, enabled = !busy,
-            modifier = Modifier.testTag("review_restart_schedule")) { Text(stringResource(R.string.save)) }
+        OutlinedButton(onClick = { runCatching { picker.launch(registry.begin()) }.onFailure { message = R.string.operation_failed } }, enabled = !busy,
+            modifier = Modifier.testTag("review_restart_schedule")) { Text(stringResource(R.string.review_picker_choose)) }
     } else {
         Text(stringResource(if (status.days == 1) R.string.repeat_daily else R.string.repeat_weekly),
             Modifier.testTag("review_restart_status"))
