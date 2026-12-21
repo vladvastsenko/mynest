@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reviewer instructions and this diagnostic panel use English. -->
+    <string name="review_restart_title" translatable="false">Automatic backups after restart (sample)</string>
+    <string name="review_restart_hint" translatable="false">This separate test keeps one generated sample in app-private storage for up to eight days. It does not keep anything you enter or access your selected folders. Reopen review mode after restarting to run or restore the sample, or stop to remove it.</string>
+</resources>
