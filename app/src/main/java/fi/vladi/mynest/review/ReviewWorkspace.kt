@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -213,6 +216,10 @@ private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modif
     var result by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     val scheduled by schedule.status.collectAsState()
+    var folder by remember { mutableStateOf<Uri?>(null) }
+    val chooseFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { choice ->
+        if (choice != null) folder = choice
+    }
     var days by remember { mutableIntStateOf(scheduled.days.takeIf { it != 0 } ?: 7) }
     val encrypted = remember(db) { mutableStateOf<ByteArray?>(null) }
     DisposableEffect(encrypted) { onDispose { encrypted.value?.fill(0); encrypted.value = null } }
@@ -259,12 +266,16 @@ private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modif
             FilterChip(days == 1, { days = 1 }, { Text(stringResource(R.string.repeat_daily)) })
             FilterChip(days == 7, { days = 7 }, { Text(stringResource(R.string.repeat_weekly)) })
         }
+        OutlinedButton(onClick = { chooseFolder.launch(null) }, enabled = !busy, modifier = Modifier.testTag("review_schedule_folder")) {
+            Text(stringResource(R.string.auto_backup_folder))
+        }
+        if (folder != null) Text(folder?.lastPathSegment.orEmpty())
         OutlinedButton(enabled = password.length in 4..256 && !busy, onClick = {
             val secret = password.toCharArray()
             password = ""
             result = 0
             try {
-                schedule.configure(days, secret, language)
+                schedule.configure(days, secret, language, folder)
             } catch (_: Exception) {
                 result = R.string.operation_failed
             } finally { secret.fill('\u0000') }

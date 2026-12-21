@@ -1,6 +1,8 @@
 package fi.vladi.mynest.review
 
 import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.annotation.Keep
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -16,6 +18,7 @@ import fi.vladi.mynest.security.BackupSettings
 import fi.vladi.mynest.security.BackupStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +33,7 @@ internal class ReviewBackupSchedule(
     private val sample: NestDatabase,
 ) {
     internal data class Status(val days: Int = 0, val ready: Boolean = false, val failed: Boolean = false)
-    private data class Configuration(val id: String, val password: CharArray, val language: String)
+    private data class Configuration(val id: String, val password: CharArray, val language: String, val folder: Uri?)
 
     private val context = context.applicationContext
     private val manager = WorkManager.getInstance(this.context)
@@ -40,13 +43,14 @@ internal class ReviewBackupSchedule(
     private var closed = false
     val status = MutableStateFlow(Status())
 
-    fun configure(days: Int, password: CharArray, language: String) {
+    fun configure(days: Int, password: CharArray, language: String, folder: Uri? = null) {
         require(days in setOf(1, 7) && password.size in 4..256)
+        require(folder == null || (folder.scheme == "content" && DocumentsContract.isTreeUri(folder)))
         synchronized(guard) {
             check(!closed)
             resetLocked()
             val id = UUID.randomUUID().toString()
-            configuration = Configuration(id, password.copyOf(), language)
+            configuration = Configuration(id, password.copyOf(), language, folder)
             status.value = Status(days)
             sessions[id] = this
             val data = workDataOf(TOKEN to id)
@@ -93,20 +97,40 @@ internal class ReviewBackupSchedule(
     }
 
     private suspend fun writeSample(id: String): Boolean {
-        val (password, language) = synchronized(guard) {
+        val activeCopy = synchronized(guard) {
             val active = configuration ?: return true
             if (active.id != id || closed) return true
-            active.password.copyOf() to active.language
+            active.copy(password = active.password.copyOf())
         }
+        val password = activeCopy.password
         val destination = BoundedReviewBackup()
+        var unfinishedFile: Uri? = null
         try {
-            BackupStore(context, sample).exportTo(destination, password, BackupSettings(Settings(onboarded = true), language))
+            val store = BackupStore(context, sample)
+            val snapshot = BackupSettings(Settings(onboarded = true), activeCopy.language)
+            val tree = activeCopy.folder
+            if (tree == null) {
+                store.exportTo(destination, password, snapshot)
+            } else {
+                // Use only the temporary tree grant returned by the picker. Never claim or
+                // release a persisted grant shared with the production schedule.
+                val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                val resolver = context.contentResolver
+                val output = DocumentsContract.createDocument(
+                    resolver, parent, "application/octet-stream", "MyNest-review-${UUID.randomUUID()}.mynest"
+                ) ?: error("No sample destination")
+                unfinishedFile = output
+                store.export(output, password, snapshot)
+                // Bound the bytes read back from the provider. Restore still authenticates them.
+                resolver.openInputStream(output)?.use { it.copyTo(destination) } ?: error("No exported sample")
+            }
             currentCoroutineContext().ensureActive()
             synchronized(guard) {
                 if (configuration?.id != id || closed) return true
                 encrypted?.fill(0)
                 encrypted = destination.toByteArray()
                 status.value = status.value.copy(ready = true, failed = false)
+                unfinishedFile = null
             }
             return true
         } catch (e: CancellationException) {
@@ -119,6 +143,11 @@ internal class ReviewBackupSchedule(
         } finally {
             password.fill('\u0000')
             destination.clear()
+            unfinishedFile?.let { output ->
+                withContext(NonCancellable) {
+                    runCatching { DocumentsContract.deleteDocument(context.contentResolver, output) }
+                }
+            }
         }
     }
 

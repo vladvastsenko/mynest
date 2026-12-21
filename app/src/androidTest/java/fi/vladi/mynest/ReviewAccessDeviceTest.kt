@@ -31,6 +31,7 @@ class ReviewAccessDeviceTest {
         assertFalse(hasInternet(context))
         assertTrue(trial.edit().clear().commit())
         assertTrue(qa.edit().clear().commit())
+        val folderGrantsBefore = context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet()
         val sentinel = "Private household sentinel"
         runBlocking {
             withContext(Dispatchers.IO) {
@@ -99,6 +100,7 @@ class ReviewAccessDeviceTest {
             compose.onNodeWithTag("review_exit").performClick()
             waitForTag("free_offline_gate")
             assertEquals(before, trial.all.toMap())
+            assertEquals(folderGrantsBefore, context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet())
             assertFalse(PlayAccess.permitsScheduledBackup(context))
             compose.onNodeWithTag("review_open").assertDoesNotExist()
             compose.onNodeWithTag("mynest-about-offline").performScrollTo().performClick()
