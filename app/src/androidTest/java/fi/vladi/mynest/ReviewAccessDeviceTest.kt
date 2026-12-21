@@ -164,16 +164,14 @@ class ReviewAccessDeviceTest {
             val (createdPath, listError) = command("ls -d $path")
             assertEquals("Failed to create Downloads fixture: $createError $listError", path, createdPath)
             compose.onNodeWithTag("review_schedule_folder").performScrollTo().performClick()
-            awaitSystemPicker(automation, "Show roots or test folder") { root ->
-                hasText(root, directory) || hasText(root, "Show roots") || hasText(root, "Downloads")
-            }
-            if (!currentPickerContains(automation, directory)) {
-                clickPickerText(automation, "Show roots")
-                awaitSystemPicker(automation, "Downloads root") { clickExact(it, "Downloads") }
+            // Android 16 can open to internal storage directly, where the actual
+            // folder is named Download (rather than the drawer's Downloads root).
+            awaitSystemPicker(automation, "internal Download or test folder") { root ->
+                hasText(root, directory) || clickExact(root, "Download") || clickExact(root, "Downloads")
             }
             awaitSystemPicker(automation, "isolated Downloads subfolder") { clickExact(it, directory) }
-            awaitSystemPicker(automation, "Use this folder") { clickExact(it, "Use this folder") }
-            awaitSystemPicker(automation, "Allow access to selected test folder") { clickExact(it, "Allow") }
+            awaitSystemPicker(automation, "Use this folder") { clickExact(it, "Use this folder") || clickExact(it, "USE THIS FOLDER") }
+            awaitSystemPicker(automation, "Allow access to selected test folder") { clickExact(it, "Allow") || clickExact(it, "ALLOW") }
             compose.waitUntil(20_000L) {
                 compose.onAllNodesWithText(directory, substring = true).fetchSemanticsNodes().isNotEmpty()
             }
@@ -214,12 +212,6 @@ class ReviewAccessDeviceTest {
 
     private fun pickerRoot(automation: UiAutomation): AccessibilityNodeInfo? =
         automation.rootInActiveWindow?.takeIf { it.packageName?.toString()?.endsWith(".documentsui") == true }
-
-    private fun currentPickerContains(automation: UiAutomation, label: String) =
-        pickerRoot(automation)?.let { hasText(it, label) } ?: false
-
-    private fun clickPickerText(automation: UiAutomation, label: String) =
-        pickerRoot(automation)?.let { clickExact(it, label) } ?: false
 
     private fun hasText(root: AccessibilityNodeInfo, label: String): Boolean =
         findExact(root, label) != null
