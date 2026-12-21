@@ -2,6 +2,7 @@ package fi.vladi.mynest
 
 import android.content.Context
 import android.os.Process
+import android.provider.DocumentsContract
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -28,6 +29,8 @@ class ReviewRestartProcessTest {
 
     @Test fun configureInFirstProcess() {
         assertFalse(hasInternet(context))
+        val before = persistedGrants()
+        assertPickerHidden()
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor("mynest-language-continue")
             compose.onNodeWithTag("mynest-language-continue").performClick()
@@ -36,6 +39,8 @@ class ReviewRestartProcessTest {
             selectReviewSampleFolder()
             waitFor("review_restart_status")
             verifyQueuedPeriodic()
+            assertPickerHidden()
+            assertEquals(before, persistedGrants())
             assertTrue(marker.edit().putInt("pid", Process.myPid()).commit())
         }
     }
@@ -45,7 +50,8 @@ class ReviewRestartProcessTest {
         assertTrue("The first instrumentation phase must configure the fixture", priorPid > 0)
         assertNotEquals("Test must run in a different Android OS process", priorPid, Process.myPid())
         assertFalse(hasInternet(context))
-        val before = context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet()
+        val before = persistedGrants()
+        assertPickerHidden()
         ActivityScenario.launch(MainActivity::class.java).use {
             enterReviewBackup()
             waitFor("review_restart_status")
@@ -61,10 +67,20 @@ class ReviewRestartProcessTest {
             waitFor("review_restart_schedule")
             assertFalse("Private fixture remained after Stop", context.noBackupFilesDir.listFiles().orEmpty().any { it.name.matches(Regex("review-restart-[0-9a-f-]{36}\\.mynest")) })
             assertFalse(PlayAccess.permitsScheduledBackup(context))
-            assertEquals(before, context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet())
+            assertEquals(before, persistedGrants())
+            assertPickerHidden()
             waitForPeriodicCancellation()
         }
         assertTrue(marker.edit().clear().commit())
+    }
+
+    private fun persistedGrants() =
+        context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet()
+
+    private fun assertPickerHidden() {
+        val uri = DocumentsContract.buildRootsUri(context.packageName + ".review-samples")
+        val rows = context.contentResolver.query(uri, null, null, null, null)?.use { it.count }
+        assertEquals("Reviewer root must not be visible outside selection", 0, rows)
     }
 
     private fun enterReviewBackup() {
