@@ -49,7 +49,18 @@ def verify_manifest(root):
         name = element.get(ANDROID + "name")
         if element.tag in {"activity", "activity-alias", "receiver", "service", "provider"}:
             if element.get(ANDROID + "exported") == "true":
-                assert (element.tag, name, element.get(ANDROID + "permission")) in ALLOWED_EXPORTED, name
+                protected_review_documents = (
+                    element.tag == "provider" and name == "fi.vladi.mynest.review.ReviewSampleDocumentsProvider"
+                    and element.get(ANDROID + "authorities") == "fi.vladi.mynest.review-samples"
+                    and element.get(ANDROID + "permission") == "android.permission.MANAGE_DOCUMENTS"
+                    and element.get(ANDROID + "readPermission") is None
+                    and element.get(ANDROID + "writePermission") is None
+                    and element.get(ANDROID + "grantUriPermissions") == "true"
+                    and [action.get(ANDROID + "name") for action in element.findall("./intent-filter/action")]
+                    == ["android.content.action.DOCUMENTS_PROVIDER"]
+                )
+                assert ((element.tag, name, element.get(ANDROID + "permission")) in ALLOWED_EXPORTED
+                        or protected_review_documents), name
         assert name != "androidx.work.impl.foreground.SystemForegroundService"
         assert not element.get(ANDROID + "foregroundServiceType")
 
