@@ -8,7 +8,7 @@ import zipfile
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 EXPECTED = dict(
-    package="fi.vladi.mynest", code="44", version="0.7.13", target="36", minimum="26"
+    package="fi.vladi.mynest", code="45", version="0.7.14", target="36", minimum="26"
 )
 ALLOWED_PERMISSIONS = {
     "android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT",
