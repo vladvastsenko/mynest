@@ -41,6 +41,7 @@ import fi.vladi.mynest.nestThemeColors
 import fi.vladi.mynest.security.BackupSettings
 import fi.vladi.mynest.security.BackupStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
@@ -292,7 +293,57 @@ private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modif
             if (scheduled.ready) Text(stringResource(R.string.sec_backup_done), Modifier.testTag("review_schedule_complete"))
             if (scheduled.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
         }
+        ReviewRestartExercise(context, db, days)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (result != 0) Text(stringResource(result), modifier = Modifier.testTag("review_backup_result"))
     }
+}
+
+@Composable
+private fun ReviewRestartExercise(context: Context, db: NestDatabase, days: Int) {
+    val runner = remember(context) { DurableReviewBackup(context) }
+    val scope = rememberCoroutineScope()
+    var status by remember(runner) { mutableStateOf(runner.status()) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableIntStateOf(0) }
+    LaunchedEffect(runner) {
+        while (true) {
+            status = runner.status()
+            delay(300)
+        }
+    }
+    fun perform(block: suspend () -> Unit) {
+        busy = true
+        message = 0
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { message = R.string.operation_failed }
+            finally {
+                status = runner.status()
+                busy = false
+            }
+        }
+    }
+    HorizontalDivider()
+    Text(stringResource(R.string.review_restart_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.review_restart_hint), style = MaterialTheme.typography.bodySmall)
+    if (status.days == 0) {
+        OutlinedButton(onClick = { perform { runner.configure(days) } }, enabled = !busy,
+            modifier = Modifier.testTag("review_restart_schedule")) { Text(stringResource(R.string.save)) }
+    } else {
+        Text(stringResource(if (status.days == 1) R.string.repeat_daily else R.string.repeat_weekly),
+            Modifier.testTag("review_restart_status"))
+        OutlinedButton(onClick = { perform { runner.runNow() } }, enabled = !busy,
+            modifier = Modifier.testTag("review_restart_run")) { Text(stringResource(R.string.auto_backup_now)) }
+        if (status.ready) {
+            OutlinedButton(onClick = { perform { runner.restoreInto(db); message = R.string.sec_restore_done } },
+                enabled = !busy, modifier = Modifier.testTag("review_restart_restore")) { Text(stringResource(R.string.sec_restore)) }
+        }
+        TextButton(onClick = { perform { runner.stop() } }, enabled = !busy,
+            modifier = Modifier.testTag("review_restart_stop")) { Text(stringResource(R.string.auto_backup_stop)) }
+        if (status.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
+    }
+    if (message != 0) Text(stringResource(message), Modifier.testTag("review_restart_result"))
 }
