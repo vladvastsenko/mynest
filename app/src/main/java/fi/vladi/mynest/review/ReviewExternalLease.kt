@@ -42,9 +42,12 @@ internal class ReviewExternalLease(
         }
     }
 
+    fun current(): Entry? = synchronized(lock) { journal.read() }
+
     fun active(): Entry? = synchronized(lock) {
         val entry = journal.read() ?: return@synchronized null
-        if (entry.phase != Phase.ACTIVE || entry.expiresAt <= now()) {
+        if (entry.phase == Phase.ACTIVE && entry.expiresAt <= now()) return@synchronized null
+        if (entry.phase != Phase.ACTIVE) {
             releaseKnown(entry)
             return@synchronized null
         }
