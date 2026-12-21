@@ -93,3 +93,4 @@ jobs:
             adb shell svc wifi disable
             adb shell svc data disable
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.mynest.ReviewAccessDeviceTest --no-daemon --stacktrace
+            bash scripts/check_review_restart_process.sh
