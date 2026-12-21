@@ -113,12 +113,13 @@ internal class ScheduledBackup(private val context:Context){
 /** One verified document through the native selected tree; remove only our incomplete output on failure. */
 internal suspend fun writeScheduledBackupDocument(
  context:Context,parent:Uri,filename:String,db:NestDatabase,password:CharArray,settings:BackupSettings,
- permitted:()->Boolean
+ onCreated:(Uri)->Unit={},permitted:()->Boolean
 ):Uri{
  check(permitted())
  val uri=DocumentsContract.createDocument(context.contentResolver,parent,"application/octet-stream",filename)?:error("Cannot create backup")
  var complete=false
  try{
+  onCreated(uri)
   BackupStore(context,db).export(uri,password,settings)
   currentCoroutineContext().ensureActive()
   check(permitted())
