@@ -21,7 +21,16 @@ for p in manifests:
             name=component.get(ns+"name")
             protected_profile=(component.tag=="receiver" and name=="androidx.profileinstaller.ProfileInstallReceiver" and component.get(ns+"permission")=="android.permission.DUMP")
             protected_work=(component.tag=="service" and name=="androidx.work.impl.background.systemjob.SystemJobService" and component.get(ns+"permission")=="android.permission.BIND_JOB_SERVICE") or (component.tag=="receiver" and name=="androidx.work.impl.diagnostics.DiagnosticsReceiver" and component.get(ns+"permission")=="android.permission.DUMP")
-            assert name=="fi.vladi.mynest.MainActivity" or protected_profile or protected_work,component.attrib
+            # Android DocumentsUI discovery requires an exported DocumentsProvider protected by this system permission.
+            protected_review_documents=(
+                component.tag=="provider" and name=="fi.vladi.mynest.review.ReviewSampleDocumentsProvider"
+                and component.get(ns+"authorities")=="fi.vladi.mynest.review-samples"
+                and component.get(ns+"permission")=="android.permission.MANAGE_DOCUMENTS"
+                and component.get(ns+"readPermission") is None and component.get(ns+"writePermission") is None
+                and component.get(ns+"grantUriPermissions")=="true"
+                and [action.get(ns+"name") for action in component.findall("./intent-filter/action")]==["android.content.action.DOCUMENTS_PROVIDER"]
+            )
+            assert name=="fi.vladi.mynest.MainActivity" or protected_profile or protected_work or protected_review_documents,component.attrib
     assert not any(e.get(ns+"foregroundServiceType") for e in application.findall("service"))
     assert not any(e.get(ns+"name")=="androidx.work.impl.foreground.SystemForegroundService" for e in application.findall("service"))
 paths=(app/"build/play-runtime-artifacts.txt").read_text().splitlines()
