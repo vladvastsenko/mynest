@@ -66,7 +66,7 @@ internal class AndroidReviewExternalLease(context: Context) {
     fun close(expectedToken: String) = lease.close(expectedToken)
 
     companion object {
-        private const val READ_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        private val READ_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
         fun canonicalUri(token: String): Uri = tree(ReviewExternalFolder.documentId(token))
 
