@@ -63,6 +63,7 @@ class ReviewExternalLeaseTest {
         grants.current[other] = rw
         time = ReviewExternalLease.MAX_DURATION_MS
         assertNull(newInstance().active())
+        newInstance().close(token)
         assertEquals(listOf(id), grants.releases)
         assertEquals(mapOf(other to rw), grants.current)
     }
