@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
 import androidx.annotation.Keep
 import androidx.core.app.LocaleManagerCompat
 import androidx.work.*
@@ -18,43 +15,24 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.security.KeyStore
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 
 internal data class BackupSchedule(val folder:String,val days:Int,val generation:String)
 internal class ScheduledBackup(private val context:Context){
  private val prefs=context.getSharedPreferences("scheduled-backup-v1",Context.MODE_PRIVATE)
- private val alias="mynest.scheduled-backup.wrap.v1"
+ private val secret=ScheduledBackupSecret("mynest.scheduled-backup.wrap.v1")
  fun config():BackupSchedule?=prefs.getString("folder",null)?.let{folder->
   val days=prefs.getInt("days",0);val generation=prefs.getString("generation","").orEmpty()
   if(days in setOf(1,7)&&generation.isNotBlank())BackupSchedule(folder,days,generation)else null
  }
  fun lastSuccess()=prefs.getString("lastSuccess","").orEmpty()
  fun failed()=prefs.getBoolean("failed",false)
- private fun key(create:Boolean):SecretKey{
-  val ks=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
-  (ks.getKey(alias,null) as? SecretKey)?.let{return it}
-  check(create){"Backup key unavailable"}
-  return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore").run{
-   init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT).setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());generateKey()
-  }
- }
- private fun aad(c:BackupSchedule)=(c.generation+"|"+c.days+"|"+c.folder).toByteArray(Charsets.UTF_8)
  fun password(c:BackupSchedule):CharArray{
   check(config()==c)
-  val payload=Base64.decode(prefs.getString("password",""),Base64.NO_WRAP)
-  require(payload.size in 29..4096)
-  val cipher=Cipher.getInstance("AES/GCM/NoPadding")
-  cipher.init(Cipher.DECRYPT_MODE,key(false),GCMParameterSpec(128,payload.copyOfRange(0,12)));cipher.updateAAD(aad(c))
-  val bytes=cipher.doFinal(payload.copyOfRange(12,payload.size))
-  return try{bytes.toString(Charsets.UTF_8).toCharArray().also{require(backupPasswordValid(it))}}finally{bytes.fill(0)}
+  return secret.unwrap(c,prefs.getString("password","").orEmpty())
  }
  suspend fun configure(folder:Uri,days:Int,password:CharArray)=withContext(Dispatchers.IO){
   // DocumentsUI roots are system-global during the brief reviewer picker window.
@@ -66,10 +44,8 @@ internal class ScheduledBackup(private val context:Context){
   resolver.takePersistableUriPermission(folder,flags)
   require(resolver.persistedUriPermissions.any{it.uri==folder&&it.isReadPermission&&it.isWritePermission})
   val cfg=BackupSchedule(folder.toString(),days,UUID.randomUUID().toString())
-  val cipher=Cipher.getInstance("AES/GCM/NoPadding")
-  val raw=password.concatToString().toByteArray(Charsets.UTF_8)
-  val encrypted=try{cipher.init(Cipher.ENCRYPT_MODE,key(true));cipher.updateAAD(aad(cfg));cipher.iv+cipher.doFinal(raw)}finally{raw.fill(0)}
-  check(prefs.edit().clear().putString("folder",cfg.folder).putInt("days",days).putString("generation",cfg.generation).putString("password",Base64.encodeToString(encrypted,Base64.NO_WRAP)).commit())
+  val encrypted=secret.wrap(cfg,password)
+  check(prefs.edit().clear().putString("folder",cfg.folder).putInt("days",days).putString("generation",cfg.generation).putString("password",encrypted).commit())
   val manager=WorkManager.getInstance(context)
   val request=PeriodicWorkRequestBuilder<ScheduledBackupWorker>(days.toLong(),TimeUnit.DAYS).setInitialDelay(days.toLong(),TimeUnit.DAYS).build()
   manager.enqueueUniquePeriodicWork(PERIODIC,ExistingPeriodicWorkPolicy.UPDATE,request)
@@ -83,7 +59,7 @@ internal class ScheduledBackup(private val context:Context){
   val old=config()
   check(prefs.edit().clear().commit())
   WorkManager.getInstance(context).cancelUniqueWork(PERIODIC);WorkManager.getInstance(context).cancelUniqueWork(NOW)
-  runCatching{KeyStore.getInstance("AndroidKeyStore").apply{load(null);deleteEntry(alias)}}
+  runCatching{secret.delete()}
   old?.let{runCatching{context.contentResolver.releasePersistableUriPermission(Uri.parse(it.folder),Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)}}
  }
  fun permitted(c:BackupSchedule)=config()==c&&PlayAccess.permitsScheduledBackup(context)
