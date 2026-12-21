@@ -63,7 +63,7 @@ jobs:
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.mynest.LocalPremiumTrialDeviceTest --no-daemon --stacktrace
 
   review-device:
-    if: startsWith(github.head_ref, 'work/mynest-review-access')
+    if: startsWith(github.head_ref, 'work/mynest-review-access') || github.head_ref == 'work/mynest-review-external-lease'
     env:
       # Instrumented-only fixture; deliberately rejected by production Gradle preflight.
       ORG_GRADLE_PROJECT_MYNEST_REVIEW_CODE_SHA256: '338536da6454aa97e410d67f4da466f10b3d73eaadc87c13603bf6c3ecdcb9cb'

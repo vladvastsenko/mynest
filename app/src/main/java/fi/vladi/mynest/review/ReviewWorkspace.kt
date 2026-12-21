@@ -1,6 +1,9 @@
 package fi.vladi.mynest.review
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.provider.DocumentsContract
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -19,6 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -294,6 +299,7 @@ private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modif
             if (scheduled.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
         }
         ReviewRestartExercise(context, db, days)
+        ReviewExternalExercise(context, db, days)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (result != 0) Text(stringResource(result), modifier = Modifier.testTag("review_backup_result"))
     }
@@ -352,4 +358,87 @@ private fun ReviewRestartExercise(context: Context, db: NestDatabase, days: Int)
         if (status.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
     }
     if (message != 0) Text(stringResource(message), Modifier.testTag("review_restart_result"))
+}
+
+@Composable
+private fun ReviewExternalExercise(context: Context, db: NestDatabase, days: Int) {
+    val schedule = remember(context) { ReviewExternalSchedule(context) }
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
+    var status by remember(schedule) { mutableStateOf(schedule.status()) }
+    var token by remember { mutableStateOf<String?>(null) }
+    var password by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableIntStateOf(0) }
+    fun perform(block: suspend () -> Unit) {
+        busy = true
+        message = 0
+        scope.launch {
+            try { block() }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { message = R.string.review_external_error }
+            finally { status = schedule.status(); busy = false }
+        }
+    }
+    LaunchedEffect(schedule) {
+        runCatching { schedule.recover() }.onFailure {
+            if (it is CancellationException) throw it
+            message = R.string.review_external_error
+        }
+        while (true) { status = schedule.status(); delay(300) }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val id = token
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && id != null && data != null && password == repeat) {
+            val chars = password.toCharArray()
+            password = ""
+            repeat = ""
+            token = null
+            perform { try { schedule.configure(id, data, days, chars) } finally { chars.fill('\u0000') } }
+        }
+    }
+    HorizontalDivider()
+    Text(stringResource(R.string.review_external_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.review_external_hint), style = MaterialTheme.typography.bodySmall)
+    if (status.days == 0) {
+        val id = token
+        if (id == null) {
+            OutlinedButton(onClick = { token = AndroidReviewExternalLease.newToken() }, enabled = !busy,
+                modifier = Modifier.testTag("review_external_begin")) { Text(stringResource(R.string.review_external_prepare)) }
+        } else {
+            val name = ReviewExternalFolder.folderName(id)
+            Text(name, Modifier.testTag("review_external_name"))
+            TextButton(onClick = { clipboard.setText(AnnotatedString(name)) }, enabled = !busy) {
+                Text(stringResource(R.string.review_external_copy_name))
+            }
+            Column(Modifier.testTag("review_external_password")) {
+                SecretField(password, { password = it.take(256) }, R.string.sec_password, enabled = !busy)
+            }
+            Column(Modifier.testTag("review_external_confirm")) {
+                SecretField(repeat, { repeat = it.take(256) }, R.string.review_external_repeat, enabled = !busy)
+            }
+            OutlinedButton(onClick = {
+                picker.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(
+                    DocumentsContract.EXTRA_INITIAL_URI,
+                    DocumentsContract.buildDocumentUri(ReviewExternalFolder.PROVIDER, "primary:Download")
+                ))
+            }, enabled = !busy && password.length in 4..256 && password == repeat,
+                modifier = Modifier.testTag("review_external_picker")) { Text(stringResource(R.string.review_external_choose)) }
+        }
+    } else {
+        Text(stringResource(if (status.days == 1) R.string.repeat_daily else R.string.repeat_weekly),
+            Modifier.testTag("review_external_status"))
+        OutlinedButton(onClick = { perform { schedule.runNow() } }, enabled = !busy,
+            modifier = Modifier.testTag("review_external_run")) { Text(stringResource(R.string.auto_backup_now)) }
+        if (status.ready) {
+            OutlinedButton(onClick = { perform { schedule.restoreInto(db); message = R.string.sec_restore_done } },
+                enabled = !busy, modifier = Modifier.testTag("review_external_restore")) { Text(stringResource(R.string.sec_restore)) }
+        }
+        TextButton(onClick = { perform { schedule.stop() } }, enabled = !busy,
+            modifier = Modifier.testTag("review_external_stop")) { Text(stringResource(R.string.auto_backup_stop)) }
+        if (status.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
+    }
+    if (message != 0) Text(stringResource(message), Modifier.testTag("review_external_result"))
 }

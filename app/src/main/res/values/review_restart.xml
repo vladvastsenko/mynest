@@ -6,4 +6,11 @@
     <string name="review_picker_folder" translatable="false">MyNest review samples</string>
     <string name="review_picker_choose" translatable="false">Choose review sample folder</string>
     <string name="review_picker_wrong_folder" translatable="false">Select MyNest review samples in Android Files. Other folders are not available in this exercise.</string>
+    <string name="review_external_title" translatable="false">Scheduled backup to Downloads after restart</string>
+    <string name="review_external_hint" translatable="false">Create an empty folder in local Downloads with the generated name below. Set a sample password, select that exact folder in Android Files, and reopen review mode after restarting to run or restore the sample. Existing saved folder permissions are not used; if present, use the app-private sample above.</string>
+    <string name="review_external_prepare" translatable="false">Prepare an external sample folder</string>
+    <string name="review_external_copy_name" translatable="false">Copy sample folder name</string>
+    <string name="review_external_repeat" translatable="false">Confirm sample password</string>
+    <string name="review_external_choose" translatable="false">Select new sample folder in Android Files</string>
+    <string name="review_external_error" translatable="false">Sample not available. Choose the exact empty folder in local Downloads, or use the app-private sample above.</string>
 </resources>

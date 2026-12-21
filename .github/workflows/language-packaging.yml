@@ -48,9 +48,8 @@ jobs:
           version=1.18.2
           asset="bundletool-all-$version.jar"
           tool="$RUNNER_TEMP/$asset"
-          curl -fsSL --retry 3 "https://api.github.com/repos/google/bundletool/releases/tags/$version" > "$RUNNER_TEMP/bundletool-release.json"
-          digest="$(jq -er --arg asset "$asset" '.assets[] | select(.name==$asset) | .digest | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")' "$RUNNER_TEMP/bundletool-release.json")"
-          curl -fsSL --retry 3 "https://github.com/google/bundletool/releases/download/$version/$asset" > "$tool"
+          digest=378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584
+          curl -fsSL --retry 3 --retry-all-errors "https://github.com/google/bundletool/releases/download/$version/$asset" > "$tool"
           printf '%s  %s\n' "$digest" "$tool" | sha256sum --check
           bundle=app/build/outputs/bundle/debug/app-debug.aab
           echo '{"supportedAbis":["x86_64"],"supportedLocales":["fi-FI"],"screenDensity":420,"sdkVersion":36}' > "$RUNNER_TEMP/fi-device.json"

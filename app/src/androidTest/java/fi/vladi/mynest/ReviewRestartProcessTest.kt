@@ -1,6 +1,7 @@
 package fi.vladi.mynest
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.provider.DocumentsContract
 import androidx.compose.ui.test.*
@@ -8,11 +9,14 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import fi.vladi.mynest.monetization.PlayAccess
 import fi.vladi.mynest.monetization.hasInternet
 import fi.vladi.mynest.review.DurableReviewBackup
+import fi.vladi.mynest.review.ReviewExternalSchedule
+import java.security.KeyStore
 import fi.vladi.mynest.security.ScheduledBackup
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -44,17 +48,23 @@ class ReviewRestartProcessTest {
             verifyQueuedPeriodic()
             assertPickerHidden()
             assertEquals(before, persistedGrants())
-            assertTrue(marker.edit().putInt("pid", Process.myPid()).commit())
+            assertTrue(before.isEmpty())
+            val name = configureRealExternalTree()
+            assertTrue(marker.edit().putInt("pid", Process.myPid()).putString("download",name).commit())
         }
     }
 
     @Test fun reopenAfterForceStop() {
         val priorPid = marker.getInt("pid", 0)
+        val name = checkNotNull(marker.getString("download", null))
         assertTrue("The first instrumentation phase must configure the fixture", priorPid > 0)
         assertNotEquals("Test must run in a different Android OS process", priorPid, Process.myPid())
         assertFalse(hasInternet(context))
         val before = persistedGrants()
+        assertTrue("Real external grant did not survive process loss", before.single().first.toString().contains(name))
+        assertTrue(keystore().containsAlias("mynest.review-external.wrap.v1"))
         assertPickerHidden()
+        assertProductionRejectsSampleAuthority()
         ActivityScenario.launch(MainActivity::class.java).use {
             enterReviewBackup()
             waitFor("review_restart_status")
@@ -73,8 +83,71 @@ class ReviewRestartProcessTest {
             assertEquals(before, persistedGrants())
             assertPickerHidden()
             waitForPeriodicCancellation()
+            exerciseExternalTreeAfterRestart(name)
         }
         assertTrue(marker.edit().clear().commit())
+    }
+
+    private fun configureRealExternalTree(): String {
+        compose.onNodeWithTag("review_external_begin").performScrollTo().performClick()
+        val name = compose.onNodeWithTag("review_external_name").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].single().text
+        assertTrue(name.matches(Regex("MyNest-Review-[a-f0-9]{32}")))
+        val target = "/sdcard/Download/$name"
+        shell("mkdir $target")
+        assertEquals(target, shell("ls -d $target"))
+        val samplePassword = "sample-review-external-verification"
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("review_external_password")))
+            .performScrollTo().performTextInput(samplePassword)
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("review_external_confirm")))
+            .performScrollTo().performTextInput(samplePassword)
+        compose.onNodeWithTag("review_external_picker").performScrollTo().performClick()
+        selectExternalDownloadChild(name)
+        waitFor("review_external_status")
+        val grant = persistedGrants().single()
+        assertTrue(grant.first.toString().contains(name) && grant.second && grant.third)
+        assertTrue(keystore().containsAlias("mynest.review-external.wrap.v1"))
+        assertFalse(keystore().containsAlias("mynest.scheduled-backup.wrap.v1"))
+        verifyExternalQueued()
+        return name
+    }
+
+    private fun exerciseExternalTreeAfterRestart(name: String) {
+        waitFor("review_external_status")
+        verifyExternalQueued()
+        compose.onNodeWithTag("review_external_run").performScrollTo().performClick()
+        waitFor("review_external_restore")
+        val target = "/sdcard/Download/$name"
+        val file = shell("ls -1 $target")
+        assertTrue(file.matches(Regex("MyNest-review-sample-[a-f0-9-]{36}\\.mynest")))
+        assertTrue(shell("stat -c %s $target/$file").toLong() > 0L)
+        compose.onNodeWithTag("review_external_restore").performScrollTo().performClick()
+        compose.waitUntil(30_000L) {
+            compose.onAllNodesWithTag("review_external_result")
+                .filter(hasText(context.getString(R.string.sec_restore_done))).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("review_external_stop").performScrollTo().performClick()
+        waitFor("review_external_begin")
+        assertTrue(persistedGrants().isEmpty())
+        assertFalse(keystore().containsAlias("mynest.review-external.wrap.v1"))
+        assertFalse(keystore().containsAlias("mynest.scheduled-backup.wrap.v1"))
+        assertEquals("", shell("ls -A $target"))
+        shell("rmdir $target")
+    }
+
+    private fun verifyExternalQueued() {
+        val manager = WorkManager.getInstance(context)
+        compose.waitUntil(15_000L) {
+            manager.getWorkInfosForUniqueWork(ReviewExternalSchedule.PERIODIC).get(5, TimeUnit.SECONDS)
+                .any { it.state == WorkInfo.State.ENQUEUED }
+        }
+    }
+
+    private fun keystore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    private fun shell(command: String): String {
+        val fd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use { it.readText().trim() }
     }
 
     private fun persistedGrants() =
@@ -91,6 +164,13 @@ class ReviewRestartProcessTest {
         finally { testPassword.fill('\u0000') }
         assertTrue(error is IllegalArgumentException)
         assertEquals("Reviewer sample folder is not a production backup destination", error?.message)
+        assertEquals(before, store.config())
+        assertEquals(grants, persistedGrants())
+        val external = DocumentsContract.buildTreeDocumentUri("com.android.externalstorage.documents",
+            "primary:Download/MyNest-Review-0123456789abcdef0123456789abcdef")
+        val externalError = runCatching { store.configure(external, 1, "sample-verification".toCharArray()) }.exceptionOrNull()
+        assertTrue(externalError is IllegalArgumentException)
+        assertEquals("Reviewer sample folder is not a production backup destination", externalError?.message)
         assertEquals(before, store.config())
         assertEquals(grants, persistedGrants())
     }
