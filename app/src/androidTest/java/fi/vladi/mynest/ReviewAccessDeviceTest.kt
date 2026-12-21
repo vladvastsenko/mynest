@@ -149,12 +149,20 @@ class ReviewAccessDeviceTest {
         val directory = "MyNestReview-${UUID.randomUUID()}"
         val path = "/sdcard/Download/$directory"
         val grants = persistedGrants(context)
-        val shell = { command: String ->
-            ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
-                .bufferedReader().use { it.readText().trim() }
+        // UiAutomation executes a command, not shell control flow. Keep every argument
+        // whitespace-free, and never rely on shell quoting, globbing, pipes, or &&.
+        fun command(args: String): Pair<String, String> {
+            val streams = automation.executeShellCommandRwe(args)
+            streams[1].close()
+            fun read(fd: ParcelFileDescriptor) =
+                ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use { it.readText().trim() }
+            return read(streams[0]) to read(streams[2])
         }
+        val exportPattern = Regex("MyNest-review-[0-9a-f-]{36}\\.mynest")
         try {
-            assertEquals("ready", shell("mkdir '$path' && test -d '$path' && echo ready"))
+            val (_, createError) = command("mkdir $path")
+            val (createdPath, listError) = command("ls -d $path")
+            assertEquals("Failed to create Downloads fixture: $createError $listError", path, createdPath)
             compose.onNodeWithTag("review_schedule_folder").performScrollTo().performClick()
             awaitSystemPicker(automation, "Show roots or test folder") { root ->
                 hasText(root, directory) || hasText(root, "Show roots") || hasText(root, "Downloads")
@@ -177,8 +185,11 @@ class ReviewAccessDeviceTest {
             waitForTag("review_schedule_complete")
             // Confirm the file is in the actual user-selected tree and nonempty. The worker
             // independently verifies the encrypted output through the provider before succeeding.
-            val names = shell("for f in '$path'/MyNest-review-*.mynest; do if [ -s \"\$f\" ]; then basename \"\$f\"; fi; done")
-            assertTrue(names, Regex("MyNest-review-[0-9a-f-]{36}\\.mynest").matches(names))
+            val (listing, listFilesError) = command("ls -1 $path")
+            val name = listing.lines().singleOrNull()
+            assertTrue("Expected one sample file, got $listing $listFilesError", name != null && exportPattern.matches(name))
+            val (bytes, statError) = command("stat -c %s $path/$name")
+            assertTrue("Sample file is empty or inaccessible: $bytes $statError", (bytes.toLongOrNull() ?: 0L) > 0)
             assertEquals(grants, persistedGrants(context))
 
             compose.onNode(hasSetTextAction()).performScrollTo().performTextInput("review-tree-fixture")
@@ -191,7 +202,10 @@ class ReviewAccessDeviceTest {
         } finally {
             // The UUID-named folder belongs only to this test. Never delete Downloads or
             // files outside this run's dedicated directory.
-            shell("rm -f '$path'/MyNest-review-*.mynest; rmdir '$path'")
+            command("ls -1 $path").first.lineSequence().filter(exportPattern::matches).forEach {
+                command("rm -f $path/$it")
+            }
+            command("rmdir $path")
         }
     }
 
