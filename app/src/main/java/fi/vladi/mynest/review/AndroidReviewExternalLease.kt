@@ -57,6 +57,9 @@ internal class AndroidReviewExternalLease(context: Context) {
         require(uri == tree(id))
         val needed = READ_WRITE or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
         require((result.flags and needed) == needed)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, id)
+        check(resolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+            ?.use { it.count == 0 } == true) { "Select a newly created, empty reviewer folder" }
         lease.acquire(token, uri.authority, id)
     }
 
