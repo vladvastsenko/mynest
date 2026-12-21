@@ -81,7 +81,6 @@ internal class ScheduledBackup(private val context:Context){
    val store=ScheduledBackup(applicationContext)
    val cfg=store.config()?:return@withLock Result.success()
    if(!store.permitted(cfg))return@withLock Result.success()
-   var target:Uri?=null
    var password:CharArray?=null
    try{
     password=store.password(cfg)
@@ -93,13 +92,9 @@ internal class ScheduledBackup(private val context:Context){
     for(profile in profiles){
     val db=NestDatabase.get(applicationContext,profile.id)
     val filename="MyNest-auto-"+profile.id.take(8)+"-"+LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))+"-"+UUID.randomUUID().toString().take(8)+".mynest"
-    check(store.permitted(cfg))
-    val uri=DocumentsContract.createDocument(applicationContext.contentResolver,parent,"application/octet-stream",filename)?:error("Cannot create backup")
-    target=uri
-    BackupStore(applicationContext,db).export(uri,password,BackupSettings(settings,language))
-    currentCoroutineContext().ensureActive()
-    check(store.permitted(cfg))
-    target=null
+    writeScheduledBackupDocument(applicationContext,parent,filename,db,password,BackupSettings(settings,language)){
+     store.permitted(cfg)
+    }
     }
     store.status(cfg,true)
     Result.success()
@@ -107,8 +102,26 @@ internal class ScheduledBackup(private val context:Context){
    catch(_:Exception){store.status(cfg,false);Result.failure()}
    finally{
     password?.fill('\u0000')
-    target?.let{uri->withContext(NonCancellable){runCatching{DocumentsContract.deleteDocument(applicationContext.contentResolver,uri)}}}
    }
   }
+ }
+}
+
+/** One verified document through the native selected tree; remove only our incomplete output on failure. */
+internal suspend fun writeScheduledBackupDocument(
+ context:Context,parent:Uri,filename:String,db:NestDatabase,password:CharArray,settings:BackupSettings,
+ permitted:()->Boolean
+):Uri{
+ check(permitted())
+ val uri=DocumentsContract.createDocument(context.contentResolver,parent,"application/octet-stream",filename)?:error("Cannot create backup")
+ var complete=false
+ try{
+  BackupStore(context,db).export(uri,password,settings)
+  currentCoroutineContext().ensureActive()
+  check(permitted())
+  complete=true
+  return uri
+ }finally{
+  if(!complete)withContext(NonCancellable){runCatching{DocumentsContract.deleteDocument(context.contentResolver,uri)}}
  }
 }
