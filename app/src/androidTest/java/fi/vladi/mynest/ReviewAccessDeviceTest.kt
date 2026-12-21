@@ -117,6 +117,7 @@ class ReviewAccessDeviceTest {
             compose.onNodeWithTag("review_tool_list").performScrollToNode(hasTestTag("review_backup"))
             compose.onNodeWithTag("review_backup").performClick()
             compose.onNodeWithTag("review_restart_schedule").performScrollTo().performClick()
+            selectReviewSampleFolder()
             waitForTag("review_restart_status")
             // Recreate before running: the new screen restores the launch-independent config.
             scenario.recreate()
