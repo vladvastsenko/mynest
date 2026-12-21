@@ -64,6 +64,8 @@ internal class AndroidReviewExternalLease(context: Context) {
     }
 
     /** Active selection must be checked before WorkManager reads/writes; rolls back interrupted reservations. */
+    fun current(): ReviewExternalLease.Entry? = lease.current()
+
     fun active(): ReviewExternalLease.Entry? = lease.active()
 
     fun close(expectedToken: String) = lease.close(expectedToken)
