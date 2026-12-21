@@ -57,6 +57,8 @@ internal class ScheduledBackup(private val context:Context){
   return try{bytes.toString(Charsets.UTF_8).toCharArray().also{require(backupPasswordValid(it))}}finally{bytes.fill(0)}
  }
  suspend fun configure(folder:Uri,days:Int,password:CharArray)=withContext(Dispatchers.IO){
+  // DocumentsUI roots are system-global during the brief reviewer picker window.
+  require(folder.authority != context.packageName + ".review-samples") { "Reviewer sample folder is not a production backup destination" }
   require(PlayAccess.permitsScheduledBackup(context)&&days in setOf(1,7)&&backupPasswordValid(password)&&folder.scheme=="content"&&DocumentsContract.isTreeUri(folder))
   val resolver=context.contentResolver
   val old=config()
