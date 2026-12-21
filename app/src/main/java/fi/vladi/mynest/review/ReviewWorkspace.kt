@@ -124,6 +124,8 @@ internal fun ReviewWorkspace(onExit: () -> Unit) {
     var linkedId by remember { mutableStateOf("") }
     var theme by remember { mutableStateOf("system") }
     val home = homes[index]
+    val reviewSchedule = remember(context, home.db) { ReviewBackupSchedule(context, home.db) }
+    DisposableEffect(reviewSchedule) { onDispose { reviewSchedule.close() } }
     BackHandler { if (route.isBlank()) onExit() else { route = ""; linkedId = "" } }
     MaterialTheme(colorScheme = nestThemeColors(theme)) {
         Surface(Modifier.fillMaxSize()) {
@@ -159,7 +161,7 @@ internal fun ReviewWorkspace(onExit: () -> Unit) {
                                 "income" -> IncomeScreen(home.db, "EUR", body)
                                 "assets", "documents", "scan" -> InventoryScreen(home.db, route, "EUR", body, linkedId, bundledReviewOcrOnly = true)
                                 "transport" -> TransportScreen(home.db, "EUR", body) { linkedId = it; route = "documents" }
-                                "backup" -> ReviewBackup(home.db, body)
+                                "backup" -> ReviewBackup(home.db, reviewSchedule, body)
                                 "themes" -> Column(body.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     listOf("system" to R.string.system, "ocean" to R.string.theme_ocean, "sand" to R.string.theme_sand, "lavender" to R.string.theme_lavender).forEach { (kind, label) ->
                                         FilterChip(selected = theme == kind, onClick = { theme = kind }, label = { Text(stringResource(label)) })
@@ -195,7 +197,7 @@ internal fun ReviewWorkspace(onExit: () -> Unit) {
     }
 }
 
-private class BoundedReviewBackup : ByteArrayOutputStream() {
+internal class BoundedReviewBackup : ByteArrayOutputStream() {
     private val limit = 8 * 1024 * 1024
     override fun write(b: Int) { require(size() < limit); super.write(b) }
     override fun write(b: ByteArray, off: Int, len: Int) { require(len <= limit - size()); super.write(b, off, len) }
@@ -203,18 +205,19 @@ private class BoundedReviewBackup : ByteArrayOutputStream() {
 }
 
 @Composable
-private fun ReviewBackup(db: NestDatabase, modifier: Modifier) {
+private fun ReviewBackup(db: NestDatabase, schedule: ReviewBackupSchedule, modifier: Modifier) {
     val context = LocalContext.current.applicationContext
     val language = fi.vladi.mynest.core.suggestedLanguage(LocalConfiguration.current.locales[0].language)
     val scope = rememberCoroutineScope()
     var password by remember { mutableStateOf("") }
     var result by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
-    var days by remember { mutableIntStateOf(7) }
+    val scheduled by schedule.status.collectAsState()
+    var days by remember { mutableIntStateOf(scheduled.days.takeIf { it != 0 } ?: 7) }
     val encrypted = remember(db) { mutableStateOf<ByteArray?>(null) }
     DisposableEffect(encrypted) { onDispose { encrypted.value?.fill(0); encrypted.value = null } }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.review_backup_notice))
+        Text(stringResource(R.string.review_sample_notice))
         Column(Modifier.testTag("review_backup_password")) {
             SecretField(password, { password = it.take(256) }, R.string.sec_password, enabled = !busy)
         }
@@ -235,8 +238,8 @@ private fun ReviewBackup(db: NestDatabase, modifier: Modifier) {
                 finally { temporary.clear(); secret.fill('\u0000'); busy = false }
             }
         }, modifier = Modifier.testTag("review_create_backup")) { Text(stringResource(R.string.sec_create_backup)) }
-        OutlinedButton(enabled = encrypted.value != null && password.length in 4..256 && !busy, onClick = {
-            val bytes = encrypted.value?.copyOf() ?: return@OutlinedButton
+        OutlinedButton(enabled = (encrypted.value != null || scheduled.ready) && password.length in 4..256 && !busy, onClick = {
+            val bytes = schedule.copySample() ?: encrypted.value?.copyOf() ?: return@OutlinedButton
             val secret = password.toCharArray()
             password = ""
             busy = true; result = 0
@@ -255,6 +258,28 @@ private fun ReviewBackup(db: NestDatabase, modifier: Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(days == 1, { days = 1 }, { Text(stringResource(R.string.repeat_daily)) })
             FilterChip(days == 7, { days = 7 }, { Text(stringResource(R.string.repeat_weekly)) })
+        }
+        OutlinedButton(enabled = password.length in 4..256 && !busy, onClick = {
+            val secret = password.toCharArray()
+            password = ""
+            result = 0
+            try {
+                schedule.configure(days, secret, language)
+            } catch (_: Exception) {
+                result = R.string.operation_failed
+            } finally { secret.fill('\u0000') }
+        }, modifier = Modifier.testTag("review_schedule_save")) { Text(stringResource(R.string.save)) }
+        if (scheduled.days != 0) {
+            OutlinedButton(onClick = {
+                if (runCatching { schedule.runNow() }.isFailure) result = R.string.operation_failed
+            }, enabled = !busy, modifier = Modifier.testTag("review_schedule_run")) {
+                Text(stringResource(R.string.auto_backup_now))
+            }
+            TextButton(onClick = { schedule.stop() }, enabled = !busy, modifier = Modifier.testTag("review_schedule_stop")) {
+                Text(stringResource(R.string.auto_backup_stop))
+            }
+            if (scheduled.ready) Text(stringResource(R.string.sec_backup_done), Modifier.testTag("review_schedule_complete"))
+            if (scheduled.failed) Text(stringResource(R.string.sec_backup_failed), color = MaterialTheme.colorScheme.error)
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (result != 0) Text(stringResource(result), modifier = Modifier.testTag("review_backup_result"))

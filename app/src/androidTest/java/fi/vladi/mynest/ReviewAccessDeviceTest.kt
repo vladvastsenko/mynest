@@ -83,6 +83,19 @@ class ReviewAccessDeviceTest {
                 compose.onAllNodesWithText(context.getString(R.string.sec_restore_done)).fetchSemanticsNodes().isNotEmpty()
             }
 
+            // Exercise the real isolated WorkManager path, not just interval selection.
+            compose.onNode(hasSetTextAction()).performTextInput("scheduled-sample")
+            compose.onNodeWithTag("review_schedule_save").performScrollTo().performClick()
+            compose.onNodeWithTag("review_schedule_run").performScrollTo().performClick()
+            waitForTag("review_schedule_complete")
+            compose.onNode(hasSetTextAction()).performTextInput("scheduled-sample")
+            compose.onNodeWithTag("review_restore_backup").performScrollTo().performClick()
+            compose.waitUntil(30_000L) {
+                compose.onAllNodesWithText(context.getString(R.string.sec_restore_done)).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertFalse(PlayAccess.permitsScheduledBackup(context))
+            compose.onNodeWithTag("review_schedule_stop").performScrollTo().performClick()
+            compose.onNodeWithTag("review_schedule_run").assertDoesNotExist()
             compose.onNodeWithTag("review_exit").performClick()
             waitForTag("free_offline_gate")
             assertEquals(before, trial.all.toMap())
