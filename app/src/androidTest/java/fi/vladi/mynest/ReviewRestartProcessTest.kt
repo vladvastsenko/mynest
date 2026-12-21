@@ -61,7 +61,10 @@ class ReviewRestartProcessTest {
         assertNotEquals("Test must run in a different Android OS process", priorPid, Process.myPid())
         assertFalse(hasInternet(context))
         val before = persistedGrants()
+        assertTrue("Real external grant did not survive process loss", before.single().first.toString().contains(name))
+        assertTrue(keystore().containsAlias("mynest.review-external.wrap.v1"))
         assertPickerHidden()
+        assertProductionRejectsSampleAuthority()
         ActivityScenario.launch(MainActivity::class.java).use {
             enterReviewBackup()
             waitFor("review_restart_status")
