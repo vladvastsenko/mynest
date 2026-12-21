@@ -168,7 +168,7 @@ jobs:
           unset MYNEST_KEYSTORE_BASE64
           keytool -exportcert -storetype PKCS12 -keystore "$dir/key.p12" -alias "$MYNEST_KEY_ALIAS" -storepass:env MYNEST_KEYSTORE_PASSWORD -file "$dir/signer.der"
           test "$(sha256sum "$dir/signer.der" | cut -d ' ' -f1)" = "$expected"
-          out=dist/MyNest-0.7.11-play.aab
+          out=dist/MyNest-0.7.13-play.aab
           jarsigner -J-Duser.language=en -keystore "$dir/key.p12" -storetype PKCS12 \
             -storepass:env MYNEST_KEYSTORE_PASSWORD -keypass:env MYNEST_KEY_PASSWORD \
             -digestalg SHA-256 -signedjar "$out" app/build/outputs/bundle/release/app-release.aab "$MYNEST_KEY_ALIAS"
@@ -176,10 +176,10 @@ jobs:
           grep -Fx 'jar verified.' "$dir/jarsigner.txt"
           keytool -J-Duser.language=en -printcert -jarfile "$out" | awk '/SHA256:/{gsub(":","",$2);print tolower($2)}' > dist/SIGNER-SHA256.txt
           test "$(cat dist/SIGNER-SHA256.txt)" = "$expected"
-          (cd dist && sha256sum MyNest-0.7.11-play.aab > SHA256SUMS.txt)
+          (cd dist && sha256sum MyNest-0.7.13-play.aab > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: MyNest-0.7.11-signed-play-aab
+          name: MyNest-0.7.13-signed-play-aab
           path: dist/
           if-no-files-found: error
           retention-days: 30
