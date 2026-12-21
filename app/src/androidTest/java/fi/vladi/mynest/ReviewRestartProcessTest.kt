@@ -33,6 +33,7 @@ class ReviewRestartProcessTest {
             compose.onNodeWithTag("mynest-language-continue").performClick()
             enterReviewBackup()
             compose.onNodeWithTag("review_restart_schedule").performScrollTo().performClick()
+            selectReviewSampleFolder()
             waitFor("review_restart_status")
             verifyQueuedPeriodic()
             assertTrue(marker.edit().putInt("pid", Process.myPid()).commit())
@@ -51,13 +52,14 @@ class ReviewRestartProcessTest {
             verifyQueuedPeriodic()
             compose.onNodeWithTag("review_restart_run").performScrollTo().performClick()
             waitFor("review_restart_restore")
+            assertTrue(context.noBackupFilesDir.listFiles().orEmpty().any { it.name.startsWith("review-restart-") && it.length() > 0 })
             compose.onNodeWithTag("review_restart_restore").performScrollTo().performClick()
             compose.waitUntil(30_000L) {
                 compose.onAllNodesWithText(context.getString(R.string.sec_restore_done)).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("review_restart_stop").performScrollTo().performClick()
             waitFor("review_restart_schedule")
-            assertFalse("Private fixture remained after Stop", java.io.File(context.noBackupFilesDir, "review-restart-fixture.mynest").exists())
+            assertFalse("Private fixture remained after Stop", context.noBackupFilesDir.listFiles().orEmpty().any { it.name.matches(Regex("review-restart-[0-9a-f-]{36}\\.mynest")) })
             assertFalse(PlayAccess.permitsScheduledBackup(context))
             assertEquals(before, context.contentResolver.persistedUriPermissions.map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }.toSet())
             waitForPeriodicCancellation()
