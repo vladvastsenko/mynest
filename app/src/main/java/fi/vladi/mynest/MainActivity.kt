@@ -516,6 +516,23 @@ private sealed interface DatabaseUi {
                         modifier = Modifier.fillMaxWidth().testTag("mynest-ad-privacy-options")
                     ) { Text(stringResource(R.string.ad_privacy)) }
                 }
+                item {
+                    val uriHandler = LocalUriHandler.current
+                    var openFailed by remember { mutableStateOf(false) }
+                    val developerUrl = "https://vladi.fi/"
+                    TextButton(
+                        onClick = { openFailed = runCatching { uriHandler.openUri(developerUrl) }.isFailure },
+                        modifier = Modifier.fillMaxWidth().testTag("mynest-developer-website")
+                    ) {
+                        Text(
+                            "VLADI Mobile Tools & Vision · vladi.fi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    if (openFailed) SelectionContainer { Text(developerUrl) }
+                }
             }
         } else if (route == "guide") {
             QuickGuide(Modifier.padding(padding))
