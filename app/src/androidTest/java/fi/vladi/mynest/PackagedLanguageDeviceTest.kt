@@ -67,6 +67,7 @@ class PackagedLanguageDeviceTest {
                     val settings = hasTestTag("mynest-nav-settings") and hasText(current.settings)
                     waitFor(settings, "settings navigation")
                     compose.onNode(settings).performClick()
+                    if (current.code in listOf("en", "fi", "ru")) verifyDeveloperFooter()
                     languageButton(current).performClick()
                     waitFor(hasText(current.pickerTitle), "picker title")
                     compose.onNodeWithTag("mynest-language-selector").performClick()
@@ -88,6 +89,18 @@ class PackagedLanguageDeviceTest {
             waitFor(hasTestTag("mynest-nav-settings") and hasText(current.settings), "locale after Activity recreation")
             assertFalse(hasInternet(context))
         }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun verifyDeveloperFooter() {
+        val list = hasTestTag("mynest-settings-list")
+        waitFor(list, "Settings list")
+        val tag = hasTestTag("mynest-developer-website")
+        compose.onNode(list).performScrollToNode(tag)
+        compose.onNode(tag)
+            .assert(hasText("VLADI Mobile Tools & Vision · vladi.fi"))
+            .assertHasClickAction()
+            .assertIsDisplayed()
     }
 
     @OptIn(ExperimentalTestApi::class)
